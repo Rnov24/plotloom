@@ -1,18 +1,20 @@
 ---
 name: manuscript-evaluation
-description: Evaluate a draft arc with deterministic gates plus isolated, metadata-blinded critics. Use at chapter/arc boundaries.
+description: "Evaluate a draft arc with deterministic gates plus isolated, metadata-blinded critics. Use at chapter/arc boundaries. Excludes: rewriting prose, canon mutation."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-010"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # manuscript-evaluation (SKL-010)
 
 ## When to use
 Chapter or arc draft complete.
+
+Excludes: rewriting prose, canon mutation.
 
 ## Inputs
 - drafts/ or raw/ prose

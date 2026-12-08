@@ -1,18 +1,20 @@
 ---
 name: line-editing
-description: Voice-preserving minimal-diff line edits after STRUCTURAL_FREEZE. Blocked until structure_locked is true.
+description: "Voice-preserving minimal-diff line edits after STRUCTURAL_FREEZE. Blocked until structure_locked is true. Excludes: structural changes, full-passage rewrites."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-012"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # line-editing (SKL-012)
 
 ## When to use
 structural-signoff.json exists with structure_locked: true.
+
+Excludes: structural changes, full-passage rewrites.
 
 ## Inputs
 - frozen drafts

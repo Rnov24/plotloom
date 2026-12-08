@@ -1,18 +1,20 @@
 ---
 name: scene-writing
-description: Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene.
+description: "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene. Excludes: canon promotion, structural changes, critique."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-005"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # scene-writing (SKL-005)
 
 ## When to use
 Scene spec queued in .harness/scene_queue.json.
+
+Excludes: canon promotion, structural changes, critique.
 
 ## Inputs
 - scene-spec YAML

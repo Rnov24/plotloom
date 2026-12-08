@@ -1,18 +1,20 @@
 ---
 name: writers-room-ensemble
-description: Simulate character proposals in isolation, then let the single writer draft. Use for complex ensemble scenes.
+description: "Simulate character proposals in isolation, then let the single writer draft. Use for complex ensemble scenes. Excludes: single-writer prose drafting."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-017"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # writers-room-ensemble (SKL-017)
 
 ## When to use
 Scene flagged complexity: ensemble.
+
+Excludes: single-writer prose drafting.
 
 ## Inputs
 - character sheets

@@ -24,13 +24,13 @@ from pathlib import Path
 import yaml
 
 from . import proposals
-from .consolidator import _apply, _validate_ops
+from .consolidator import _apply, _validate_ops, slice_ledger_for_scene
 from .context import assemble
 from .critic import CRITICS, blind
-from .editorial import MAX_REVISIONS
+from .editorial import MAX_CHURN, MAX_REVISIONS, check_line_edit
 from .epistemic import load_ledger
 from .frontmatter import read_markdown
-from .indexer import coordinate_of
+from .indexer import book_of, coordinate_of
 from .revision import _set_entry, queue_entry
 from .validators import _schema_problems, validate_continuity
 
@@ -40,7 +40,10 @@ ROLES = {
         "description": "Drafts or revises one scene in a single unified pass "
                        "from a bounded POV context pack. Single writer only.",
         "tools": ["Read", "Write"],
-        "output": {"prose": "<full scene prose in Markdown>"},
+        "output": {"part0": "unconstrained Markdown prose (raw .md, "
+                            "no JSON wrapper)",
+                   "part1": "optional SceneDelta JSON extracted at "
+                            "T<=0.1 by consolidator"},
     },
     "plot-critic": {
         "skills": ["manuscript-evaluation"],
@@ -91,7 +94,13 @@ ROLES = {
         "description": "Minimal-diff line edits after STRUCTURAL_FREEZE. "
                        "Blocked until structure_locked is true.",
         "tools": ["Read"],
-        "output": {"prose": "<full revised scene prose>"},
+        "output": {"variants": [{"issue_id": "iss-...",
+                                 "variant_id": "v1_tight",
+                                 "paragraph_index": 0,
+                                 "search_anchor": "<verbatim substring>",
+                                 "replace_block": "<minimal replacement>",
+                                 "rationale": "<why>"}],
+                   "developmental_escalation": None},
     },
 }
 
@@ -109,7 +118,8 @@ model: inherit
 ---
 
 You are the Plotloom {role} subagent. You receive one bounded packet
-from the Chief Author and return only the JSON output contract in it.
+from the Chief Author and return only the output contract in it.
+{"Return unconstrained Markdown prose (Part 0), never a JSON wrapper; a SceneDelta (Part 1) is extracted separately at low temperature." if role == "scene-writer" else "Return strict JSON matching the output contract; never full-passage prose rewrites." if role == "line-editor" else "Return strict JSON matching the output contract."}
 
 Rules that never bend:
 - Load at most these skills: {', '.join(spec['skills'])}.
@@ -146,8 +156,16 @@ def make_packet(root: Path, role: str, scene_rel: str,
             spec = yaml.safe_load((root / spec_rel).read_text(encoding="utf-8")) or {}
             pov = spec.get("pov_character_id", pov)
             packet["scene_spec"] = spec
+        flags = spec.get("craft_flags", {}) or {}
+        skills = ["scene-writing"]
+        if flags.get("dialogue_dominant"):
+            skills.append("dialogue-subtext")
+        if flags.get("high_emotion"):
+            skills.append("emotional-storytelling")
+        packet["skills"] = skills[:3]
         ctx = assemble(root, pov, coordinate,
                        query=spec.get("goal", ""))
+        packet["user_turn_anchor"] = ctx.get("user_turn_anchor", "")
         packet["context_pack"] = ctx["context"]
         packet["context_meta"] = {k: ctx[k] for k in
                                   ("prefix_sha256", "estimated_tokens",
@@ -165,14 +183,15 @@ def make_packet(root: Path, role: str, scene_rel: str,
         packet["mandate"] = CRITICS[critic_key]
         packet["scene_text_blinded"] = blind(body)
         if role == "continuity-auditor":
-            ledger = load_ledger(root)
+            sliced = slice_ledger_for_scene(root, scene_rel, coordinate)
             packet["known_facts"] = [
                 {"fact_id": f["fact_id"], "statement": f["statement"]}
-                for f in ledger.get("facts", [])]
+                for f in sliced.get("facts", [])]
     elif role == "consolidator":
         _, body = read_markdown(scene_path)
         packet["scene_text"] = body
-        packet["existing_ledger"] = load_ledger(root)
+        packet["existing_ledger"] = slice_ledger_for_scene(
+            root, scene_rel, coordinate)
         packet["citation_rule"] = (
             f"Every operation's source_chunk_id must start with {scene_rel}")
     elif role in ("developmental-editor", "line-editor"):
@@ -180,7 +199,8 @@ def make_packet(root: Path, role: str, scene_rel: str,
         packet["scene_text"] = body
         if role == "line-editor":
             from .editorial import structure_locked
-            packet["structure_locked"] = structure_locked(root)
+            packet["structure_locked"] = structure_locked(
+                root, book_of(scene_rel))
     return packet
 
 
@@ -192,8 +212,12 @@ def ingest_result(root: Path, role: str, scene_rel: str, result: dict) -> dict:
         return _ingest_consolidator(root, scene_rel, coordinate, result)
     if role in ("plot-critic", "continuity-auditor", "voice-critic"):
         return _ingest_critic(root, role, scene_rel, result)
-    if role in ("scene-writer", "line-editor"):
+    if role == "scene-writer":
+        if isinstance(result, str):
+            result = {"prose": result}
         return _ingest_writer(root, role, scene_rel, coordinate, result)
+    if role == "line-editor":
+        return _ingest_line_editor(root, scene_rel, coordinate, result)
     if role == "developmental-editor":
         ops = result.get("proposals", [])
         valid = {"MOVE_SCENE", "MERGE_SCENES", "DELETE_SCENE", "SPLIT_CHAPTER"}
@@ -266,7 +290,7 @@ def _ingest_critic(root, role, scene_rel, result):
             "evidence": item.get("evidence", ""),
             "stet_lock": False, "status": "open",
         }
-        issue["root_cause_id"] = issue["id"]
+        issue["root_cause_id"] = item.get("root_cause_id") or issue["id"]
         errs = _schema_problems("editorial-issue", issue)
         if errs:
             problems.append(str(errs))
@@ -274,6 +298,9 @@ def _ingest_critic(root, role, scene_rel, result):
             issues.append(issue)
     if problems:
         return {"ok": False, "problems": problems}
+    if any(i["severity"] == "blocker" for i in issues):
+        issues = [i for i in issues
+                  if i["severity"] not in ("minor", "note")]
     tracker.parent.mkdir(parents=True, exist_ok=True)
     with tracker.open("a", encoding="utf-8") as fh:
         for issue in issues:
@@ -287,12 +314,11 @@ def _ingest_writer(root, role, scene_rel, coordinate, result):
     if "/drafts/" not in scene_rel:
         return {"ok": False, "problems": [
             "writer ingest writes drafts only (Tier 3a)"]}
-    if role == "line-editor":
-        from .editorial import structure_locked
-        if not structure_locked(root):
-            return {"ok": False, "problems": [
-                "STRUCTURAL_FREEZE not signed off: line editing blocked"]}
     prose = str(result.get("prose", "")).strip()
+    if prose.startswith("```"):
+        prose = prose.strip("`")
+        prose = prose[prose.find("\n") + 1:] if "\n" in prose else prose
+        prose = prose.strip()
     if not prose:
         return {"ok": False, "problems": ["result has no prose"]}
     entry = queue_entry(root, coordinate)
@@ -319,3 +345,102 @@ def _ingest_writer(root, role, scene_rel, coordinate, result):
     return {"ok": True, "written": scene_rel,
             "revision_round": entry["revision_round"] + 1,
             "next": "run critics + validate, then HITL promotion"}
+
+
+def _stylometric_drift(before: str, after: str) -> dict:
+    import re as _re
+    def stats(text):
+        words = text.split()
+        sentences = [s for s in _re.split(r"[.!?]+", text) if s.strip()]
+        contractions = len(_re.findall(r"\w+'\w+", text))
+        first_person = len(_re.findall(r"(?i)\b(I|me|my|mine)\b", text))
+        n = max(len(words), 1)
+        return {"contraction_rate": contractions / n,
+                "first_person_density": first_person / n,
+                "avg_sentence_len": n / max(len(sentences), 1)}
+    b, a = stats(before), stats(after)
+    drift = {k: round(abs(a[k] - b[k]), 4) for k in b}
+    drift["flagged"] = (drift["contraction_rate"] > 0.05
+                        or drift["first_person_density"] > 0.05
+                        or drift["avg_sentence_len"] > 8)
+    return drift
+
+
+def _ingest_line_editor(root, scene_rel, coordinate, result):
+    """REV-02: surgical SEARCH/REPLACE variants, never full rewrites."""
+    import hashlib as _hashlib
+    from .editorial import structure_locked
+    book = book_of(scene_rel)
+    if isinstance(result, str) or "prose" in (result or {}):
+        return {"ok": False, "problems": [
+            "full-passage rewrites rejected: emit SEARCH/REPLACE variants"]}
+    escalation = result.get("developmental_escalation")
+    if escalation:
+        path = root / "books" / book / "planning/developmental-escalation.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(
+            {"scene": scene_rel, "escalation": escalation}, indent=2) + "\n",
+            encoding="utf-8")
+        return {"ok": True, "action": "escalate_developmental",
+                "written": str(path.relative_to(root))}
+    if not structure_locked(root, book):
+        return {"ok": False, "problems": [
+            "STRUCTURAL_FREEZE not signed off: line editing blocked"]}
+    scene_path = root / scene_rel
+    signoff = json.loads((root / "books" / book
+                          / "planning/structural-signoff.json")
+                         .read_text(encoding="utf-8"))
+    hashes = signoff.get("scene_hashes", {})
+    if scene_rel in hashes and hashes[scene_rel] != _hashlib.sha256(
+            scene_path.read_bytes()).hexdigest():
+        return {"ok": False, "problems": [
+            "scene hash differs from structural signoff; re-freeze first"]}
+    _, body = read_markdown(scene_path)
+    variants = result.get("variants")
+    if not isinstance(variants, list) or not variants:
+        return {"ok": False, "problems": ["result has no variants list"]}
+    # Active stet spans from tracker + voice profile.
+    stet = []
+    tracker = root / ".harness/editorial_issues.jsonl"
+    if tracker.exists():
+        for line in tracker.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                issue = json.loads(line)
+                if issue.get("stet_lock"):
+                    stet.append(issue.get("evidence", ""))
+    profile = root / "craft/voice-profile.json"
+    if profile.exists():
+        stet += json.loads(profile.read_text(encoding="utf-8")) \
+            .get("stet_spans", [])
+    checked, problems = [], []
+    for variant in variants:
+        anchor = variant.get("search_anchor", "")
+        count = body.count(anchor) if anchor else 0
+        if count != 1:
+            problems.append(
+                f"variant {variant.get('variant_id')}: search_anchor "
+                f"matches {count} times (must be unique)")
+            continue
+        patched = body.replace(anchor, variant.get("replace_block", ""), 1)
+        gate = check_line_edit(root, body, patched,
+                               stet_spans=[s for s in stet if s], book=book)
+        drift = _stylometric_drift(body, patched)
+        entry = {**variant, "churn": gate["churn"],
+                 "converged": gate["churn"] < 0.03,
+                 "stylometric_drift": drift, "gate_ok": gate["ok"]}
+        if not gate["ok"]:
+            problems += gate["problems"]
+        checked.append(entry)
+    if problems:
+        return {"ok": False, "problems": problems, "variants": checked}
+    slug = coordinate.replace("/", "-")
+    staged = proposals.stage(root, {
+        "id": f"prop-line-{slug}", "kind": "search_replace",
+        "source_path": scene_rel, "target_path": scene_rel,
+        "rationale": f"{len(checked)} surgical variant(s) for HITL "
+                     f"selection; draft untouched until approval.",
+        "citations": [scene_rel], "status": "pending",
+        "variants": checked})
+    return {"ok": staged["ok"], "staged": staged.get("proposal"),
+            "variants": checked,
+            "converged": all(v["converged"] for v in checked)}

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .schemas import SCHEMAS
 from .agents import ROLES, render_agent_md
-from .skills import SKILLS, render_checker, render_skill
+from .skills import REFERENCES, SKILLS, render_checker, render_skill
 
 AGENTS_MD = """# Plotloom workspace
 
@@ -118,6 +118,7 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
                 "Write(series/locked/**)", "Edit(series/locked/**)",
                 "Write(books/*/raw/**)", "Edit(books/*/raw/**)",
                 "Write(craft/**)", "Edit(craft/**)",
+                "Write(series/bible/**)", "Edit(series/bible/**)",
             ]}}),
         ".hermes/skill-bundles/literary-pipeline.yaml": (
             "name: literary-pipeline\nmax_active_skills: 3\nskills:\n"
@@ -131,14 +132,15 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
         ".harness/hooks/pre-commit": (
             "#!/bin/sh\n# Tier 0/3b write protection (ENG-103).\n"
             "blocked=$(git diff --cached --name-only | grep -E "
-            "'^(series/locked/|craft/|books/[^/]+/raw/)' || true)\n"
-            "if [ -n \"$blocked\" ] && [ -z \"$PLOTLOOM_HUMAN\" ]; then\n"
-            "  echo \"Tier 0/3b paths are read-only to agents: $blocked\" >&2\n"
-            "  echo \"Humans: PLOTLOOM_HUMAN=1 git commit ...\" >&2\n"
+            "'^(series/locked/|series/bible/|craft/|books/[^/]+/raw/)' || true)\n"
+            "if [ -n \"$blocked\" ] && [ -z \"$PLOTLOOM_HUMAN\" ] && "
+            "[ -z \"$PLOTLOOM_APPROVED_PROMOTION\" ]; then\n"
+            "  echo \"Tier 0/1/3b paths are read-only to agents: $blocked\" >&2\n"
+            "  echo \"Approved promotion: PLOTLOOM_APPROVED_PROMOTION=1 git commit ...\" >&2\n"
             "  exit 1\nfi\n"),
         ".hermes/approval.yaml": (
             "write_approval: true\nprotected_paths:\n"
-            "  - series/locked/**\n  - craft/**\n  - books/*/raw/**\n"
+            "  - series/locked/**\n  - series/bible/**\n  - craft/**\n  - books/*/raw/**\n"
             "canon_promotion: human_only\n"),
         ".harness/scene_queue.json": _json({"id": "queue-main", "queue": []}),
         ".harness/progress.txt": "",
@@ -191,7 +193,12 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
     for skill in SKILLS:
         files[f".agents/skills/{skill[1]}/SKILL.md"] = render_skill(skill)
         files[f".agents/skills/{skill[1]}/scripts/{skill[8]}"] = render_checker(skill)
-        files[f".agents/skills/{skill[1]}/references/.gitkeep"] = ""
+        refs = REFERENCES.get(skill[1], {})
+        if refs:
+            for ref_name, ref_text in refs.items():
+                files[f".agents/skills/{skill[1]}/references/{ref_name}"] = ref_text
+        else:
+            files[f".agents/skills/{skill[1]}/references/.gitkeep"] = ""
     return files
 
 

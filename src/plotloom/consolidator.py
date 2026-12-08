@@ -32,7 +32,11 @@ the existing state ledger. Return ONLY JSON:
 Rules: extract only what the scene establishes on the page. A character
 knows a fact only if the scene shows them learning it. Every operation
 must cite the scene path in source_chunk_id. Use existing fact_ids when
-the fact already exists. When in doubt, NOOP."""
+the fact already exists. When in doubt, NOOP.
+3-Way Epistemic Gate: quoted or focalized false statements are beliefs
+(kind "belief", status "believes_false" or "asserts_falsely"), never
+Canon_True contradictions. UPDATE on a fact needs transition_type
+"temporal_transition" or "retcon" and never overwrites history."""
 
 
 def _validate_ops(ops, ledger, scene_rel, scene_coord):
@@ -65,6 +69,11 @@ def _validate_ops(ops, ledger, scene_rel, scene_coord):
         if op["kind"] == "fact" and op["op"] in ("UPDATE", "DELETE") \
                 and fid not in facts:
             problems.append(f"{where}: {op['op']} unknown fact {fid}")
+        if op["kind"] == "fact" and op["op"] == "UPDATE" and \
+                op.get("transition_type") not in (
+                    "temporal_transition", "retcon", None):
+            problems.append(f"{where}: bad transition_type "
+                            f"{op.get('transition_type')!r}")
         if op["kind"] == "belief":
             if not re.match(r"^char-[a-z0-9-]+$", op.get("char_id", "")):
                 problems.append(f"{where}: bad char_id {op.get('char_id')!r}")
@@ -92,9 +101,19 @@ def _apply(ledger, ops, scene_coord):
                     "story_valid_from": op.get("story_valid_from", scene_coord),
                     "source_chunk_id": op["source_chunk_id"]})
             elif op["op"] == "UPDATE":
+                # REV-05: bitemporal, never overwrite in place.
                 for f in merged["facts"]:
-                    if f["fact_id"] == fid:
-                        f["statement"] = op.get("statement", f["statement"])
+                    if f["fact_id"] == fid and not f.get("tx_recorded_to"):
+                        if op.get("transition_type") == "temporal_transition":
+                            f["story_valid_to"] = scene_coord
+                        else:
+                            f["tx_recorded_to"] = scene_coord
+                merged["facts"].append({
+                    "fact_id": fid,
+                    "statement": op.get("statement", ""),
+                    "story_valid_from": scene_coord,
+                    "source_chunk_id": op["source_chunk_id"],
+                    "transition_type": op.get("transition_type", "retcon")})
             elif op["op"] == "DELETE":
                 # Bitemporal tombstone, never a hard delete.
                 for f in merged["facts"]:
@@ -130,8 +149,9 @@ def consolidate_scene(root: Path, scene_rel: str,
     _, body = read_markdown(scene_path)
     ledger = load_ledger(root)
     scene_coord = "/".join(coordinate_of(scene_rel).split("/")[:2])
+    sliced = slice_ledger_for_scene(root, scene_rel, scene_coord)
     user = (f"Scene path: {scene_rel}\nScene coordinate: {scene_coord}\n\n"
-            f"Existing ledger:\n{json.dumps(ledger, indent=2)}\n\n"
+            f"Ledger slice (1-hop):\n{json.dumps(sliced, indent=2)}\n\n"
             f"Scene:\n{body}")
     out = client.chat_json("consolidator", SYSTEM, user)
     ops = out.get("operations")
@@ -166,3 +186,34 @@ def consolidate_scene(root: Path, scene_rel: str,
         "citations": [scene_rel], "status": "pending"})
     return {"ok": staged["ok"], "staged": staged.get("proposal"),
             "operations": ops}
+
+
+def slice_ledger_for_scene(root, scene_rel, coordinate=None,
+                           max_tokens: int = 1800) -> dict:
+    """Bounded 1-hop ledger slice for verifier packets (REV-05).
+
+    Only facts/beliefs/items referencing entities mentioned in the
+    scene text (or fact_ids whose slug words appear), capped so the
+    serialized slice stays under max_tokens estimated tokens.
+    """
+    root = Path(root)
+    ledger = load_ledger(root)
+    _, body = read_markdown(root / scene_rel)
+    text = body.lower()
+    def mentioned(fid):
+        words = [w for w in fid.replace("fact-", "").split("-") if len(w) > 2]
+        return any(w in text for w in words)
+    facts = [f for f in ledger.get("facts", [])
+             if mentioned(f["fact_id"]) and not f.get("tx_recorded_to")]
+    fact_ids = {f["fact_id"] for f in facts}
+    beliefs = [b for b in ledger.get("beliefs", [])
+               if b["fact_id"] in fact_ids]
+    items = [i for i in ledger.get("item_states", [])
+             if mentioned(i.get("item_id", ""))]
+    sliced = {"facts": facts, "beliefs": beliefs,
+              "reveals": [r for r in ledger.get("reveals", [])
+                          if r["fact_id"] in fact_ids],
+              "item_states": items}
+    while len(json.dumps(sliced)) // 4 > max_tokens and sliced["facts"]:
+        sliced["facts"].pop()
+    return sliced

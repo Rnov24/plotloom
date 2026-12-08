@@ -1,18 +1,20 @@
 ---
 name: genre-positioning-and-tropes
-description: Position the book against genre contracts and trope expectations. Use after ideation, before drafting.
+description: "Position the book against genre contracts and trope expectations. Use after ideation, before drafting. Excludes: bestseller probability claims."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-013"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # genre-positioning-and-tropes (SKL-013)
 
 ## When to use
 Premise complete; positioning brief missing or stale.
+
+Excludes: bestseller probability claims.
 
 ## Inputs
 - premise-contract.json

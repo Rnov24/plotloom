@@ -21,6 +21,7 @@ from .dashboard import render_dashboard
 from .export import export_all
 from .forecast import forecast_endings
 from .pipeline import advance as pipeline_advance
+from .pipeline import escalate_developmental, pivot_to_architect
 from .pipeline import status as pipeline_status
 from .retrieval import hybrid_search
 from .trust import verify_skills
@@ -65,7 +66,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("forecast"); p.add_argument("workspace"); p.add_argument("scene")
     p.add_argument("--samples", type=int, default=20)
     p = sub.add_parser("pipeline"); p.add_argument("workspace")
-    p.add_argument("action", choices=["status", "advance"])
+    p.add_argument("action", choices=["status", "advance",
+        "pivot-to-architect", "escalate-developmental"])
     p = sub.add_parser("packet"); p.add_argument("workspace")
     p.add_argument("role"); p.add_argument("scene")
     p.add_argument("--spec")
@@ -134,8 +136,11 @@ def main(argv=None) -> int:
             elif args.cmd == "forecast":
                 result = forecast_endings(ws, args.scene, args.samples)
             else:
-                result = pipeline_status(ws) if args.action == "status" \
-                    else pipeline_advance(ws)
+                result = {"status": pipeline_status,
+                          "advance": pipeline_advance,
+                          "pivot-to-architect": pivot_to_architect,
+                          "escalate-developmental":
+                              escalate_developmental}[args.action](ws)
         except (LLMNotConfigured, LLMError) as e:
             print(str(e), file=sys.stderr); return 2
         _print(result)
@@ -147,7 +152,9 @@ def main(argv=None) -> int:
             print(str(e), file=sys.stderr); return 2
         return 0
     if args.cmd == "ingest":
-        result_data = json.loads(Path(args.result).read_text(encoding="utf-8"))
+        raw_text = Path(args.result).read_text(encoding="utf-8")
+        result_data = raw_text if args.result.endswith(".md") \
+            else json.loads(raw_text)
         result = ingest_result(ws, args.role, args.scene, result_data)
         _print(result); return 0 if result["ok"] else 1
     if args.cmd == "review":

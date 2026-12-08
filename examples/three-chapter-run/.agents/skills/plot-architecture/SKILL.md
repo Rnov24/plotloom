@@ -1,18 +1,20 @@
 ---
 name: plot-architecture
-description: Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics.
+description: "Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics. Excludes: prose drafting, line edits."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-004"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # plot-architecture (SKL-004)
 
 ## When to use
 SKL-001..003 validated (relaxed for purely introspective works).
+
+Excludes: prose drafting, line edits.
 
 ## Inputs
 - premise-contract.json

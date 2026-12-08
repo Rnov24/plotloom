@@ -1,18 +1,20 @@
 ---
 name: emotional-storytelling
-description: Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat.
+description: "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat. Excludes: plot causality, continuity facts."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-007"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # emotional-storytelling (SKL-007)
 
 ## When to use
 high_emotion scene, or flat-climax audit.
+
+Excludes: plot causality, continuity facts.
 
 ## Inputs
 - scene spec appraisal vector

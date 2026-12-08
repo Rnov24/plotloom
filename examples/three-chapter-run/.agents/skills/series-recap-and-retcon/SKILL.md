@@ -1,18 +1,20 @@
 ---
 name: series-recap-and-retcon
-description: Spoiler-free recaps and non-destructive retcons across books. Use at book boundaries or on retcon.
+description: "Spoiler-free recaps and non-destructive retcons across books. Use at book boundaries or on retcon. Excludes: unapproved canon changes, spoilers."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-018"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # series-recap-and-retcon (SKL-018)
 
 ## When to use
 New book starting, or canon must change.
+
+Excludes: unapproved canon changes, spoilers.
 
 ## Inputs
 - state-ledger.json

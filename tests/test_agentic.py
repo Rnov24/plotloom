@@ -38,8 +38,8 @@ def test_scaffold_has_subagent_definitions(tmp_path):
 
 def test_writer_packet_pov_filtered_no_secret(ws):
     packet = make_packet(ws, "scene-writer", DRAFT1, SPEC1)
-    assert packet["skills"] == ["scene-writing", "dialogue-subtext",
-                                "emotional-storytelling"]
+    # REV-06: conditional sheets only when craft_flags demand them
+    assert packet["skills"] == ["scene-writing"]
     assert packet["context_meta"]["belief_facts"] == []
     assert "forged by the syndicate" not in json.dumps(packet)
     assert "series/locked/**" in packet["forbidden_paths"]

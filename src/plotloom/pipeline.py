@@ -25,18 +25,33 @@ def load_state(root: Path) -> dict:
     path = _state_path(root)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
-    return {"stage": "ideation", "history": []}
+    return {"stage": "ideation", "history": [], "mode": "architect",
+            "book": "book-01", "stall_counter": 0, "target_words": 50000}
 
 
-def _gate(root: Path, stage: str) -> dict:
+def _save(root, state):
+    _state_path(root).parent.mkdir(parents=True, exist_ok=True)
+    _state_path(root).write_text(json.dumps(state, indent=2) + "\n",
+                                 encoding="utf-8")
+
+
+def _gate(root: Path, stage: str, state: dict | None = None) -> dict:
     """Gate that must pass to *leave* `stage`."""
     root = Path(root)
+    state = state or load_state(root)
+    book = state.get("book", "book-01")
     if stage == "ideation":
-        return validators.validate_premise(
-            root / "books/book-01/planning/premise-contract.json")
+        premise = root / f"books/{book}/planning/premise-contract.json"
+        if not premise.exists():
+            return {"ok": False,
+                    "problems": [f"missing {premise.relative_to(root)}"]}
+        return validators.validate_premise(premise)
     if stage == "architecture":
+        if state.get("mode") == "gardener":
+            return {"ok": True, "problems": [],
+                    "note": "gardener mode: plot-graph gate relaxed"}
         plot = validators.validate_plot(
-            root / "books/book-01/planning/plot-graph.json",
+            root / f"books/{book}/planning/plot-graph.json",
             root / "series/bible/threads/obligations.json")
         world = validators.validate_world(
             root / "series/locked/world-invariants.json")
@@ -59,7 +74,7 @@ def _gate(root: Path, stage: str) -> dict:
                 "problems": [] if ced["ok"] else
                 [f"CED {ced['ced_per_10k']} > target {ced['target']}"]}
     if stage == "developmental":
-        return validators.validate_developmental(root)
+        return validators.validate_developmental(root, book)
     if stage == "line_editing":
         lint = lint_workspace(root)
         return {"ok": lint["ok"],
@@ -70,9 +85,13 @@ def _gate(root: Path, stage: str) -> dict:
 
 def status(root: Path) -> dict:
     state = load_state(root)
-    gate = _gate(root, state["stage"]) if state["stage"] != "export" \
+    gate = _gate(root, state["stage"], state) if state["stage"] != "export" \
         else {"ok": True, "problems": []}
-    return {**state, "stages": STAGES, "gate_to_advance": gate}
+    target = state.get("target_words", 50000)
+    return {**state, "stages": STAGES, "gate_to_advance": gate,
+            "length_regime": "single-agent" if target < 10000
+                             else "5-2-3 hybrid",
+            "stall_warning": state.get("stall_counter", 0) >= 15}
 
 
 def advance(root: Path) -> dict:
@@ -81,15 +100,69 @@ def advance(root: Path) -> dict:
     current = state["stage"]
     if current == "export":
         return {"ok": False, "message": "already at final stage: export"}
-    gate = _gate(root, current)
+    gate = _gate(root, current, state)
     if not gate["ok"]:
+        state["stall_counter"] = state.get("stall_counter", 0) + 1
+        _save(root, state)
         return {"ok": False, "stage": current,
                 "message": f"gate for {current} failed",
+                "stall_counter": state["stall_counter"],
                 "problems": gate["problems"]}
+    state["stall_counter"] = 0
     nxt = STAGES[STAGES.index(current) + 1]
     state["stage"] = nxt
     state["history"].append({"from": current, "to": nxt})
-    _state_path(root).parent.mkdir(parents=True, exist_ok=True)
-    _state_path(root).write_text(json.dumps(state, indent=2) + "\n",
-                                 encoding="utf-8")
+    _save(root, state)
     return {"ok": True, "stage": nxt, "history": state["history"]}
+
+
+def pivot_to_architect(root: Path) -> dict:
+    """Gardener -> architect: freeze KG entities, scaffold beat sheet."""
+    root = Path(root)
+    state = load_state(root)
+    book = state.get("book", "book-01")
+    from .epistemic import load_ledger
+    ledger = load_ledger(root)
+    entities = sorted({f["fact_id"] for f in ledger.get("facts", [])})
+    beat = root / f"books/{book}/planning/beat-sheet.json"
+    if not beat.exists() or json.loads(
+            beat.read_text(encoding="utf-8")).get("beats") == []:
+        beat.parent.mkdir(parents=True, exist_ok=True)
+        beat.write_text(json.dumps(
+            {"id": "beat-main", "beats": [],
+             "frozen_entities": entities}, indent=2) + "\n",
+            encoding="utf-8")
+    state["mode"] = "architect"
+    state["history"].append({"pivot": "gardener->architect",
+                             "frozen_entities": len(entities)})
+    _save(root, state)
+    return {"ok": True, "mode": "architect",
+            "frozen_entities": entities}
+
+
+def escalate_developmental(root: Path) -> dict:
+    """Regime B -> A: reopen developmental, unlock signoff, audit."""
+    root = Path(root)
+    state = load_state(root)
+    book = state.get("book", "book-01")
+    esc = root / f"books/{book}/planning/developmental-escalation.json"
+    if state["stage"] != "line_editing" and not esc.exists():
+        return {"ok": False, "message":
+                "escalation only from line_editing or with an "
+                "escalation file present"}
+    signoff_path = root / f"books/{book}/planning/structural-signoff.json"
+    if signoff_path.exists():
+        signoff = json.loads(signoff_path.read_text(encoding="utf-8"))
+        signoff["structure_locked"] = False
+        signoff_path.write_text(json.dumps(signoff, indent=2) + "\n",
+                                encoding="utf-8")
+    from .editorial import log_decision
+    log_decision(root, {"location": book, "field": "regime",
+                        "from": "line_editing", "to": "developmental",
+                        "reason": "developmental escalation"})
+    state["stage"] = "developmental"
+    state["history"].append({"from": "line_editing",
+                             "to": "developmental",
+                             "via": "escalate-developmental"})
+    _save(root, state)
+    return {"ok": True, "stage": "developmental"}

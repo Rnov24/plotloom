@@ -36,6 +36,13 @@ CREATE TABLE dependency_edges (src TEXT, dst TEXT);
 """
 
 
+def book_of(coord_or_path: str) -> str:
+    """Extract book-NN from a coordinate or path; default book-01."""
+    import re as _re
+    m = _re.search(r"book-\d+", str(coord_or_path))
+    return m.group(0) if m else "book-01"
+
+
 def coordinate_of(rel: str) -> str:
     # Labels may be separated by tier dirs: books/book-01/raw/ch-02/sc-01-x.md
     parts = []

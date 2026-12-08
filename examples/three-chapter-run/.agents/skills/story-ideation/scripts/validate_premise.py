@@ -6,7 +6,7 @@
 """Deterministic checker for story-ideation (SKL-001).
 
 Usage: validate_premise.py <file> [--workspace WS] [--spec SPEC] [--before FILE] [--dry-run]
-Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
+Prints JSON; exit 0 pass, 1 schema/runtime, 2 usage, 3 domain violation.
 Delegates to plotloom.validators so the skill gate and the CLI
 gate are the same code.
 """
@@ -15,13 +15,18 @@ from pathlib import Path
 
 
 def main(argv):
-    args, kw = [], {}
+    args, kw, dry = [], {}, False
     it = iter(argv[1:])
     for a in it:
         if a in ("--workspace", "--spec", "--before", "--obligations"):
             kw[a[2:]] = next(it, None)
-        elif a != "--dry-run":
+        elif a == "--dry-run":
+            dry = True
+        else:
             args.append(a)
+    if dry:
+        print(json.dumps({"skill": "SKL-001", "ok": True, "dry_run": True}))
+        return 0
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0 if args else 2
@@ -35,9 +40,11 @@ def main(argv):
     try:
         result = VALIDATORS["SKL-001"](Path(ws), Path(args[0]), kw)
     except Exception as e:
-        result = {"skill": "SKL-001", "ok": False, "problems": [str(e)]}
+        print(json.dumps({"skill": "SKL-001", "ok": False,
+                           "problems": [str(e)]}))
+        return 1
     print(json.dumps(result))
-    return 0 if result["ok"] else 1
+    return 0 if result["ok"] else 3
 
 
 if __name__ == "__main__":

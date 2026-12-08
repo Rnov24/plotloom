@@ -1,18 +1,20 @@
 ---
 name: dialogue-subtext
-description: Audit or support dialogue so lines carry subtext and physical beats. Use when craft_flags.dialogue_dominant or in audit mode.
+description: "Audit or support dialogue so lines carry subtext and physical beats. Use when craft_flags.dialogue_dominant or in audit mode. Excludes: standalone dialogue rewrites detached from beats."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-006"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # dialogue-subtext (SKL-006)
 
 ## When to use
 dialogue_dominant scene, or standalone dialogue audit.
+
+Excludes: standalone dialogue rewrites detached from beats.
 
 ## Inputs
 - draft scene

@@ -39,6 +39,9 @@ a valid answer. Never output scores or probabilities."""
 def blind(body: str) -> str:
     """Strip metadata that biases critics (provenance/recency, R16)."""
     body = re.sub(r"(?im)^(author|date|verified|generated|model):.*$", "", body)
+    body = re.sub(r"(?i)\b(round\d+|draft\s*\d+|v\d+)\b", "", body)
+    body = re.sub(r"books/book-\d+/\S+", "", body)
+    body = re.sub(r"20\d\d-\d\d-\d\d", "", body)
     return body.strip()
 
 
@@ -70,12 +73,26 @@ def critique_scene(root: Path, scene_rel: str, facts_context: str = "",
                 "evidence": item.get("evidence", ""),
                 "stet_lock": False, "status": "open",
             }
-            issue["root_cause_id"] = issue["id"]
+            issue["root_cause_id"] = item.get("root_cause_id") or issue["id"]
             errs = _schema_problems("editorial-issue", issue)
             if errs:
                 problems.append(f"{name} critic issue invalid: {errs}")
             else:
                 issues.append(issue)
+    # Cluster shared category+location causes under one RC id (REV-07).
+    clusters = {}
+    for issue in issues:
+        key = (issue["category"].split(":")[-1],
+               issue["location"].split(" ")[0])
+        if issue["root_cause_id"] == issue["id"]:
+            if key in clusters:
+                issue["root_cause_id"] = clusters[key]
+            else:
+                clusters[key] = f"RC-{len(clusters) + 1:03d}"
+                issue["root_cause_id"] = clusters[key]
+    if any(i["severity"] == "blocker" for i in issues):
+        issues = [i for i in issues
+                  if i["severity"] not in ("minor", "note")]
     # Dedupe identical category+evidence across critics.
     seen, deduped = set(), []
     for issue in issues:

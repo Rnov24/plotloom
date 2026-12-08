@@ -24,8 +24,10 @@ def _scenes(root: Path, tier="raw"):
     for path in sorted((root / "books").glob(f"book-*/{tier}/ch-*/sc-*.md")):
         rel = str(path.relative_to(root))
         _, body = read_markdown(path)
+        fm, _ = read_markdown(path)
         out.append({"path": rel, "coordinate": coordinate_of(rel),
-                    "body": body, "words": len(body.split())})
+                    "body": body, "words": len(body.split()),
+                    "pov": fm.get("pov_character_id")})
     return sorted(out, key=lambda s: coord_key(s["coordinate"]))
 
 
@@ -66,6 +68,28 @@ def ced_audit(root: Path, window_words: int = 10000) -> dict:
                     # Character belief may legitimately deny; only flag
                     # narration (outside quotes).
                     if '"' not in sentence and "“" not in sentence:
+                        pov = scene.get("pov")
+                        if not pov:
+                            import yaml as _yaml
+                            spec_rel = scene["path"].replace(
+                                "/raw/", "/planning/").replace(
+                                "/drafts/", "/planning/")
+                            spec_path = root / (spec_rel.rsplit(".", 1)[0]
+                                                + ".yaml")
+                            if spec_path.exists():
+                                pov = (_yaml.safe_load(spec_path.read_text(
+                                    encoding="utf-8")) or {}).get(
+                                    "pov_character_id")
+                        belief = next(
+                            (b for b in ledger.get("beliefs", [])
+                             if b["char_id"] == pov
+                             and b["fact_id"] == fact["fact_id"]), None)
+                        fid_verbs = ("thought", "believed", "knew",
+                                     "wondered", "assumed", "seemed")
+                        if belief and belief.get("status") in (
+                                "believes_false", "unaware") and any(
+                                v in sentence for v in fid_verbs):
+                            continue  # Layer B focalized FID, not error
                         errors.append({"kind": "negated_canon",
                                        "scene": scene["path"],
                                        "fact_id": fact["fact_id"]})

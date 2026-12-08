@@ -6,6 +6,8 @@ scripts/. Bodies stay well under the 500-line cap.
 """
 from __future__ import annotations
 
+import json
+
 # id, name, description, trigger, inputs, procedure, outputs, gates, script
 SKILLS = [
     ("SKL-001", "story-ideation",
@@ -206,6 +208,69 @@ SKILLS += [
      "check_retcon.py"),
 ]
 
+REFERENCES = {
+    "dialogue-subtext": {"dialogue-subtext.md": """# Dialogue subtext sheet
+Stylized fluency: polished lines are fine when the character would
+perform; gated non-fluency (hesitation, repair, trailing off) marks
+pressure, not realism for its own sake. CAT accommodation: speakers
+converge toward or diverge from each other's register to claim or
+refuse intimacy and rank. Ostensive silence is a move: a withheld
+answer must change the next line. Space dialogue tags; prefer action
+beats. ECP: every exchange changes information, power, or relation,
+or it is cut. Never let dialogue carry exposition both speakers know.
+"""},
+    "emotional-storytelling": {"sensory-emotion.md": """# Sensory emotion sheet
+Objective correlative: one concrete sensory anchor carries the
+feeling; do not name the emotion after showing it. Appraisal 5-tuple:
+goal relevance, congruence, agency, coping potential, norm fit.
+Leerstellen understatement: leave the gap the reader fills; the
+strongest beat is often the unsaid one. Psychic distance: zoom in
+for climax, pull back for aftermath. Anti-cliche: ban stock body
+metaphors (heart pounding, breath caught) unless the voice owns them.
+"""},
+    "plot-architecture": {"traditions.md": """# Plot traditions sheet
+3-Act: setup, confrontation, resolution. Freytag: exposition,
+rising, climax, falling, denouement. Kishotenketsu: introduction,
+development, twist, reconciliation (no required conflict). 7-Point:
+hook, plot turn 1, pinch 1, midpoint, pinch 2, plot turn 2,
+resolution. Save the Cat!: 15 beats, catalyst and break-into-two
+early, dark night before finale. TRIPOD proportions: tension,
+revelation, intimacy, pace, obstacle, decision tracked per act.
+Pick one primary tradition per book; mixing is a proposal, not drift.
+"""},
+    "line-editing": {"ai-pattern-governance.md": """# AI-pattern governance sheet
+P90 masterwork triage: a pattern is protected when masterworks use it
+above the 90th percentile (voice, keep), legal-but-optional when it
+is neutral craft (author chooses), pathological when it clusters
+with other markers and flattens voice (cut). LAMP 7 idiosyncrasies:
+sentence-length variance, punctuation habits, contraction rate,
+pronoun density, metaphor source domain, paragraph shape, dialogue
+tag habits. Line edits are surgical SEARCH/REPLACE variants with
+churn <= 0.15; full rewrites erase voice and are refused.
+"""},
+}
+
+EXCLUDES = {
+    "story-ideation": "drafting scenes, editing prose, canon changes",
+    "character-engineering": "plot structure, scene prose",
+    "worldbuilding": "character arcs, dialogue",
+    "plot-architecture": "prose drafting, line edits",
+    "scene-writing": "canon promotion, structural changes, critique",
+    "dialogue-subtext": "standalone dialogue rewrites detached from beats",
+    "emotional-storytelling": "plot causality, continuity facts",
+    "prose-composition": "structural moves, fact extraction",
+    "continuity-management": "prose style, premise changes",
+    "manuscript-evaluation": "rewriting prose, canon mutation",
+    "developmental-editing": "sentence polish, line edits",
+    "line-editing": "structural changes, full-passage rewrites",
+    "genre-positioning-and-tropes": "bestseller probability claims",
+    "epistemic-syuzhet-scheduler": "prose drafting",
+    "copyediting-and-proofreading": "voice rewrites, structural edits",
+    "retention-and-hook-auditor": "canon facts, prose rewrites",
+    "writers-room-ensemble": "single-writer prose drafting",
+    "series-recap-and-retcon": "unapproved canon changes, spoilers",
+}
+
 _CHECKER = '''#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
@@ -214,7 +279,7 @@ _CHECKER = '''#!/usr/bin/env python3
 """Deterministic checker for {name} ({skl}).
 
 Usage: {script} <file> [--workspace WS] [--spec SPEC] [--before FILE] [--dry-run]
-Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
+Prints JSON; exit 0 pass, 1 schema/runtime, 2 usage, 3 domain violation.
 Delegates to plotloom.validators so the skill gate and the CLI
 gate are the same code.
 """
@@ -223,13 +288,18 @@ from pathlib import Path
 
 
 def main(argv):
-    args, kw = [], {{}}
+    args, kw, dry = [], {{}}, False
     it = iter(argv[1:])
     for a in it:
         if a in ("--workspace", "--spec", "--before", "--obligations"):
             kw[a[2:]] = next(it, None)
-        elif a != "--dry-run":
+        elif a == "--dry-run":
+            dry = True
+        else:
             args.append(a)
+    if dry:
+        print(json.dumps({{"skill": "{skl}", "ok": True, "dry_run": True}}))
+        return 0
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0 if args else 2
@@ -243,9 +313,11 @@ def main(argv):
     try:
         result = VALIDATORS["{skl}"](Path(ws), Path(args[0]), kw)
     except Exception as e:
-        result = {{"skill": "{skl}", "ok": False, "problems": [str(e)]}}
+        print(json.dumps({{"skill": "{skl}", "ok": False,
+                           "problems": [str(e)]}}))
+        return 1
     print(json.dumps(result))
-    return 0 if result["ok"] else 1
+    return 0 if result["ok"] else 3
 
 
 if __name__ == "__main__":
@@ -258,19 +330,22 @@ def render_skill(skill) -> str:
     lines = [
         "---",
         f"name: {name}",
-        f"description: {desc}",
+        "description: " + json.dumps(
+            f"{desc} Excludes: {EXCLUDES.get(name, 'other skills')}."),
         "license: MIT",
         "compatibility: agentskills.io portable core; Hermes, Claude Code, Codex",
         "metadata:",
         f'  skl: "{skl}"',
         '  harness: "plotloom"',
-        "allowed-tools: [Read, Write, Edit, Bash]",
+        "allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)",
         "---",
         "",
         f"# {name} ({skl})",
         "",
         "## When to use",
         trigger,
+        "",
+        f"Excludes: {EXCLUDES.get(name, 'other skills')}.",
         "",
         "## Inputs",
         *[f"- {i}" for i in inputs],

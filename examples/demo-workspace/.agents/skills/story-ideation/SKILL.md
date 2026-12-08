@@ -1,18 +1,20 @@
 ---
 name: story-ideation
-description: Turn a rough novel idea into a validated premise contract. Use at project start or when the premise changes.
+description: "Turn a rough novel idea into a validated premise contract. Use at project start or when the premise changes. Excludes: drafting scenes, editing prose, canon changes."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-001"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # story-ideation (SKL-001)
 
 ## When to use
 New project, or premise-contract.json missing/invalid.
+
+Excludes: drafting scenes, editing prose, canon changes.
 
 ## Inputs
 - author idea (any form)

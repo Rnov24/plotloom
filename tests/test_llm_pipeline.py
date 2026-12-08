@@ -24,7 +24,8 @@ def fake_client(responses):
     def transport(payload):
         calls.append(payload)
         out = responses(payload) if callable(responses) else responses.pop(0)
-        return {"choices": [{"message": {"content": json.dumps(out)}}]}
+        content = out if isinstance(out, str) else json.dumps(out)
+        return {"choices": [{"message": {"content": content}}]}
 
     client = LLMClient(transport=transport)
     client.calls = calls
@@ -129,7 +130,8 @@ def test_revision_loop_halts_at_max_revisions(ws):
     def respond(payload):
         system = payload["messages"][0]["content"]
         if "scene writer" in system:
-            return {"prose": "Elena walked the quay. " * 60}
+            assert "response_format" not in payload  # REV-01 dual-part
+            return "Elena walked the quay. " * 60
         return {"issues": [{"severity": "major", "category": "causality",
                             "location": "opening", "evidence": "unclear goal"}]}
 

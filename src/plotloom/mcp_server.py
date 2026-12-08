@@ -15,6 +15,7 @@ from . import proposals
 from .context import assemble
 from .indexer import build_index, search, staleness
 from .agents import ingest_result, make_packet
+from .audit import ced_audit, pretag
 from .lint import lint_workspace
 
 TOOLS = [
@@ -36,7 +37,16 @@ TOOLS = [
      "delegation packet (writer/critics/consolidator/editors).",
      "inputSchema": {"type": "object", "properties": {
          "role": {"type": "string"}, "scene": {"type": "string"},
-         "spec": {"type": "string"}}, "required": ["role", "scene"]}},
+         "spec": {"type": "string"},
+         "problems": {"type": "array", "items": {"type": "string"}}},
+         "required": ["role", "scene"]}},
+    {"name": "pretag_scene", "description": "Regex pre-tag entities/"
+     "dialogue in a scene (Layer 1 diagnostic, read-only).",
+     "inputSchema": {"type": "object", "properties": {
+         "scene": {"type": "string"}}, "required": ["scene"]}},
+    {"name": "check_ced", "description": "Continuity Error Density "
+     "audit over the terminal window (read-only).",
+     "inputSchema": {"type": "object", "properties": {}}},
     {"name": "ingest_result", "description": "Validate and stage a "
      "subagent result through the deterministic gates.",
      "inputSchema": {"type": "object", "properties": {
@@ -61,7 +71,12 @@ def call_tool(root: Path, name: str, args: dict) -> dict:
     if name == "assemble_context":
         return assemble(root, args["pov"], args["at"], args.get("query", ""))
     if name == "make_packet":
-        return make_packet(root, args["role"], args["scene"], args.get("spec"))
+        return make_packet(root, args["role"], args["scene"],
+                           args.get("spec"), problems=args.get("problems"))
+    if name == "pretag_scene":
+        return pretag(root, args["scene"])
+    if name == "check_ced":
+        return ced_audit(root)
     if name == "ingest_result":
         return ingest_result(root, args["role"], args["scene"], args["result"])
     if name == "stage_proposal":

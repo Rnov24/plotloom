@@ -1,18 +1,20 @@
 ---
 name: epistemic-syuzhet-scheduler
-description: Schedule reader reveals against character knowledge for dramatic irony. Use after plot architecture.
+description: "Schedule reader reveals against character knowledge for dramatic irony. Use after plot architecture. Excludes: prose drafting."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-014"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # epistemic-syuzhet-scheduler (SKL-014)
 
 ## When to use
 Plot graph validated; reveals unscheduled.
+
+Excludes: prose drafting.
 
 ## Inputs
 - plot-graph.json

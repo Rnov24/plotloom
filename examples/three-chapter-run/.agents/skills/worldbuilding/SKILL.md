@@ -1,18 +1,20 @@
 ---
 name: worldbuilding
-description: Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity.
+description: "Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity. Excludes: character arcs, dialogue."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-003"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # worldbuilding (SKL-003)
 
 ## When to use
 Post-ideation setup, or a scene needs a new entity.
+
+Excludes: character arcs, dialogue.
 
 ## Inputs
 - premise-contract.json

@@ -6,7 +6,9 @@
       "Write(books/*/raw/**)",
       "Edit(books/*/raw/**)",
       "Write(craft/**)",
-      "Edit(craft/**)"
+      "Edit(craft/**)",
+      "Write(series/bible/**)",
+      "Edit(series/bible/**)"
     ]
   }
 }

@@ -12,6 +12,7 @@ import json
 import shutil
 from pathlib import Path
 
+from .consolidator import slice_ledger_for_scene
 from .critic import critique_scene
 from .editorial import MAX_REVISIONS, check_revision_round
 from .frontmatter import read_markdown
@@ -21,7 +22,8 @@ from .validators import validate_scene
 
 WRITER_SYSTEM = """You are a scene writer revising a draft. Fix only the \
 listed problems. Preserve voice, facts, and everything not flagged. \
-Return ONLY JSON: {"prose": "<full revised scene prose in Markdown>"}"""
+Return unconstrained Markdown prose only: no JSON, no code fences, \
+no commentary."""
 
 
 def _queue_path(root: Path) -> Path:
@@ -82,7 +84,10 @@ def revise_scene(root: Path, scene_rel: str, spec_rel: str | None = None,
                     "message": gate["message"]}
         validation = validate_scene(
             root / scene_rel, root / spec_rel if spec_rel else None)
-        critique = critique_scene(root, scene_rel, client=client)
+        facts = slice_ledger_for_scene(root, scene_rel, coordinate)
+        critique = critique_scene(
+            root, scene_rel,
+            facts_context=json.dumps(facts, indent=2), client=client)
         if not critique["ok"]:
             return {"ok": False, "problems": critique["problems"],
                     "history": history}
@@ -110,11 +115,14 @@ def revise_scene(root: Path, scene_rel: str, spec_rel: str | None = None,
         problems = validation["problems"] + [
             f"[{i['severity']}] {i['category']}: {i['evidence']}"
             for i in serious]
-        out = client.chat_json(
+        prose = client.chat_text(
             "writer", WRITER_SYSTEM,
             "Problems to fix:\n- " + "\n- ".join(problems)
-            + f"\n\nDraft:\n{body}")
-        prose = out.get("prose", "").strip()
+            + f"\n\nDraft:\n{body}").strip()
+        if prose.startswith("```"):
+            prose = prose.strip("`")
+            prose = prose[prose.find("\n") + 1:] if "\n" in prose else prose
+            prose = prose.strip()
         if not prose:
             return {"ok": False, "problems": ["writer returned no prose"],
                     "history": history}

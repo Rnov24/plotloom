@@ -1,18 +1,20 @@
 ---
 name: character-engineering
-description: Build character sheets with psych engine, voice anchors, and epistemic ledger. Use after premise validation.
+description: "Build character sheets with psych engine, voice anchors, and epistemic ledger. Use after premise validation. Excludes: plot structure, scene prose."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-002"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # character-engineering (SKL-002)
 
 ## When to use
 Premise validated, or plot flags missing motivation.
+
+Excludes: plot structure, scene prose.
 
 ## Inputs
 - premise-contract.json

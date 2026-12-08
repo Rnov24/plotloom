@@ -1,6 +1,7 @@
 write_approval: true
 protected_paths:
   - series/locked/**
+  - series/bible/**
   - craft/**
   - books/*/raw/**
 canon_promotion: human_only

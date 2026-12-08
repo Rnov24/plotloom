@@ -26,6 +26,13 @@ def stage(root: Path, proposal: dict) -> dict:
                   .iter_errors(proposal))
     if errors:
         return {"ok": False, "problems": [e.message for e in errors]}
+    if proposal.get("kind") == "canon_promotion":
+        cites = proposal.get("citations", [])
+        if not any("/raw/" in c or c.startswith("series/locked/")
+                   for c in cites):
+            return {"ok": False, "problems": [
+                "canon_promotion must cite books/*/raw/ or "
+                "series/locked/ (R12); drafts/planning citations refused"]}
     proposal = {**proposal, "status": "pending"}
     path = _dir(root) / f"{proposal['id']}.json"
     path.write_text(json.dumps(proposal, indent=2) + "\n", encoding="utf-8")

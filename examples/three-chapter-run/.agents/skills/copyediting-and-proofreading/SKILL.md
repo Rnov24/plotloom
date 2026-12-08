@@ -1,18 +1,20 @@
 ---
 name: copyediting-and-proofreading
-description: Mechanical correctness pass after line editing sign-off. Use last, before export.
+description: "Mechanical correctness pass after line editing sign-off. Use last, before export. Excludes: voice rewrites, structural edits."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-015"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # copyediting-and-proofreading (SKL-015)
 
 ## When to use
 Line editing converged and approved.
+
+Excludes: voice rewrites, structural edits.
 
 ## Inputs
 - frozen prose

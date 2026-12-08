@@ -1,18 +1,20 @@
 ---
 name: developmental-editing
-description: Macro structural revision via AST ops on an isolated branch, ending in STRUCTURAL_FREEZE sign-off.
+description: "Macro structural revision via AST ops on an isolated branch, ending in STRUCTURAL_FREEZE sign-off. Excludes: sentence polish, line edits."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-011"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # developmental-editing (SKL-011)
 
 ## When to use
 Editorial roadmap flags P1 macro issues, or line editing escalates.
+
+Excludes: sentence polish, line edits.
 
 ## Inputs
 - editorial issues

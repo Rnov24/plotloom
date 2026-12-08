@@ -1,18 +1,20 @@
 ---
 name: continuity-management
-description: Hydrate pre-write context and consolidate post-write canon deltas into proposals. Use before and after every scene.
+description: "Hydrate pre-write context and consolidate post-write canon deltas into proposals. Use before and after every scene. Excludes: prose style, premise changes."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-009"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # continuity-management (SKL-009)
 
 ## When to use
 Pre-write hydration, post-write consolidation, or retcon event.
+
+Excludes: prose style, premise changes.
 
 ## Inputs
 - state-ledger.json

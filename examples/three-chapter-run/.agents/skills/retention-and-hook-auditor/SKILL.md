@@ -1,18 +1,20 @@
 ---
 name: retention-and-hook-auditor
-description: Audit chapter endings and openings for reader retention hooks. Use at chapter boundaries.
+description: "Audit chapter endings and openings for reader retention hooks. Use at chapter boundaries. Excludes: canon facts, prose rewrites."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-016"
   harness: "plotloom"
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
 ---
 
 # retention-and-hook-auditor (SKL-016)
 
 ## When to use
 Chapter draft complete.
+
+Excludes: canon facts, prose rewrites.
 
 ## Inputs
 - chapter prose
