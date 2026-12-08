@@ -29,6 +29,10 @@ uv venv .venv && uv pip install --python .venv/bin/python -e . pytest
 .venv/bin/novel-harness validate ~/my-novel SKL-005 scene.md --spec scene.yaml
 .venv/bin/novel-harness mcp ~/my-novel   # stdio MCP server
 .venv/bin/python examples/run_three_chapters.py  # 26-gate E2E run
+# LLM pipeline (needs NOVEL_HARNESS_LLM_BASE_URL/_API_KEY/_MODEL):
+.venv/bin/novel-harness consolidate ~/my-novel books/book-01/raw/ch-01/sc-01-x.md
+.venv/bin/novel-harness critique ~/my-novel books/book-01/drafts/ch-01/sc-01-x.md
+.venv/bin/novel-harness revise ~/my-novel books/book-01/drafts/ch-01/sc-01-x.md
 ```
 
 A generated example lives in `examples/demo-workspace/`.

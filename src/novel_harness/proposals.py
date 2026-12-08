@@ -34,8 +34,12 @@ def stage(root: Path, proposal: dict) -> dict:
 
 def list_proposals(root: Path) -> list[dict]:
     out = []
-    for path in sorted(_dir(root).glob("*.json")):
-        out.append(json.loads(path.read_text(encoding="utf-8")))
+    for path in sorted(_dir(root).glob("prop-*.json")):
+        # Only proposal records; staged payloads (e.g. merged ledgers
+        # from the consolidator) live beside them and are not proposals.
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if "status" in data and "kind" in data:
+            out.append(data)
     return out
 
 
