@@ -41,6 +41,12 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
         f"- [{b['status']}] {b['statement']} ({b['fact_id']})" for b in beliefs)
 
     chunks = search(root, query, until=at, limit=10) if query else []
+    # Never retrieve the raw ledger or scene specs into POV context:
+    # they contain withheld facts verbatim. Belief slice is the only
+    # epistemic channel.
+    chunks = [c for c in chunks
+              if not c["path"].endswith("state-ledger.json")
+              and "/planning/" not in c["path"]]
     chunks.sort(key=lambda c: coord_key(c["coordinate"]))  # chronological
 
     tail = _tail(root, at, tail_scenes)

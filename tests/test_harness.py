@@ -58,7 +58,7 @@ def test_init_idempotent_and_complete(ws):
                 "books/book-01/planning/premise-contract.json"):
         assert (ws / rel).exists(), rel
     assert len(list((ws / ".schemas").glob("*.json"))) == 12
-    assert len(list((ws / ".agents/skills").glob("*/SKILL.md"))) == 12
+    assert len(list((ws / ".agents/skills").glob("*/SKILL.md"))) == 18
     deny = json.loads((ws / ".claude/settings.json").read_text())
     assert any("series/locked" in d for d in deny["permissions"]["deny"])
 

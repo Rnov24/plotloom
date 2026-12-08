@@ -6,7 +6,7 @@ R01-R18 not copied). This repo implements a **Phase 1 vertical
 slice**, not the full 8-week Phase 1, and nothing from Phase 2-4.
 Anything not listed as done below is not done.
 
-## Done and tested (27 tests, `pytest -q`)
+## Done and tested (37 tests, `pytest -q`)
 
 | Roadmap task | What exists |
 |---|---|
@@ -21,20 +21,41 @@ Anything not listed as done below is not done.
 | ENG-302/303/304 skills | SKL-001..SKL-012 as portable `.agents/skills/*/SKILL.md` (6-field frontmatter, <500 lines), each checker delegating to deep deterministic validators in `validators.py` (also `novel-harness validate`): placeholder premise, HEXACO/CAPS/voice completeness, rule cost+failure mode, fabula-ordered acyclic plot, scene word-count/exposition/withheld-leak (50-word co-occurrence window), dialogue/emotion/prose metrics, ledger consistency, issue schema, freeze hash verification, line-edit gate |
 | ENG-401/403 gates | max_revisions=2 breaker, STRUCTURAL_FREEZE gate blocking line edits, churn ceiling 0.15, stet-lock check, anti-oscillation decision log |
 
-## Not done (explicitly)
+## Completion slice (2026-12-08, second pass)
 
-- ENG-202 dense/hybrid RAG: no embeddings, no RRF, no cross-encoder,
-  no contextual chunk headers beyond a coordinate header.
-- ENG-402 evaluation: no ConStory-Checker CED auditor, no DOME
-  conflict analyzer, no metadata-blinded LLM critic runner.
+Also implemented and tested: hybrid retrieval (BM25 + local TF-IDF
+cosine fused by RRF k=60 with lexical rerank; TF-IDF is a sparse
+stand-in, not a neural embedding), CED auditor (terminal-window
+continuity error density, target <=2.5/10K, catches premature
+reveals and negated canon), DOME-style 5-rule conflict check,
+anti-flattening telemetry, regex pre-tagger (not BookNLP), Macro-SOP
+pipeline state machine with per-stage gates, export to Markdown /
+EPUB / DOCX / PDF (stdlib), static HTML dashboard, skill trust gate
+(frontmatter, injection scan, hash pinning), SKL-013..018 with
+validators, 100-Endings forecaster (LLM-backed, advisory), git
+pre-commit Tier 0/3b hook and Hermes approval config in the scaffold.
+Context assembly now also excludes the raw ledger and planning specs
+from retrieval, closing a withheld-fact leak channel.
+
+## Not done (explicitly, and why)
+
+- Live-model verification of consolidate/critique/revise/forecast:
+  no LLM endpoint/key configured in the environment. The CLI refuses
+  unconfigured rather than faking output.
+- Real Hermes / Claude Code session verification: adapters exist,
+  no live session was run.
 - ENG-404: no 50,000-word validation novel; Phase 1 exit criteria
-  (CED <= 2.5/10K, cross-runtime run, churn on real edits) unmeasured.
-- Macro-SOP state machine beyond the queue file and revision breaker.
-- P90 AI-pattern list is a small advisory marker set, **not**
-  calibrated against a masterwork corpus; English-only, per the
-  PRD's own open question on cross-lingual calibration.
-- Phase 2-4 entirely: web dashboard, Temporal/LangGraph, BookNLP,
-  export EPUB/DOCX/PDF, scale backend, SKL-013..018, studio features.
+  at novel scale remain unmeasured. The 3-chapter run is 1,640 words.
+- Neural embeddings + cross-encoder rerank (TF-IDF stand-in above),
+  real BookNLP daemon (regex stand-in), trained reward models.
+- P90 AI-pattern list is a small advisory marker set, not calibrated
+  against a masterwork corpus; English-only, per the PRD's own open
+  question on Indonesian calibration.
+- Phase 2-4 server/studio scope: Temporal/LangGraph durability,
+  Postgres+pgvector/Neo4j scale backend, interactive web app
+  (dashboard here is static HTML), multi-user RBAC, LoRA adapters,
+  signed skill marketplace. These need infrastructure and product
+  decisions, not just code.
 
 ## Three-chapter end-to-end run (2026-12-08)
 
@@ -72,8 +93,8 @@ NOVEL_HARNESS_LLM_BASE_URL / _API_KEY / _MODEL to run it live.
 
 ## Suggested next slice (in dependency order)
 
-1. Live-model run of consolidate/critique/revise on the 3-chapter
-   workspace, then a run inside a real Hermes/Claude Code session.
-2. Dense retrieval only if BM25 recall proves insufficient on a
-   longer test novel; measure before adding sqlite-vec.
-3. Scale the end-to-end run toward the 50K-word Phase 1 exit run.
+1. Configure an LLM endpoint and run consolidate/critique/revise/
+   forecast live on the 3-chapter workspace.
+2. Run inside a real Hermes/Claude Code session; fix adapter drift.
+3. Scale toward the 50K-word Phase 1 exit run; only then judge
+   whether TF-IDF retrieval and the regex pre-tagger suffice.

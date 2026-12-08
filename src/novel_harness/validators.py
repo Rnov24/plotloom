@@ -406,3 +406,107 @@ SKILL_NAME_TO_ID = {
     "continuity-management": "SKL-009", "manuscript-evaluation": "SKL-010",
     "developmental-editing": "SKL-011", "line-editing": "SKL-012",
 }
+
+
+# SKL-013..018 -------------------------------------------------------------
+def validate_positioning(path):
+    data, _ = _load(path)
+    problems = _schema_problems("positioning-brief", data)
+    if not data.get("bisac"):
+        problems.append("no BISAC categories: positioning is untestable")
+    if not data.get("comp_titles"):
+        problems.append("no comp titles")
+    if any("bestseller" in str(v).lower() and "%" in str(v)
+           for v in data.values()):
+        problems.append("bestseller probability claim refused (R17)")
+    return _result("SKL-013", problems, [],
+                   {"persona_cluster": data.get("persona_cluster")})
+
+
+def validate_syuzhet(path):
+    """path = state-ledger.json; reveal order sanity."""
+    data, _ = _load(path)
+    problems = []
+    facts = {f["fact_id"]: f for f in data.get("facts", [])}
+    for r in data.get("reveals", []):
+        fact = facts.get(r["fact_id"])
+        if not fact:
+            problems.append(f"reveal of unknown fact {r['fact_id']}")
+        elif coord_key(r["revealed_at"]) < coord_key(fact["story_valid_from"]):
+            problems.append(f"{r['fact_id']} revealed before it is true")
+    return _result("SKL-014", problems, [],
+                   {"reveals": len(data.get("reveals", []))})
+
+
+def validate_copyedit(path):
+    _, body = _load(path)
+    problems, warnings = [], []
+    for pattern, label in [(r"  +", "double space"), (r"\s,|\s\.", "space before punctuation"),
+                           (r"\b(\w+) \1\b", "repeated word")]:
+        hits = re.findall(pattern, body, re.IGNORECASE)
+        if hits:
+            warnings.append(f"{label}: {len(hits)} occurrence(s)")
+    quotes = body.count('"')
+    if quotes % 2:
+        problems.append("unbalanced double quotes")
+    return _result("SKL-015", problems, warnings, {})
+
+
+def validate_hooks(path):
+    _, body = _load(path)
+    paras = _paragraphs(body)
+    problems, warnings = [], []
+    if not paras:
+        return _result("SKL-016", ["empty chapter"])
+    ending = paras[-1].lower()
+    hook_signals = ("?", "but ", "then ", "tomorrow", "knock", "letter",
+                    "name", "door", "already", "never", "until")
+    if not any(s in ending for s in hook_signals):
+        warnings.append("chapter ending carries no obvious hook signal")
+    if len(paras[0].split()) > 150:
+        warnings.append("opening paragraph over 150 words")
+    return _result("SKL-016", problems, warnings,
+                   {"ending_words": len(paras[-1].split())})
+
+
+def validate_ensemble(path):
+    data, _ = _load(path)
+    problems = []
+    proposals_list = data.get("proposals", [])
+    if not proposals_list:
+        problems.append("no ensemble proposals")
+    for p in proposals_list:
+        if not re.match(r"^char-[a-z0-9-]+$", p.get("char_id", "")):
+            problems.append(f"bad char_id {p.get('char_id')!r}")
+        if len(str(p.get("action", "")).split()) > 80:
+            problems.append("proposal is prose, not an action intention; "
+                            "single-writer rule at risk")
+    return _result("SKL-017", problems, [], {"proposals": len(proposals_list)})
+
+
+def validate_retcon(root, entity_id=None):
+    from .indexer import staleness
+    if not entity_id:
+        return _result("SKL-018", ["entity_id required for blast radius"])
+    dependents = staleness(Path(root), entity_id)
+    return _result("SKL-018", [], [],
+                   {"entity": entity_id, "blast_radius": dependents,
+                    "dependents": len(dependents)})
+
+
+VALIDATORS.update({
+    "SKL-013": lambda ws, p, kw: validate_positioning(p),
+    "SKL-014": lambda ws, p, kw: validate_syuzhet(p),
+    "SKL-015": lambda ws, p, kw: validate_copyedit(p),
+    "SKL-016": lambda ws, p, kw: validate_hooks(p),
+    "SKL-017": lambda ws, p, kw: validate_ensemble(p),
+    "SKL-018": lambda ws, p, kw: validate_retcon(ws, kw.get("entity")),
+})
+SKILL_NAME_TO_ID.update({
+    "genre-positioning-and-tropes": "SKL-013",
+    "epistemic-syuzhet-scheduler": "SKL-014",
+    "copyediting-and-proofreading": "SKL-015",
+    "retention-and-hook-auditor": "SKL-016",
+    "writers-room-ensemble": "SKL-017",
+    "series-recap-and-retcon": "SKL-018",
+})

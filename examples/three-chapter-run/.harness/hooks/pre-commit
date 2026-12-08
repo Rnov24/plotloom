@@ -1,0 +1,8 @@
+#!/bin/sh
+# Tier 0/3b write protection (ENG-103).
+blocked=$(git diff --cached --name-only | grep -E '^(series/locked/|craft/|books/[^/]+/raw/)' || true)
+if [ -n "$blocked" ] && [ -z "$NOVEL_HARNESS_HUMAN" ]; then
+  echo "Tier 0/3b paths are read-only to agents: $blocked" >&2
+  echo "Humans: NOVEL_HARNESS_HUMAN=1 git commit ..." >&2
+  exit 1
+fi

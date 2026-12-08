@@ -84,6 +84,18 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
             "skills_dir: .agents/skills\nmcp:\n  command: novel-harness\n"
             "  args: [mcp, .]\n"),
         ".harness/init.sh": INIT_SH,
+        ".harness/hooks/pre-commit": (
+            "#!/bin/sh\n# Tier 0/3b write protection (ENG-103).\n"
+            "blocked=$(git diff --cached --name-only | grep -E "
+            "'^(series/locked/|craft/|books/[^/]+/raw/)' || true)\n"
+            "if [ -n \"$blocked\" ] && [ -z \"$NOVEL_HARNESS_HUMAN\" ]; then\n"
+            "  echo \"Tier 0/3b paths are read-only to agents: $blocked\" >&2\n"
+            "  echo \"Humans: NOVEL_HARNESS_HUMAN=1 git commit ...\" >&2\n"
+            "  exit 1\nfi\n"),
+        ".hermes/approval.yaml": (
+            "write_approval: true\nprotected_paths:\n"
+            "  - series/locked/**\n  - craft/**\n  - books/*/raw/**\n"
+            "canon_promotion: human_only\n"),
         ".harness/scene_queue.json": _json({"id": "queue-main", "queue": []}),
         ".harness/progress.txt": "",
         ".harness/decision_log.jsonl": "",

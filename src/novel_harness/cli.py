@@ -16,6 +16,14 @@ from .consolidator import consolidate_scene
 from .critic import critique_scene
 from .llm import LLMClient, LLMError, LLMNotConfigured
 from .revision import revise_scene
+from .audit import ced_audit, dome_check, pretag, telemetry
+from .dashboard import render_dashboard
+from .export import export_all
+from .forecast import forecast_endings
+from .pipeline import advance as pipeline_advance
+from .pipeline import status as pipeline_status
+from .retrieval import hybrid_search
+from .trust import verify_skills
 from .validators import SKILL_NAME_TO_ID, VALIDATORS
 
 
@@ -33,6 +41,7 @@ def main(argv=None) -> int:
         p = sub.add_parser(name); p.add_argument("workspace")
     p = sub.add_parser("search"); p.add_argument("workspace"); p.add_argument("query")
     p.add_argument("--until"); p.add_argument("--limit", type=int, default=10)
+    p.add_argument("--hybrid", action="store_true")
     p = sub.add_parser("context"); p.add_argument("workspace")
     p.add_argument("--pov", required=True); p.add_argument("--at", required=True)
     p.add_argument("--query", default=""); p.add_argument("--max-tokens", type=int, default=32000)
@@ -47,6 +56,15 @@ def main(argv=None) -> int:
         p.add_argument("scene", help="workspace-relative scene path")
         if name == "revise":
             p.add_argument("--spec")
+    for name in ("audit", "dome", "telemetry", "export", "dashboard", "trust"):
+        p = sub.add_parser(name); p.add_argument("workspace")
+        if name == "trust":
+            p.add_argument("--pin", action="store_true")
+    p = sub.add_parser("pretag"); p.add_argument("workspace"); p.add_argument("scene")
+    p = sub.add_parser("forecast"); p.add_argument("workspace"); p.add_argument("scene")
+    p.add_argument("--samples", type=int, default=20)
+    p = sub.add_parser("pipeline"); p.add_argument("workspace")
+    p.add_argument("action", choices=["status", "advance"])
     p = sub.add_parser("review"); p.add_argument("workspace")
     p.add_argument("action", choices=["list", "approve", "reject"])
     p.add_argument("proposal_id", nargs="?")
@@ -62,7 +80,8 @@ def main(argv=None) -> int:
     if args.cmd == "index":
         _print(build_index(ws)); return 0
     if args.cmd == "search":
-        _print(search(ws, args.query, args.until, args.limit)); return 0
+        fn = hybrid_search if args.hybrid else search
+        _print(fn(ws, args.query, args.until, args.limit)); return 0
     if args.cmd == "context":
         result = assemble(ws, args.pov, args.at, args.query, args.max_tokens)
         if not args.full:
@@ -89,6 +108,32 @@ def main(argv=None) -> int:
         except (LLMNotConfigured, LLMError) as e:
             print(str(e), file=sys.stderr); return 2
         _print(result); return 0 if result["ok"] else 1
+    if args.cmd in ("audit", "dome", "telemetry", "export", "dashboard",
+                    "trust", "pretag", "forecast", "pipeline"):
+        try:
+            if args.cmd == "audit":
+                result = ced_audit(ws)
+            elif args.cmd == "dome":
+                result = dome_check(ws)
+            elif args.cmd == "telemetry":
+                result = telemetry(ws)
+            elif args.cmd == "export":
+                result = export_all(ws)
+            elif args.cmd == "dashboard":
+                result = {"ok": True, "dashboard": str(render_dashboard(ws))}
+            elif args.cmd == "trust":
+                result = verify_skills(ws, pin=args.pin)
+            elif args.cmd == "pretag":
+                result = {"ok": True, **pretag(ws, args.scene)}
+            elif args.cmd == "forecast":
+                result = forecast_endings(ws, args.scene, args.samples)
+            else:
+                result = pipeline_status(ws) if args.action == "status" \
+                    else pipeline_advance(ws)
+        except (LLMNotConfigured, LLMError) as e:
+            print(str(e), file=sys.stderr); return 2
+        _print(result)
+        return 0 if result.get("ok", True) else 1
     if args.cmd == "review":
         if args.action == "list":
             _print(proposals.list_proposals(ws)); return 0
