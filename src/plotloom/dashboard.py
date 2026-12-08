@@ -33,12 +33,12 @@ def render_dashboard(root: Path) -> Path:
 
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Novel-Harness dashboard</title>
+<title>Plotloom dashboard</title>
 <style>body{{font-family:system-ui,sans-serif;margin:2rem;max-width:60rem}}
 table{{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}}
 td,th{{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;font-size:.9rem}}
 .ok{{color:#137333}}.bad{{color:#b3261e}}</style></head><body>
-<h1>Novel-Harness dashboard</h1>
+<h1>Plotloom dashboard</h1>
 <p>Workspace: {html.escape(str(root))}</p>
 <h2>Pipeline</h2>
 <p>Stage: <strong>{html.escape(pipe['stage'])}</strong> of

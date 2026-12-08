@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/premise-contract.schema.json",
+  "$id": "https://plotloom.local/schemas/premise-contract.schema.json",
   "title": "premise-contract",
   "type": "object",
   "properties": {

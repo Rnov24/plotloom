@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end 3-chapter run through the Novel-Harness gates.
+"""End-to-end 3-chapter run through the Plotloom gates.
 
 Builds a real (small) novel workspace from scratch, then walks the
 PRD pipeline: premise -> character -> world -> plot -> scene specs
@@ -19,11 +19,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from novel_harness import proposals, validators
-from novel_harness.context import assemble
-from novel_harness.indexer import build_index, search
-from novel_harness.lint import lint_workspace
-from novel_harness.scaffold import init_workspace
+from plotloom import proposals, validators
+from plotloom.context import assemble
+from plotloom.indexer import build_index, search
+from plotloom.lint import lint_workspace
+from plotloom.scaffold import init_workspace
 
 SECRET = "The harbor ledger was forged by the syndicate clerk"
 

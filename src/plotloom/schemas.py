@@ -14,7 +14,7 @@ COORD_RE = r"^book-\d{2}(/ch-\d{2}(/sc-\d{2}(-[a-z0-9-]+)?)?)?$"
 def _s(title: str, properties: dict, required: list[str]) -> dict:
     return {
         "$schema": DRAFT,
-        "$id": f"https://novel-harness.local/schemas/{title}.schema.json",
+        "$id": f"https://plotloom.local/schemas/{title}.schema.json",
         "title": title,
         "type": "object",
         "properties": properties,

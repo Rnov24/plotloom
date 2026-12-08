@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/scene-spec.schema.json",
+  "$id": "https://plotloom.local/schemas/scene-spec.schema.json",
   "title": "scene-spec",
   "type": "object",
   "properties": {

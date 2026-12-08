@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["novel-harness"]
+# dependencies = ["plotloom"]
 # ///
 """Deterministic checker for worldbuilding (SKL-003).
 
 Usage: check_world_budget.py <file> [--workspace WS] [--spec SPEC] [--before FILE] [--dry-run]
 Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
-Delegates to novel_harness.validators so the skill gate and the CLI
+Delegates to plotloom.validators so the skill gate and the CLI
 gate are the same code.
 """
 import json, sys
@@ -26,10 +26,10 @@ def main(argv):
         print(__doc__)
         return 0 if args else 2
     try:
-        from novel_harness.validators import VALIDATORS
+        from plotloom.validators import VALIDATORS
     except ImportError:
         print(json.dumps({"skill": "SKL-003", "ok": False,
-                           "problems": ["novel_harness not installed"]}))
+                           "problems": ["plotloom not installed"]}))
         return 1
     ws = kw.pop("workspace", ".")
     try:

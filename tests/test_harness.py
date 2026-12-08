@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from novel_harness import proposals
-from novel_harness.context import assemble, static_prefix
-from novel_harness.editorial import check_line_edit, check_revision_round, log_decision
-from novel_harness.epistemic import belief_slice, canon_at, dramatic_irony, load_ledger
-from novel_harness.indexer import build_index, search, staleness
-from novel_harness.lint import lint_workspace
-from novel_harness.mcp_server import handle
-from novel_harness.scaffold import init_workspace
-from novel_harness.skills import SKILLS
+from plotloom import proposals
+from plotloom.context import assemble, static_prefix
+from plotloom.editorial import check_line_edit, check_revision_round, log_decision
+from plotloom.epistemic import belief_slice, canon_at, dramatic_irony, load_ledger
+from plotloom.indexer import build_index, search, staleness
+from plotloom.lint import lint_workspace
+from plotloom.mcp_server import handle
+from plotloom.scaffold import init_workspace
+from plotloom.skills import SKILLS
 
 
 @pytest.fixture()

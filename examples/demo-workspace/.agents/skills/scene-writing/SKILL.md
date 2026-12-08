@@ -5,7 +5,7 @@ license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-005"
-  harness: "novel-harness"
+  harness: "plotloom"
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -16,7 +16,7 @@ Scene spec queued in .harness/scene_queue.json.
 
 ## Inputs
 - scene-spec YAML
-- assembled Tier 0 context (novel-harness context)
+- assembled Tier 0 context (plotloom context)
 
 ## Procedure
 1. Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).

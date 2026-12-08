@@ -10,7 +10,7 @@ Anything not listed as done below is not done.
 
 | Roadmap task | What exists |
 |---|---|
-| ENG-101 init | Idempotent `novel-harness init` scaffolding the full DATA-003 tree: AGENTS.md, CLAUDE.md shim, `.gitattributes` prose diff, `.harness/` queue/progress/decision log/cuts archive/proposals, craft/, series/bible six domains, books/book-01 planning/drafts/raw/outputs |
+| ENG-101 init | Idempotent `plotloom init` scaffolding the full DATA-003 tree: AGENTS.md, CLAUDE.md shim, `.gitattributes` prose diff, `.harness/` queue/progress/decision log/cuts archive/proposals, craft/, series/bible six domains, books/book-01 planning/drafts/raw/outputs |
 | ENG-102 schemas + lint | All 12 Draft 2020-12 schemas in `.schemas/`; deterministic linter: kebab naming, frontmatter + character schema, JSON artifact schema, broken wiki-links, duplicate entity ids, Tier 1 citation rules (canon must cite raw/, never planning/), world-invariant 1,500-token budget, plot DAG cycle/unknown-parent, obligation cap warning, AI-pattern markers (advisory, dialogue exempt) |
 | ENG-103 write protection | `.claude/settings.json` permissions.deny for series/locked/, books/*/raw/, craft/; proposal promotion refuses Tier 0 targets. Git pre-commit hook and Hermes approval hooks: **not** implemented |
 | ENG-104 index | Disposable WAL SQLite: files, chunks (250-400 word target), FTS5 BM25, bitemporal_facts, beliefs, reveals, item_ledger, dependency_edges; deterministic rebuild; staleness BFS. **FTS5-only**: no sqlite-vec dense vectors, no cross-encoder rerank |
@@ -18,7 +18,7 @@ Anything not listed as done below is not done.
 | ENG-203 context | Bounded assembler: byte-identical static prefix (hash reported), POV belief slice, coordinate-filtered retrieval re-sorted chronologically, verbatim tail, hard token cap trimming retrieval before prefix. Token counts are estimates, not provider-exact |
 | ENG-204/403 HITL | Proposal staging with schema validation, list/approve/reject CLI, draft->raw and proposal->bible promotion only on human approval, no replay, Tier 0 refused |
 | ENG-301 MCP + adapters | Stdio JSON-RPC MCP server: query_bible, check_staleness, validate_schema, assemble_context, stage_proposal. Adapters: `.claude/settings.json`, `.hermes/skill-bundles/literary-pipeline.yaml`, `agents/openai.yaml`. Not yet verified inside real Hermes/Claude Code sessions |
-| ENG-302/303/304 skills | SKL-001..SKL-012 as portable `.agents/skills/*/SKILL.md` (6-field frontmatter, <500 lines), each checker delegating to deep deterministic validators in `validators.py` (also `novel-harness validate`): placeholder premise, HEXACO/CAPS/voice completeness, rule cost+failure mode, fabula-ordered acyclic plot, scene word-count/exposition/withheld-leak (50-word co-occurrence window), dialogue/emotion/prose metrics, ledger consistency, issue schema, freeze hash verification, line-edit gate |
+| ENG-302/303/304 skills | SKL-001..SKL-012 as portable `.agents/skills/*/SKILL.md` (6-field frontmatter, <500 lines), each checker delegating to deep deterministic validators in `validators.py` (also `plotloom validate`): placeholder premise, HEXACO/CAPS/voice completeness, rule cost+failure mode, fabula-ordered acyclic plot, scene word-count/exposition/withheld-leak (50-word co-occurrence window), dialogue/emotion/prose metrics, ledger consistency, issue schema, freeze hash verification, line-edit gate |
 | ENG-401/403 gates | max_revisions=2 breaker, STRUCTURAL_FREEZE gate blocking line edits, churn ceiling 0.15, stet-lock check, anti-oscillation decision log |
 
 ## Completion slice (2026-12-08, second pass)
@@ -89,7 +89,7 @@ deterministic validation, staging, blinding, and circuit breaker
 around the model. **Not yet verified against a live model**: no LLM
 endpoint/key was configured in the environment, and the CLI refuses
 to run unconfigured rather than faking output. Configure
-NOVEL_HARNESS_LLM_BASE_URL / _API_KEY / _MODEL to run it live.
+PLOTLOOM_LLM_BASE_URL / _API_KEY / _MODEL to run it live.
 
 ## Suggested next slice (in dependency order)
 

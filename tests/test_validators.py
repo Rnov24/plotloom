@@ -3,8 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 
-from novel_harness import validators as v
-from novel_harness.scaffold import init_workspace
+from plotloom import validators as v
+from plotloom.scaffold import init_workspace
 
 
 def write(tmp_path, name, text):

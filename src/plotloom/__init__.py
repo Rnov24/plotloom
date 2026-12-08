@@ -1,4 +1,4 @@
-"""Novel-Harness: artifact-based agentic novel-writing workspace.
+"""Plotloom: artifact-based agentic novel-writing workspace.
 
 Implements the Phase 1 (MVP) vertical slice of PRD NH-PRD v1.0
 (2026-12-08): canonical Git workspace, JSON Schemas, deterministic

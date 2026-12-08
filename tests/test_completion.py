@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from novel_harness import pipeline, validators as v
-from novel_harness.audit import ced_audit, dome_check, pretag, telemetry
-from novel_harness.dashboard import render_dashboard
-from novel_harness.export import export_all
-from novel_harness.forecast import forecast_endings
-from novel_harness.indexer import build_index
-from novel_harness.llm import LLMClient
-from novel_harness.retrieval import hybrid_search
-from novel_harness.scaffold import init_workspace
-from novel_harness.trust import verify_skills
+from plotloom import pipeline, validators as v
+from plotloom.audit import ced_audit, dome_check, pretag, telemetry
+from plotloom.dashboard import render_dashboard
+from plotloom.export import export_all
+from plotloom.forecast import forecast_endings
+from plotloom.indexer import build_index
+from plotloom.llm import LLMClient
+from plotloom.retrieval import hybrid_search
+from plotloom.scaffold import init_workspace
+from plotloom.trust import verify_skills
 
 
 @pytest.fixture()

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/positioning-brief.schema.json",
+  "$id": "https://plotloom.local/schemas/positioning-brief.schema.json",
   "title": "positioning-brief",
   "type": "object",
   "properties": {

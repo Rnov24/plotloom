@@ -63,7 +63,7 @@ def export_epub(book: dict, out: Path) -> Path:
            '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" '
            'unique-identifier="bookid"><metadata '
            'xmlns:dc="http://purl.org/dc/elements/1.1/">'
-           f"<dc:identifier id=\"bookid\">urn:novel-harness:{escape(book['title'])}</dc:identifier>"
+           f"<dc:identifier id=\"bookid\">urn:plotloom:{escape(book['title'])}</dc:identifier>"
            f"<dc:title>{escape(book['title'])}</dc:title>"
            "<dc:language>en</dc:language></metadata>"
            f"<manifest>{''.join(items)}</manifest>"

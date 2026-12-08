@@ -5,7 +5,7 @@ license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:
   skl: "SKL-012"
-  harness: "novel-harness"
+  harness: "plotloom"
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 

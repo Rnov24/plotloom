@@ -56,7 +56,7 @@ SKILLS = [
     ("SKL-005", "scene-writing",
      "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene.",
      "Scene spec queued in .harness/scene_queue.json.",
-     ["scene-spec YAML", "assembled Tier 0 context (novel-harness context)"],
+     ["scene-spec YAML", "assembled Tier 0 context (plotloom context)"],
      ["Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).",
       "Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words.",
       "Never reveal a withheld_fact_id or anything outside Belief[POV].",
@@ -209,13 +209,13 @@ SKILLS += [
 _CHECKER = '''#!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["novel-harness"]
+# dependencies = ["plotloom"]
 # ///
 """Deterministic checker for {name} ({skl}).
 
 Usage: {script} <file> [--workspace WS] [--spec SPEC] [--before FILE] [--dry-run]
 Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
-Delegates to novel_harness.validators so the skill gate and the CLI
+Delegates to plotloom.validators so the skill gate and the CLI
 gate are the same code.
 """
 import json, sys
@@ -234,10 +234,10 @@ def main(argv):
         print(__doc__)
         return 0 if args else 2
     try:
-        from novel_harness.validators import VALIDATORS
+        from plotloom.validators import VALIDATORS
     except ImportError:
         print(json.dumps({{"skill": "{skl}", "ok": False,
-                           "problems": ["novel_harness not installed"]}}))
+                           "problems": ["plotloom not installed"]}}))
         return 1
     ws = kw.pop("workspace", ".")
     try:
@@ -263,7 +263,7 @@ def render_skill(skill) -> str:
         "compatibility: agentskills.io portable core; Hermes, Claude Code, Codex",
         "metadata:",
         f'  skl: "{skl}"',
-        '  harness: "novel-harness"',
+        '  harness: "plotloom"',
         "allowed-tools: [Read, Write, Edit, Bash]",
         "---",
         "",

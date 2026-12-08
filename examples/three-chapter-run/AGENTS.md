@@ -1,4 +1,4 @@
-# Novel-Harness workspace
+# Plotloom workspace
 
 Artifact-based novel production. Canon lives in Git-tracked
 Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
@@ -22,8 +22,8 @@ Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
 - Scores are diagnostic. Never claim a bestseller probability.
 
 ## Commands
-- novel-harness lint <workspace>
-- novel-harness index <workspace>
-- novel-harness search <workspace> "<query>" --until book-01/ch-05
-- novel-harness context <workspace> --pov char-x --at book-01/ch-01
-- novel-harness review <workspace> list|approve|reject
+- plotloom lint <workspace>
+- plotloom index <workspace>
+- plotloom search <workspace> "<query>" --until book-01/ch-05
+- plotloom context <workspace> --pov char-x --at book-01/ch-01
+- plotloom review <workspace> list|approve|reject

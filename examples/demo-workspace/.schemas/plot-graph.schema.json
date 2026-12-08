@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/plot-graph.schema.json",
+  "$id": "https://plotloom.local/schemas/plot-graph.schema.json",
   "title": "plot-graph",
   "type": "object",
   "properties": {

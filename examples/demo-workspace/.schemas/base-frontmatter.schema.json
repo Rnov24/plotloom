@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/base-frontmatter.schema.json",
+  "$id": "https://plotloom.local/schemas/base-frontmatter.schema.json",
   "title": "base-frontmatter",
   "type": "object",
   "properties": {

@@ -1,10 +1,10 @@
 """OpenAI-compatible LLM gateway (FR-036/056), stdlib only.
 
 Configuration comes from the environment, never from the repo:
-  NOVEL_HARNESS_LLM_BASE_URL   e.g. https://openrouter.ai/api/v1
-  NOVEL_HARNESS_LLM_API_KEY
-  NOVEL_HARNESS_LLM_MODEL      default model
-  NOVEL_HARNESS_LLM_MODEL_<ROLE>  per-role override (CONSOLIDATOR,
+  PLOTLOOM_LLM_BASE_URL   e.g. https://openrouter.ai/api/v1
+  PLOTLOOM_LLM_API_KEY
+  PLOTLOOM_LLM_MODEL      default model
+  PLOTLOOM_LLM_MODEL_<ROLE>  per-role override (CONSOLIDATOR,
                                CRITIC, WRITER) for heterogeneous routing
 
 The transport is injectable so tests run against a fake model and
@@ -31,23 +31,23 @@ class LLMError(RuntimeError):
 class LLMClient:
     def __init__(self, base_url=None, api_key=None, model=None, transport=None):
         self.base_url = (base_url or os.environ.get(
-            "NOVEL_HARNESS_LLM_BASE_URL", "")).rstrip("/")
-        self.api_key = api_key or os.environ.get("NOVEL_HARNESS_LLM_API_KEY", "")
-        self.model = model or os.environ.get("NOVEL_HARNESS_LLM_MODEL", "")
+            "PLOTLOOM_LLM_BASE_URL", "")).rstrip("/")
+        self.api_key = api_key or os.environ.get("PLOTLOOM_LLM_API_KEY", "")
+        self.model = model or os.environ.get("PLOTLOOM_LLM_MODEL", "")
         self.transport = transport  # callable(payload: dict) -> dict
 
     def configured(self) -> bool:
         return bool(self.transport or (self.base_url and self.api_key and self.model))
 
     def model_for(self, role: str) -> str:
-        return os.environ.get(f"NOVEL_HARNESS_LLM_MODEL_{role.upper()}",
+        return os.environ.get(f"PLOTLOOM_LLM_MODEL_{role.upper()}",
                               self.model)
 
     def chat(self, role: str, system: str, user: str) -> str:
         if not self.configured():
             raise LLMNotConfigured(
-                "no LLM configured: set NOVEL_HARNESS_LLM_BASE_URL, "
-                "NOVEL_HARNESS_LLM_API_KEY, NOVEL_HARNESS_LLM_MODEL")
+                "no LLM configured: set PLOTLOOM_LLM_BASE_URL, "
+                "PLOTLOOM_LLM_API_KEY, PLOTLOOM_LLM_MODEL")
         payload = {
             "model": self.model_for(role),
             "temperature": ROLE_TEMPERATURES.get(role, 0.2),

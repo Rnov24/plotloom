@@ -11,7 +11,7 @@ from pathlib import Path
 from .schemas import SCHEMAS
 from .skills import SKILLS, render_checker, render_skill
 
-AGENTS_MD = """# Novel-Harness workspace
+AGENTS_MD = """# Plotloom workspace
 
 Artifact-based novel production. Canon lives in Git-tracked
 Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
@@ -35,11 +35,11 @@ Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
 - Scores are diagnostic. Never claim a bestseller probability.
 
 ## Commands
-- novel-harness lint <workspace>
-- novel-harness index <workspace>
-- novel-harness search <workspace> "<query>" --until book-01/ch-05
-- novel-harness context <workspace> --pov char-x --at book-01/ch-01
-- novel-harness review <workspace> list|approve|reject
+- plotloom lint <workspace>
+- plotloom index <workspace>
+- plotloom search <workspace> "<query>" --until book-01/ch-05
+- plotloom context <workspace> --pov char-x --at book-01/ch-01
+- plotloom review <workspace> list|approve|reject
 """
 
 INIT_SH = """#!/bin/sh
@@ -49,9 +49,9 @@ WS="${1:-.}"
 echo "1/5 workspace: $WS"
 test -f "$WS/AGENTS.md" || { echo "not a novel-workspace (no AGENTS.md)"; exit 1; }
 echo "2/5 lint"
-novel-harness lint "$WS" || true
+plotloom lint "$WS" || true
 echo "3/5 index"
-novel-harness index "$WS"
+plotloom index "$WS"
 echo "4/5 scene queue"
 cat "$WS/.harness/scene_queue.json"
 echo "5/5 recent progress"
@@ -80,17 +80,17 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
             + "".join(f"  - {s[1]}\n" for s in SKILLS)
             + "write_approval: true\n"),
         "agents/openai.yaml": (
-            "name: novel-harness\nallow_implicit_invocation: false\n"
-            "skills_dir: .agents/skills\nmcp:\n  command: novel-harness\n"
+            "name: plotloom\nallow_implicit_invocation: false\n"
+            "skills_dir: .agents/skills\nmcp:\n  command: plotloom\n"
             "  args: [mcp, .]\n"),
         ".harness/init.sh": INIT_SH,
         ".harness/hooks/pre-commit": (
             "#!/bin/sh\n# Tier 0/3b write protection (ENG-103).\n"
             "blocked=$(git diff --cached --name-only | grep -E "
             "'^(series/locked/|craft/|books/[^/]+/raw/)' || true)\n"
-            "if [ -n \"$blocked\" ] && [ -z \"$NOVEL_HARNESS_HUMAN\" ]; then\n"
+            "if [ -n \"$blocked\" ] && [ -z \"$PLOTLOOM_HUMAN\" ]; then\n"
             "  echo \"Tier 0/3b paths are read-only to agents: $blocked\" >&2\n"
-            "  echo \"Humans: NOVEL_HARNESS_HUMAN=1 git commit ...\" >&2\n"
+            "  echo \"Humans: PLOTLOOM_HUMAN=1 git commit ...\" >&2\n"
             "  exit 1\nfi\n"),
         ".hermes/approval.yaml": (
             "write_approval: true\nprotected_paths:\n"

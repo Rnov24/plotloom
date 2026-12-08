@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from novel_harness import proposals
-from novel_harness.consolidator import consolidate_scene
-from novel_harness.critic import critique_scene
-from novel_harness.llm import LLMClient, LLMNotConfigured
-from novel_harness.revision import queue_entry, revise_scene
+from plotloom import proposals
+from plotloom.consolidator import consolidate_scene
+from plotloom.critic import critique_scene
+from plotloom.llm import LLMClient, LLMNotConfigured
+from plotloom.revision import queue_entry, revise_scene
 
 
 def fake_client(responses):
@@ -46,8 +46,8 @@ SCENE3 = "books/book-01/raw/ch-03/sc-01-notebook.md"
 
 
 def test_no_llm_configured_refuses(monkeypatch):
-    for var in ("NOVEL_HARNESS_LLM_BASE_URL", "NOVEL_HARNESS_LLM_API_KEY",
-                "NOVEL_HARNESS_LLM_MODEL"):
+    for var in ("PLOTLOOM_LLM_BASE_URL", "PLOTLOOM_LLM_API_KEY",
+                "PLOTLOOM_LLM_MODEL"):
         monkeypatch.delenv(var, raising=False)
     with pytest.raises(LLMNotConfigured):
         LLMClient().chat("critic", "s", "u")

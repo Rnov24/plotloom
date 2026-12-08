@@ -1,4 +1,4 @@
-"""novel-harness CLI: init, lint, index, search, context, review, mcp."""
+"""plotloom CLI: init, lint, index, search, context, review, mcp."""
 from __future__ import annotations
 
 import argparse
@@ -32,7 +32,7 @@ def _print(obj) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="novel-harness")
+    parser = argparse.ArgumentParser(prog="plotloom")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("init"); p.add_argument("workspace")

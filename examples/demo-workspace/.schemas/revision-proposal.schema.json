@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://novel-harness.local/schemas/revision-proposal.schema.json",
+  "$id": "https://plotloom.local/schemas/revision-proposal.schema.json",
   "title": "revision-proposal",
   "type": "object",
   "properties": {

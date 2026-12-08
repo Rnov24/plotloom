@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "novel-harness"
+name = "plotloom"
 version = "0.1.0"
 description = "Artifact-based agentic novel-writing workspace and harness (PRD NH-PRD v1.0, Phase 1 vertical slice)"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6.0", "jsonschema>=4.18"]
 
 [project.scripts]
-novel-harness = "novel_harness.cli:main"
+plotloom = "plotloom.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
