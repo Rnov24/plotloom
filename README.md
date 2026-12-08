@@ -98,6 +98,62 @@ Authority tiers keep everyone honest:
 - **Tier 3a, drafts:** agents may write here
 - **Tier 3b, accepted prose:** `books/*/raw/` — human promotion only
 
+## Skill architecture
+
+Skills are how Plotloom teaches any host agent the craft workflow
+without locking you into one vendor. There are 18 of them
+(SKL-001..018), grouped by pipeline stage:
+
+- **Foundation:** story-ideation, character-engineering,
+  worldbuilding, plot-architecture, genre-positioning-and-tropes
+- **Drafting:** scene-writing, dialogue-subtext,
+  emotional-storytelling, prose-composition
+- **Memory:** continuity-management, epistemic-syuzhet-scheduler,
+  series-recap-and-retcon
+- **Judgment:** manuscript-evaluation, developmental-editing,
+  line-editing, copyediting-and-proofreading,
+  retention-and-hook-auditor, writers-room-ensemble
+
+Each skill is a portable folder, not a prompt buried in code:
+
+```text
+.agents/skills/scene-writing/
+  SKILL.md            frontmatter + when/inputs/procedure/outputs/gates
+  scripts/            deterministic checker (PEP 723, exit 0/1/2/3)
+  references/         conditional craft sheets, loaded only when needed
+```
+
+Five design rules keep the skill layer honest:
+
+1. **Progressive disclosure.** The agent sees skill names and
+   descriptions first, loads a body only when triggered, and loads
+   reference sheets only when the scene demands them (dialogue
+   sheet for dialogue-dominant scenes, emotion sheet for
+   high-emotion scenes). At most 3 active skills per turn, at most
+   2 conditional sheets, so context stays bounded.
+2. **Negative triggers.** Every description ends with `Excludes:`
+   naming what the skill must not be used for. Routing accuracy
+   improves more from saying what a skill is not than from longer
+   positive descriptions.
+3. **Skills advise, code judges.** Each skill ships a checker script
+   that delegates to the same validator the CLI uses. The skill
+   gate and the CLI gate are literally the same code, so an agent
+   cannot pass its own homework by a different standard.
+4. **No recursion, no canon writes.** Skills never call other
+   skills, and every skill body repeats the tier invariants: canon
+   changes go through proposals with human approval.
+5. **Trust-gated.** `plotloom trust` verifies frontmatter shape,
+   scans for prompt-injection patterns, and hash-pins every
+   SKILL.md so silent tampering is detected.
+
+Subagents load only the skills their role needs. The scene-writer
+gets scene-writing plus conditional dialogue/emotion sheets; the
+continuity-auditor gets continuity-management and
+manuscript-evaluation; the consolidator gets continuity-management
+alone. Narrow skill sets are part of the isolation design, not an
+oversight.
+
+
 ## Quick start
 
 ```sh

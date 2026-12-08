@@ -75,6 +75,26 @@ without updating the tests and this list in the same commit.
 9. **No bestseller claims.** Positioning and evaluation code refuse
    probability/score outputs. Diagnostic signals only.
 
+## Skill architecture
+
+18 skills (SKL-001..018) live as data in `skills.py` and render to
+portable `.agents/skills/<name>/` folders: `SKILL.md` with 6-field
+frontmatter (AAIF space-delimited `allowed-tools`, Skill++
+`Excludes:` negative triggers), a PEP 723 checker in `scripts/`
+(exit 0 pass, 1 schema/runtime, 2 usage, 3 domain violation,
+`--dry-run` supported), and conditional craft sheets in
+`references/` for dialogue, emotion, plot traditions, and
+AI-pattern governance.
+
+Routing is progressive: descriptions first, body on trigger,
+reference sheets only when scene `craft_flags` demand them, at most
+3 active skills and 2 sheets per turn. Checkers delegate to
+`validators.py`, so skill gates and CLI gates are one code path.
+`trust.py` hash-pins SKILL.md files and scans for injection
+patterns. Subagent roles in `agents.py` map to narrow skill sets;
+widening a role's skills widens its blast radius, so treat that as
+an architecture change, not a config tweak.
+
 ## Data model in brief
 
 - **Coordinates** address story position: `book-01/ch-03/sc-01`.
