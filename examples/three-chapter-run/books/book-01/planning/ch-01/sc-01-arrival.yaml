@@ -1,0 +1,9 @@
+id: sc-01-arrival
+coordinate: book-01/ch-01
+pov_character_id: char-elena
+goal: Advance the ledger mystery one irreversible step
+conflict: The town's paper record contradicts itself
+outcome: Elena commits further than she intended
+target_words: 500
+craft_flags: {dialogue_dominant: false, high_emotion: false}
+withheld_fact_ids: [fact-ledger-forged]

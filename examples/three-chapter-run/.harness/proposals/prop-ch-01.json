@@ -1,0 +1,11 @@
+{
+  "id": "prop-ch-01",
+  "kind": "draft_promotion",
+  "source_path": "books/book-01/drafts/ch-01/sc-01-arrival.md",
+  "target_path": "books/book-01/raw/ch-01/sc-01-arrival.md",
+  "rationale": "ch-01 passed scene, emotion, and prose gates.",
+  "citations": [
+    "books/book-01/planning/ch-01/sc-01-arrival.yaml"
+  ],
+  "status": "approved"
+}

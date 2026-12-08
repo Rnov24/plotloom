@@ -1,0 +1,408 @@
+"""Deep per-skill validators (SKL-001..SKL-012).
+
+Each returns {"skill", "ok", "problems", "warnings", "metrics"}.
+Deterministic only: schema, structure, counts, cross-references.
+Literary judgment stays with the agent/human; these gates catch
+what can be checked without pretending to grade prose quality.
+"""
+from __future__ import annotations
+
+import json
+import re
+import statistics
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+from .editorial import check_line_edit
+from .frontmatter import estimate_tokens, read_markdown
+from .indexer import coord_key
+from .lint import ai_pattern_hits
+from .schemas import SCHEMAS
+
+PLACEHOLDERS = ("replace me", "replace with", "todo", "tbd", "lorem")
+
+
+def _result(skill, problems, warnings=None, metrics=None):
+    return {"skill": skill, "ok": not problems, "problems": problems,
+            "warnings": warnings or [], "metrics": metrics or {}}
+
+
+def _load(path: Path):
+    text = Path(path).read_text(encoding="utf-8")
+    if Path(path).suffix == ".json":
+        return json.loads(text), text
+    if Path(path).suffix in (".yaml", ".yml"):
+        return yaml.safe_load(text) or {}, text
+    fm, body = read_markdown(Path(path))
+    return fm, body
+
+
+def _schema_problems(schema_name, data):
+    v = Draft202012Validator(SCHEMAS[schema_name])
+    return [f"schema {schema_name} at {'.'.join(map(str, e.path)) or '(root)'}: {e.message}"
+            for e in sorted(v.iter_errors(data), key=lambda e: list(e.path))]
+
+
+def _placeholder_problems(data, fields):
+    out = []
+    for f in fields:
+        val = str(data.get(f, "")).lower()
+        if any(p in val for p in PLACEHOLDERS):
+            out.append(f"{f} is still a placeholder")
+    return out
+
+
+# SKL-001 -----------------------------------------------------------------
+def validate_premise(path):
+    data, _ = _load(path)
+    problems = _schema_problems("premise-contract", data)
+    problems += _placeholder_problems(data, ["logline", "central_conflict"])
+    warnings = []
+    words = len(str(data.get("logline", "")).split())
+    if words and not 8 <= words <= 60:
+        warnings.append(f"logline is {words} words; aim for 8-60")
+    if data.get("want") and data.get("want") == data.get("need"):
+        warnings.append("want == need: no internal arc tension")
+    return _result("SKL-001", problems, warnings,
+                   {"logline_words": words, "target_words": data.get("target_words")})
+
+
+# SKL-002 -----------------------------------------------------------------
+def validate_character(path):
+    fm, body = _load(path)
+    problems = _schema_problems("character", fm)
+    psych = fm.get("psych_engine", {}) or {}
+    for field in ("wound", "lie", "want", "need"):
+        if psych.get(field) and len(str(psych[field]).split()) < 3:
+            problems.append(f"psych_engine.{field} too thin to act on")
+    if psych.get("want") and psych.get("want") == psych.get("need"):
+        problems.append("want == need: character has no internal contradiction")
+    hexaco = psych.get("hexaco_dist", {}) or {}
+    for trait, pair in hexaco.items():
+        if trait not in "HEXACO" or len(trait) != 1:
+            problems.append(f"unknown HEXACO trait {trait!r}")
+        elif not (isinstance(pair, (list, tuple)) and len(pair) == 2
+                  and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in pair)):
+            problems.append(f"hexaco_dist.{trait} must be [mean, sd] within 0-1")
+    if hexaco and set(hexaco) != set("HEXACO"):
+        problems.append(f"hexaco_dist incomplete: has {sorted(hexaco)}")
+    if not psych.get("caps_rules"):
+        problems.append("no CAPS if-then rules: behavior is not predictable")
+    if not psych.get("voice_register"):
+        problems.append("no voice_register: dialogue will drift generic")
+    if not psych.get("prohibitions"):
+        problems.append("no prohibitions: nothing stops out-of-character lines")
+    if fm.get("status") == "canon" and not fm.get("sources"):
+        problems.append("canon character without sources citation")
+    warnings = []
+    if len(body.split()) < 40:
+        warnings.append("character body under 40 words; sheet is mostly frontmatter")
+    return _result("SKL-002", problems, warnings,
+                   {"caps_rules": len(psych.get("caps_rules", [])),
+                    "epistemic_entries": len(fm.get("epistemic_ledger", []))})
+
+
+# SKL-003 -----------------------------------------------------------------
+def validate_world(path):
+    data, text = _load(path)
+    problems = _schema_problems("world-invariants", data)
+    tokens = estimate_tokens(text)
+    if tokens > 1500:
+        problems.append(f"world invariants ~{tokens} tokens > 1,500 budget")
+    seen = set()
+    for inv in data.get("invariants", []):
+        if inv.get("id") in seen:
+            problems.append(f"duplicate invariant id {inv.get('id')}")
+        seen.add(inv.get("id"))
+        for field in ("cost", "failure_mode"):
+            if not inv.get(field):
+                problems.append(f"{inv.get('id')}: no {field} (Sanderson: "
+                                "a rule without a cost is decoration)")
+        problems += [f"{inv.get('id')}: {p}" for p in
+                     _placeholder_problems(inv, ["rule", "cost", "failure_mode"])]
+    return _result("SKL-003", problems, [], {"estimated_tokens": tokens,
+                                              "invariants": len(seen)})
+
+
+# SKL-004 -----------------------------------------------------------------
+def validate_plot(path, obligations_path=None):
+    data, _ = _load(path)
+    problems = _schema_problems("plot-graph", data)
+    nodes = {n["id"]: n for n in data.get("nodes", []) if "id" in n}
+    if not nodes:
+        problems.append("plot graph has no nodes")
+    orders = [n.get("syuzhet_order") for n in nodes.values()]
+    if len(set(orders)) != len(orders):
+        problems.append("syuzhet_order values are not unique")
+    for node in nodes.values():
+        for parent in node.get("causal_parents", []):
+            if parent not in nodes:
+                problems.append(f"{node['id']}: unknown causal parent {parent}")
+            elif nodes[parent]["fabula_time"] >= node["fabula_time"]:
+                problems.append(f"{node['id']}: causal parent {parent} does not "
+                                "precede it in fabula time")
+    # Reachability from roots (nodes without parents)
+    children = {k: [] for k in nodes}
+    for node in nodes.values():
+        for parent in node.get("causal_parents", []):
+            if parent in children:
+                children[parent].append(node["id"])
+    roots = [k for k, n in nodes.items() if not n.get("causal_parents")]
+    reached, stack = set(), list(roots)
+    while stack:
+        cur = stack.pop()
+        if cur not in reached:
+            reached.add(cur)
+            stack += children[cur]
+    for orphan in sorted(set(nodes) - reached):
+        problems.append(f"{orphan}: unreachable from any inciting root (cycle?)")
+    warnings = []
+    if obligations_path and Path(obligations_path).exists():
+        ob, _ = _load(obligations_path)
+        problems += _schema_problems("obligations", ob)
+        active = [o for o in ob.get("obligations", [])
+                  if o.get("status") in ("accepted", "bound")]
+        if len(active) > 4:
+            problems.append(f"{len(active)} active obligations > cap 4 per arc")
+        for o in active:
+            if not o.get("target_payoff_window"):
+                warnings.append(f"{o['id']}: active obligation with no payoff window")
+    return _result("SKL-004", problems, warnings,
+                   {"nodes": len(nodes), "roots": len(roots)})
+
+
+# SKL-005 -----------------------------------------------------------------
+def _paragraphs(body):
+    return [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()
+            and not p.strip().startswith("#")]
+
+
+def validate_scene(path, spec_path=None, withheld_statements=None):
+    fm, body = _load(path)
+    problems, warnings = [], []
+    paras = _paragraphs(body)
+    words = len(body.split())
+    spec = {}
+    if spec_path:
+        spec, _ = _load(spec_path)
+        problems += _schema_problems("scene-spec", spec)
+        target = spec.get("target_words")
+        if target and not 0.85 * target <= words <= 1.15 * target:
+            problems.append(f"scene is {words} words, outside +/-15% of "
+                            f"target {target}")
+        for fact_id in spec.get("withheld_fact_ids", []):
+            if fact_id in body:
+                problems.append(f"withheld fact id leaked into prose: {fact_id}")
+    for statement in withheld_statements or []:
+        # Leak = most content words of the secret co-occur inside a
+        # 50-word window. Topic words scattered across a chapter
+        # (harbor, ledger, clerk) are not a reveal; the relation is.
+        content = set(re.findall(r"[a-z]{4,}", statement.lower()))
+        words_low = re.findall(r"[a-z']+", body.lower())
+        need = max(2, len(content) - 1)
+        leaked = any(
+            len(content & set(words_low[i:i + 50])) >= need
+            for i in range(max(1, len(words_low) - 49)))
+        if content and leaked:
+            problems.append(f"withheld fact appears revealed: {statement!r}")
+    for i, para in enumerate(paras):
+        if len(para.split()) > 120 and '"' not in para and "“" not in para:
+            problems.append(f"exposition block: paragraph {i + 1} is "
+                            f"{len(para.split())} words (>120, no dialogue)")
+    if paras:
+        first = paras[0]
+        if len(first.split()) > 150:
+            warnings.append("opening paragraph over 150 words (hook/orient budget)")
+    dialogue_words = sum(len(m.split()) for m in re.findall(r'"[^"]*"|“[^”]*”', body))
+    ratio = dialogue_words / words if words else 0
+    flags = spec.get("craft_flags", {}) or {}
+    if flags.get("dialogue_dominant") and ratio < 0.25:
+        problems.append(f"dialogue_dominant scene but dialogue ratio {ratio:.0%} < 25%")
+    return _result("SKL-005", problems, warnings,
+                   {"words": words, "paragraphs": len(paras),
+                    "dialogue_ratio": round(ratio, 3)})
+
+
+# SKL-006 -----------------------------------------------------------------
+def validate_dialogue(path):
+    _, body = _load(path)
+    lines = re.findall(r'"([^"]*)"|“([^”]*)”', body)
+    spoken = [a or b for a, b in lines]
+    problems, warnings = [], []
+    if len(spoken) < 4:
+        problems.append(f"only {len(spoken)} dialogue lines; audit needs exchanges")
+    on_the_nose = [s for s in spoken if re.search(
+        r"\bas you know\b|\bI feel (?:very )?(?:sad|angry|happy|afraid)\b", s, re.I)]
+    for s in on_the_nose:
+        warnings.append(f"on-the-nose line: {s[:60]!r}")
+    long_lines = [s for s in spoken if len(s.split()) > 60]
+    for s in long_lines:
+        warnings.append(f"speech over 60 words without a beat: {s[:60]!r}...")
+    return _result("SKL-006", problems, warnings, {"dialogue_lines": len(spoken)})
+
+
+# SKL-007 -----------------------------------------------------------------
+EMOTION_LABELS = ("sad", "angry", "happy", "afraid", "nervous", "excited",
+                  "devastated", "furious", "terrified", "joyful")
+SENSORY = ("smell", "taste", "cold", "warm", "rough", "smooth", "loud",
+           "quiet", "bright", "dark", "wet", "dry", "sharp", "soft",
+           "salt", "smoke", "iron", "wood", "rain", "wind")
+
+
+def validate_emotion(path):
+    _, body = _load(path)
+    low = body.lower()
+    labels = sum(low.count(w) for w in EMOTION_LABELS)
+    sensory = sum(low.count(w) for w in SENSORY)
+    problems, warnings = [], []
+    if labels > 3 and sensory < labels:
+        problems.append(f"emotion told not shown: {labels} emotion labels vs "
+                        f"{sensory} sensory anchors")
+    if sensory == 0:
+        warnings.append("no sensory anchors at all")
+    return _result("SKL-007", problems, warnings,
+                   {"emotion_labels": labels, "sensory_anchors": sensory})
+
+
+# SKL-008 -----------------------------------------------------------------
+def validate_prose(path):
+    _, body = _load(path)
+    problems, warnings = [], []
+    hits = ai_pattern_hits(body)
+    for hit in hits:
+        warnings.append(f"AI-pattern marker: {hit['match']!r}")
+    sentences = [s for s in re.split(r"[.!?]+", body) if s.strip()]
+    lengths = [len(s.split()) for s in sentences]
+    if len(lengths) >= 8:
+        cv = statistics.pstdev(lengths) / statistics.mean(lengths)
+        if cv < 0.35:
+            warnings.append(f"sentence rhythm is flat (CV {cv:.2f} < 0.35)")
+    else:
+        cv = None
+    repeated = [w for w, c in _word_counts(body).items() if c >= 12 and len(w) > 5]
+    for w in repeated:
+        warnings.append(f"word {w!r} repeated { _word_counts(body)[w] } times")
+    return _result("SKL-008", problems, warnings,
+                   {"ai_pattern_hits": len(hits),
+                    "sentence_cv": round(cv, 3) if cv is not None else None})
+
+
+def _word_counts(text):
+    counts = {}
+    for w in re.findall(r"[a-z']+", text.lower()):
+        counts[w] = counts.get(w, 0) + 1
+    return counts
+
+
+# SKL-009 -----------------------------------------------------------------
+def validate_continuity(path):
+    """path = state-ledger.json"""
+    data, _ = _load(path)
+    problems = _schema_problems("state-ledger", data)
+    facts = {f["fact_id"]: f for f in data.get("facts", [])}
+    for b in data.get("beliefs", []):
+        fact = facts.get(b["fact_id"])
+        if not fact:
+            problems.append(f"belief references unknown fact {b['fact_id']}")
+            continue
+        if b.get("learned_at") and b["status"] == "knows" and \
+                coord_key(b["learned_at"]) < coord_key(fact["story_valid_from"]):
+            problems.append(f"{b['char_id']} knows {b['fact_id']} at "
+                            f"{b['learned_at']} before it is true "
+                            f"({fact['story_valid_from']})")
+    for r in data.get("reveals", []):
+        if r["fact_id"] not in facts:
+            problems.append(f"reveal references unknown fact {r['fact_id']}")
+    seen_items = {}
+    for s in sorted(data.get("item_states", []), key=lambda x: coord_key(x["at"])):
+        prev = seen_items.get(s["item_id"])
+        if prev and prev["at"] == s["at"] and prev["state"] != s["state"]:
+            problems.append(f"item {s['item_id']} has two states at {s['at']}")
+        seen_items[s["item_id"]] = s
+    return _result("SKL-009", problems, [],
+                   {"facts": len(facts), "beliefs": len(data.get("beliefs", [])),
+                    "reveals": len(data.get("reveals", []))})
+
+
+# SKL-010 -----------------------------------------------------------------
+def validate_evaluation(path):
+    """path = editorial_issues.jsonl"""
+    problems, warnings, issues = [], [], []
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            issue = json.loads(line)
+        except json.JSONDecodeError as e:
+            problems.append(f"line {n}: invalid JSON: {e}")
+            continue
+        issues.append(issue)
+        problems += [f"line {n}: {p}" for p in
+                     _schema_problems("editorial-issue", issue)]
+    ids = {i.get("id") for i in issues}
+    for issue in issues:
+        root = issue.get("root_cause_id")
+        if root and root not in ids and root != issue.get("id"):
+            warnings.append(f"{issue.get('id')}: root_cause_id {root} not in tracker")
+    return _result("SKL-010", problems, warnings, {"issues": len(issues)})
+
+
+# SKL-011 -----------------------------------------------------------------
+def validate_developmental(root, book="book-01"):
+    import hashlib
+    root = Path(root)
+    signoff = root / "books" / book / "planning/structural-signoff.json"
+    if not signoff.exists():
+        return _result("SKL-011", ["no structural-signoff.json: freeze not signed"])
+    data = json.loads(signoff.read_text(encoding="utf-8"))
+    problems = []
+    if not data.get("structure_locked"):
+        problems.append("structure_locked is not true")
+    for rel, expected in (data.get("scene_hashes") or {}).items():
+        scene = root / rel
+        if not scene.exists():
+            problems.append(f"signed scene missing: {rel}")
+        elif hashlib.sha256(scene.read_bytes()).hexdigest() != expected:
+            problems.append(f"scene changed after freeze: {rel}")
+    if not data.get("scene_hashes"):
+        problems.append("signoff carries no scene hashes; freeze is unverifiable")
+    return _result("SKL-011", problems, [],
+                   {"scenes": len(data.get("scene_hashes") or {})})
+
+
+# SKL-012 -----------------------------------------------------------------
+def validate_line_edit(root, before_path, after_path, stet_spans=None):
+    before = Path(before_path).read_text(encoding="utf-8")
+    after = Path(after_path).read_text(encoding="utf-8")
+    gate = check_line_edit(Path(root), before, after, stet_spans or [])
+    return _result("SKL-012", gate["problems"], [],
+                   {"churn": gate["churn"], "max_churn": gate["max_churn"]})
+
+
+VALIDATORS = {
+    "SKL-001": lambda ws, p, kw: validate_premise(p),
+    "SKL-002": lambda ws, p, kw: validate_character(p),
+    "SKL-003": lambda ws, p, kw: validate_world(p),
+    "SKL-004": lambda ws, p, kw: validate_plot(
+        p, kw.get("obligations") or
+        (Path(ws) / "series/bible/threads/obligations.json" if ws else None)),
+    "SKL-005": lambda ws, p, kw: validate_scene(p, kw.get("spec")),
+    "SKL-006": lambda ws, p, kw: validate_dialogue(p),
+    "SKL-007": lambda ws, p, kw: validate_emotion(p),
+    "SKL-008": lambda ws, p, kw: validate_prose(p),
+    "SKL-009": lambda ws, p, kw: validate_continuity(p),
+    "SKL-010": lambda ws, p, kw: validate_evaluation(p),
+    "SKL-011": lambda ws, p, kw: validate_developmental(ws or p),
+    "SKL-012": lambda ws, p, kw: validate_line_edit(ws, kw["before"], p),
+}
+
+SKILL_NAME_TO_ID = {
+    "story-ideation": "SKL-001", "character-engineering": "SKL-002",
+    "worldbuilding": "SKL-003", "plot-architecture": "SKL-004",
+    "scene-writing": "SKL-005", "dialogue-subtext": "SKL-006",
+    "emotional-storytelling": "SKL-007", "prose-composition": "SKL-008",
+    "continuity-management": "SKL-009", "manuscript-evaluation": "SKL-010",
+    "developmental-editing": "SKL-011", "line-editing": "SKL-012",
+}

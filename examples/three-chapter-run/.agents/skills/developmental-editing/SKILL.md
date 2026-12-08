@@ -1,0 +1,39 @@
+---
+name: developmental-editing
+description: Macro structural revision via AST ops on an isolated branch, ending in STRUCTURAL_FREEZE sign-off.
+license: MIT
+compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
+metadata:
+  skl: "SKL-011"
+  harness: "novel-harness"
+allowed-tools: [Read, Write, Edit, Bash]
+---
+
+# developmental-editing (SKL-011)
+
+## When to use
+Editorial roadmap flags P1 macro issues, or line editing escalates.
+
+## Inputs
+- editorial issues
+- plot graph
+- drafts
+
+## Procedure
+1. Work on branch pass/01-dev; propose MOVE/MERGE/DELETE/SPLIT ops.
+2. Archive cuts in .harness/cuts_archive.md; honor locked beats.
+3. Re-sync continuity; blind A/B pre vs post (advisory in literary mode).
+4. On HITL approval emit structural-signoff.json with scene hashes.
+
+## Outputs
+- revision proposals
+- planning/structural-signoff.json
+
+## Gates
+- No sentence-level polish here
+- Freeze is one-way
+
+## Invariants
+- At most 3 active skills per turn; no recursive skill-to-skill calls.
+- Canon (Tier 1) changes only through .harness/proposals/ with human approval.
+- Tier 0 (AGENTS.md, craft/, series/locked/) and Tier 3b (books/*/raw/) are read-only.

@@ -12,6 +12,7 @@ from .indexer import build_index, search, staleness
 from .lint import lint_workspace
 from .mcp_server import serve
 from .scaffold import init_workspace
+from .validators import SKILL_NAME_TO_ID, VALIDATORS
 
 
 def _print(obj) -> None:
@@ -33,6 +34,10 @@ def main(argv=None) -> int:
     p.add_argument("--query", default=""); p.add_argument("--max-tokens", type=int, default=32000)
     p.add_argument("--full", action="store_true", help="include context text")
     p = sub.add_parser("staleness"); p.add_argument("workspace"); p.add_argument("entity_id")
+    p = sub.add_parser("validate"); p.add_argument("workspace")
+    p.add_argument("skill", help="SKL-001..SKL-012 or skill name")
+    p.add_argument("path", nargs="?")
+    p.add_argument("--spec"); p.add_argument("--before")
     p = sub.add_parser("review"); p.add_argument("workspace")
     p.add_argument("action", choices=["list", "approve", "reject"])
     p.add_argument("proposal_id", nargs="?")
@@ -57,6 +62,13 @@ def main(argv=None) -> int:
     if args.cmd == "staleness":
         _print({"entity": args.entity_id, "dependents": staleness(ws, args.entity_id)})
         return 0
+    if args.cmd == "validate":
+        skl = SKILL_NAME_TO_ID.get(args.skill, args.skill.upper())
+        if skl not in VALIDATORS:
+            print(f"unknown skill: {args.skill}", file=sys.stderr); return 2
+        kw = {k: v for k, v in (("spec", args.spec), ("before", args.before)) if v}
+        result = VALIDATORS[skl](ws, Path(args.path) if args.path else ws, kw)
+        _print(result); return 0 if result["ok"] else 1
     if args.cmd == "review":
         if args.action == "list":
             _print(proposals.list_proposals(ws)); return 0

@@ -1,0 +1,6 @@
+name: novel-harness
+allow_implicit_invocation: false
+skills_dir: .agents/skills
+mcp:
+  command: novel-harness
+  args: [mcp, .]

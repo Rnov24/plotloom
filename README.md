@@ -26,7 +26,9 @@ uv venv .venv && uv pip install --python .venv/bin/python -e . pytest
 .venv/bin/novel-harness search ~/my-novel "harbor ledger" --until book-01/ch-05
 .venv/bin/novel-harness context ~/my-novel --pov char-elena --at book-01/ch-01
 .venv/bin/novel-harness review ~/my-novel list
+.venv/bin/novel-harness validate ~/my-novel SKL-005 scene.md --spec scene.yaml
 .venv/bin/novel-harness mcp ~/my-novel   # stdio MCP server
+.venv/bin/python examples/run_three_chapters.py  # 26-gate E2E run
 ```
 
 A generated example lives in `examples/demo-workspace/`.

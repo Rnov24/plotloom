@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novel-harness.local/schemas/scene-queue.schema.json",
+  "title": "scene-queue",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "queue": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "coordinate": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "scene_spec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "drafting",
+              "auditing",
+              "blocked",
+              "awaiting_hitl",
+              "done"
+            ]
+          },
+          "revision_round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "coordinate",
+          "status",
+          "revision_round"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "queue"
+  ],
+  "additionalProperties": true
+}

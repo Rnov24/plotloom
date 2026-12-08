@@ -1,0 +1,34 @@
+{
+  "id": "state-ledger-main",
+  "facts": [
+    {
+      "fact_id": "fact-ledger-forged",
+      "statement": "The harbor ledger was forged by the syndicate clerk",
+      "story_valid_from": "book-01/ch-01",
+      "source_chunk_id": "books/book-01/raw/ch-03/sc-01-notebook.md#c000"
+    }
+  ],
+  "beliefs": [
+    {
+      "char_id": "char-elena",
+      "fact_id": "fact-ledger-forged",
+      "status": "knows",
+      "learned_at": "book-01/ch-03",
+      "source_chunk_id": "books/book-01/raw/ch-03/sc-01-notebook.md#c000"
+    }
+  ],
+  "reveals": [
+    {
+      "fact_id": "fact-ledger-forged",
+      "revealed_at": "book-01/ch-03"
+    }
+  ],
+  "item_states": [
+    {
+      "item_id": "obj-notebook",
+      "state": "under-floor",
+      "at": "book-01/ch-01",
+      "holder_id": "char-elena"
+    }
+  ]
+}

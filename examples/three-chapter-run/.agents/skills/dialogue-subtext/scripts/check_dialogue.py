@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["novel-harness"]
+# ///
+"""Deterministic checker for dialogue-subtext (SKL-006).
+
+Usage: check_dialogue.py <file> [--workspace WS] [--spec SPEC] [--before FILE] [--dry-run]
+Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
+Delegates to novel_harness.validators so the skill gate and the CLI
+gate are the same code.
+"""
+import json, sys
+from pathlib import Path
+
+
+def main(argv):
+    args, kw = [], {}
+    it = iter(argv[1:])
+    for a in it:
+        if a in ("--workspace", "--spec", "--before", "--obligations"):
+            kw[a[2:]] = next(it, None)
+        elif a != "--dry-run":
+            args.append(a)
+    if not args or args[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0 if args else 2
+    try:
+        from novel_harness.validators import VALIDATORS
+    except ImportError:
+        print(json.dumps({"skill": "SKL-006", "ok": False,
+                           "problems": ["novel_harness not installed"]}))
+        return 1
+    ws = kw.pop("workspace", ".")
+    try:
+        result = VALIDATORS["SKL-006"](Path(ws), Path(args[0]), kw)
+    except Exception as e:
+        result = {"skill": "SKL-006", "ok": False, "problems": [str(e)]}
+    print(json.dumps(result))
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
