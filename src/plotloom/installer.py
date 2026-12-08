@@ -172,7 +172,7 @@ def skill_tree() -> dict:
         files[f"{name}/SKILL.md"] = render_skill(skill)
         files[f"{name}/scripts/{script}"] = render_checker(skill)
         for ref_name, ref_text in REFERENCES.get(name, {}).items():
-            files[f"{name}/references/{ref_name}.md"] = ref_text
+            files[f"{name}/references/{ref_name}"] = ref_text
         files[f"{name}/agents/openai.yaml"] = (
             "interface:\n"
             f'  display_name: "{name}"\n'
