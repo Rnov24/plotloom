@@ -102,16 +102,27 @@ def _apply(ledger, ops, scene_coord):
                     "source_chunk_id": op["source_chunk_id"]})
             elif op["op"] == "UPDATE":
                 # REV-05: bitemporal, never overwrite in place.
+                prior_valid_from = scene_coord
                 for f in merged["facts"]:
                     if f["fact_id"] == fid and not f.get("tx_recorded_to"):
+                        prior_valid_from = f.get("story_valid_from",
+                                                 scene_coord)
                         if op.get("transition_type") == "temporal_transition":
                             f["story_valid_to"] = scene_coord
                         else:
                             f["tx_recorded_to"] = scene_coord
+                # Retcon rewrites history: replacement inherits the
+                # original story_valid_from so canon_at(past) sees it.
+                # Temporal transition starts at the scene coordinate.
+                if op.get("transition_type") == "temporal_transition":
+                    valid_from = op.get("story_valid_from", scene_coord)
+                else:
+                    valid_from = op.get("story_valid_from",
+                                        prior_valid_from)
                 merged["facts"].append({
                     "fact_id": fid,
                     "statement": op.get("statement", ""),
-                    "story_valid_from": scene_coord,
+                    "story_valid_from": valid_from,
                     "source_chunk_id": op["source_chunk_id"],
                     "transition_type": op.get("transition_type", "retcon")})
             elif op["op"] == "DELETE":

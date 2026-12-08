@@ -76,6 +76,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("review"); p.add_argument("workspace")
     p.add_argument("action", choices=["list", "approve", "reject"])
     p.add_argument("proposal_id", nargs="?")
+    p.add_argument("--variant")
 
     args = parser.parse_args(argv)
     ws = Path(args.workspace)
@@ -162,7 +163,9 @@ def main(argv=None) -> int:
             _print(proposals.list_proposals(ws)); return 0
         if not args.proposal_id:
             print("proposal_id required", file=sys.stderr); return 2
-        result = proposals.decide(ws, args.proposal_id, args.action == "approve")
+        result = proposals.decide(ws, args.proposal_id,
+                                  args.action == "approve",
+                                  variant_id=args.variant)
         _print(result); return 0 if result["ok"] else 1
     if args.cmd == "mcp":
         serve(ws); return 0

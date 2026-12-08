@@ -154,3 +154,50 @@ def test_headless_revise_passes_facts_to_continuity_critic(ws):
     assert any("Known facts:" in u for u in seen_users)
     sliced = slice_ledger_for_scene(ws, RAW3, "book-01/ch-03")
     assert len(json.dumps(sliced)) // 4 <= 1800 + 200
+
+
+def test_decide_applies_search_replace_variant(ws):
+    from plotloom.frontmatter import read_markdown
+    _, body = read_markdown(ws / DRAFT1)
+    anchor = body.split(".")[0] + "."
+    staged = ingest_result(ws, "line-editor", DRAFT1, {
+        "variants": [
+            {"issue_id": "iss-1", "variant_id": "v1_tight",
+             "paragraph_index": 0, "search_anchor": anchor,
+             "replace_block": anchor.replace("Elena", "Elena Rostova"),
+             "rationale": "name"},
+            {"issue_id": "iss-1", "variant_id": "v2_short",
+             "paragraph_index": 0, "search_anchor": anchor,
+             "replace_block": "Elena arrived.",
+             "rationale": "tight"}],
+        "developmental_escalation": None})
+    assert staged["ok"], staged
+    pid = staged["staged"]["id"]
+    # Ambiguous without --variant
+    refused = proposals.decide(ws, pid, True)
+    assert not refused["ok"] and "--variant" in refused["message"]
+    done = proposals.decide(ws, pid, True, variant_id="v2_short")
+    assert done["ok"] and done["applied_variant"] == "v2_short"
+    assert "Elena arrived." in (ws / DRAFT1).read_text()
+    assert anchor not in (ws / DRAFT1).read_text()
+
+
+def test_retcon_inherits_story_valid_from():
+    from plotloom.epistemic import canon_at
+    ledger = {"facts": [{"fact_id": "fact-x", "statement": "old",
+                         "story_valid_from": "book-01/ch-01",
+                         "source_chunk_id": "a#c000"}],
+              "beliefs": [], "reveals": [], "item_states": []}
+    merged = _apply(ledger, [{
+        "op": "UPDATE", "kind": "fact", "fact_id": "fact-x",
+        "statement": "new", "transition_type": "retcon",
+        "source_chunk_id": "b#c000"}], "book-01/ch-03")
+    at_ch1 = canon_at(merged, "book-01/ch-01")
+    assert [f["statement"] for f in at_ch1] == ["new"]
+    # Temporal transition keeps scene coordinate instead
+    merged2 = _apply(ledger, [{
+        "op": "UPDATE", "kind": "fact", "fact_id": "fact-x",
+        "statement": "later", "transition_type": "temporal_transition",
+        "source_chunk_id": "b#c000"}], "book-01/ch-03")
+    assert [f["statement"] for f in canon_at(merged2, "book-01/ch-01")] == ["old"]
+    assert [f["statement"] for f in canon_at(merged2, "book-01/ch-03")] == ["later"]

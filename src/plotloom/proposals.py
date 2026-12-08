@@ -50,7 +50,8 @@ def list_proposals(root: Path) -> list[dict]:
     return out
 
 
-def decide(root: Path, proposal_id: str, approve: bool) -> dict:
+def decide(root: Path, proposal_id: str, approve: bool,
+           variant_id: str | None = None) -> dict:
     root = Path(root)
     path = _dir(root) / f"{proposal_id}.json"
     if not path.exists():
@@ -70,7 +71,39 @@ def decide(root: Path, proposal_id: str, approve: bool) -> dict:
     if "series/locked/" in target or target.startswith("craft/"):
         return {"ok": False, "message": "Tier 0 is immutable; promotion refused"}
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, dst)
+    applied_variant = None
+    if proposal.get("kind") == "search_replace":
+        variants = proposal.get("variants", [])
+        if not variants:
+            return {"ok": False, "message": "search_replace proposal "
+                                            "has no variants"}
+        if variant_id:
+            chosen = next((v for v in variants
+                           if v.get("variant_id") == variant_id), None)
+            if chosen is None:
+                return {"ok": False, "message":
+                        f"variant {variant_id!r} not in proposal; "
+                        f"choose from {[v.get('variant_id') for v in variants]}"}
+        elif len(variants) == 1:
+            chosen = variants[0]
+        else:
+            return {"ok": False, "message":
+                    "multiple variants staged; pass --variant to choose: "
+                    f"{[v.get('variant_id') for v in variants]}"}
+        text = dst.read_text(encoding="utf-8")
+        anchor = chosen.get("search_anchor", "")
+        if text.count(anchor) != 1:
+            return {"ok": False, "message":
+                    "search_anchor no longer matches uniquely; "
+                    "re-stage the line edit"}
+        dst.write_text(text.replace(anchor,
+                                    chosen.get("replace_block", ""), 1),
+                       encoding="utf-8")
+        applied_variant = chosen.get("variant_id")
+        proposal["applied_variant"] = applied_variant
+    else:
+        shutil.copyfile(src, dst)
     proposal["status"] = "approved"
     path.write_text(json.dumps(proposal, indent=2) + "\n", encoding="utf-8")
-    return {"ok": True, "proposal": proposal, "promoted_to": target}
+    return {"ok": True, "proposal": proposal, "promoted_to": target,
+            "applied_variant": applied_variant}
