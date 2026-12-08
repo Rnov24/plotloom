@@ -294,7 +294,7 @@ def _ingest_critic(root, role, scene_rel, result):
             "evidence": item.get("evidence", ""),
             "stet_lock": False, "status": "open",
         }
-        issue["root_cause_id"] = item.get("root_cause_id") or issue["id"]
+        issue["root_cause_id"] = (item.get("root_cause_id") or issue["id"]).lower()
         errs = _schema_problems("editorial-issue", issue)
         if errs:
             problems.append(str(errs))
@@ -336,8 +336,8 @@ def _ingest_writer(root, role, scene_rel, coordinate, result):
     fm = {}
     if scene_path.exists():
         fm, _ = read_markdown(scene_path)
-        backup = scene_path.with_suffix(
-            f".round{entry['revision_round']}.md")
+        backup = scene_path.with_name(
+            f"{scene_path.stem}-round{entry['revision_round']}.md")
         shutil.copyfile(scene_path, backup)
     front = ""
     if fm:

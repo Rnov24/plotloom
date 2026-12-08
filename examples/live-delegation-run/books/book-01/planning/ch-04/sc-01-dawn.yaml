@@ -1,0 +1,9 @@
+id: sc-01-dawn
+coordinate: book-01/ch-04
+pov_character_id: char-elena
+goal: Elena decides whether to confront Tomas about the signed copy
+conflict: Confronting him may destroy the only family she has left
+outcome: Elena chooses a first step she cannot take back
+target_words: 450
+craft_flags: {dialogue_dominant: true, high_emotion: true}
+withheld_fact_ids: []

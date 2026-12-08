@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plotloom.local/schemas/state-ledger.schema.json",
+  "title": "state-ledger",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "story_valid_from": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "story_valid_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tx_recorded_from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tx_recorded_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_chunk_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "fact_id",
+          "statement",
+          "story_valid_from",
+          "source_chunk_id"
+        ]
+      }
+    },
+    "beliefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "char_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "fact_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "status": {
+            "enum": [
+              "knows",
+              "believes_false",
+              "suspects",
+              "unaware"
+            ]
+          },
+          "learned_at": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "source_chunk_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "char_id",
+          "fact_id",
+          "status"
+        ]
+      }
+    },
+    "reveals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "revealed_at": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          }
+        },
+        "required": [
+          "fact_id",
+          "revealed_at"
+        ]
+      }
+    },
+    "item_states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "holder_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "item_id",
+          "state",
+          "at"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "facts",
+    "beliefs",
+    "reveals"
+  ],
+  "additionalProperties": true
+}

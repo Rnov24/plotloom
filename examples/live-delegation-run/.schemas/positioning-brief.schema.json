@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plotloom.local/schemas/positioning-brief.schema.json",
+  "title": "positioning-brief",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "persona_cluster": {
+      "enum": [
+        "commercial",
+        "literary"
+      ]
+    },
+    "bisac": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "comp_titles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blurb_contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cover_contract": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "id",
+    "persona_cluster"
+  ],
+  "additionalProperties": true
+}

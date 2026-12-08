@@ -144,7 +144,7 @@ def test_revision_loop_halts_at_max_revisions(ws):
     assert result["revision_round"] == 2
     assert queue_entry(ws, "book-01/ch-01")["status"] == "blocked"
     # Backups of both rounds kept
-    assert list((ws / "books/book-01/drafts/ch-01").glob("*.round*.md"))
+    assert list((ws / "books/book-01/drafts/ch-01").glob("*-round*.md"))
 
 
 def test_revision_loop_passes_clean_scene(ws):

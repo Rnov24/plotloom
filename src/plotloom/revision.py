@@ -112,7 +112,7 @@ def revise_scene(root: Path, scene_rel: str, spec_rel: str | None = None,
         # Writer revises the draft; keep a backup of every round.
         scene_path = root / scene_rel
         fm, body = read_markdown(scene_path)
-        backup = scene_path.with_suffix(f".round{round_no}.md")
+        backup = scene_path.with_name(f"{scene_path.stem}-round{round_no}.md")
         shutil.copyfile(scene_path, backup)
         problems = validation["problems"] + [
             f"[{i['severity']}] {i['category']}: {i['evidence']}"

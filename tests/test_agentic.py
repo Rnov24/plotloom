@@ -58,7 +58,7 @@ def test_ingest_writer_writes_draft_and_counts_rounds(ws):
                            {"prose": "Elena counted the tide again. " * 40})
     assert result["ok"] and result["revision_round"] == 1
     assert "counted the tide" in (ws / DRAFT1).read_text()
-    assert list((ws / "books/book-01/drafts/ch-01").glob("*.round*.md"))
+    assert list((ws / "books/book-01/drafts/ch-01").glob("*-round*.md"))
     # Raw is refused
     refused = ingest_result(ws, "scene-writer", RAW3, {"prose": "x"})
     assert not refused["ok"]

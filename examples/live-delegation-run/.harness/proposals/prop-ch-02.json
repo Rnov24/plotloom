@@ -1,0 +1,11 @@
+{
+  "id": "prop-ch-02",
+  "kind": "draft_promotion",
+  "source_path": "books/book-01/drafts/ch-02/sc-01-clerk.md",
+  "target_path": "books/book-01/raw/ch-02/sc-01-clerk.md",
+  "rationale": "ch-02 passed scene, emotion, and prose gates.",
+  "citations": [
+    "books/book-01/planning/ch-02/sc-01-clerk.yaml"
+  ],
+  "status": "approved"
+}

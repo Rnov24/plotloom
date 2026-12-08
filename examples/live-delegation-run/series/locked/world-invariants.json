@@ -1,0 +1,17 @@
+{
+  "id": "world-invariants",
+  "invariants": [
+    {
+      "id": "rule-ledger",
+      "rule": "Harbor dues are settled only against the official ledger; no ledger entry, no legal debt.",
+      "cost": "Whoever controls the ledger controls every boat in harbor.",
+      "failure_mode": "A forged entry chains a boat as surely as iron."
+    },
+    {
+      "id": "rule-tide",
+      "rule": "Deep-water berths are usable only within two hours of high tide.",
+      "cost": "Night unloadings must be timed, logged, and crewed.",
+      "failure_mode": "A mistimed boat grounds in view of the whole quay."
+    }
+  ]
+}

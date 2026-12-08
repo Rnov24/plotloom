@@ -1,4 +1,30 @@
-# Implementation status vs PRD NH-PRD v1.0 (2026-12-08)
+# Implementation status vs PRD NH-PRD v1.0
+
+Current as of 2026-12-08, commit history in git. **55 tests pass**
+(`pytest -q`). Agentic-first packet/ingest is the primary path;
+direct-API commands are the headless fallback.
+
+Completed since the original slice: REV-01..10 research-alignment
+revision, search_replace approval applying variants, retcon
+story_valid_from inheritance, readable README + ARCHITECTURE doc,
+all 18 skill reference sheets, hashing-embedding third retrieval
+signal, coreference heuristic, corpus P90 calibration, synthetic
+50,586-word scale validation (all gates pass, <1s total), and a
+live subagent delegation run (`examples/live-delegation-run/`)
+that found and fixed two real bugs (root-cause id casing, round
+backup filenames).
+
+Still not done, honestly: live-model verification of the headless
+fallback (no endpoint/key configured; CLI refuses unconfigured),
+a literary 50K-word novel written end to end (scale run is
+synthetic), neural embeddings / BookNLP / trained reward models
+(local stand-ins labelled), masterwork-calibrated P90 (corpus
+calibration only), and Phase 2-4 server/studio scope (Temporal,
+Postgres/pgvector/Neo4j, interactive web app, RBAC, LoRA, signed
+marketplace), which needs infrastructure and product decisions.
+
+---
+
 
 Source PRD: Google Drive `0 - PENELITIAN/Novel-harness/`
 (9 PRD documents extracted to `prd-source/`, 18 research reports

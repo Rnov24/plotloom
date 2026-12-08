@@ -1,0 +1,9 @@
+id: sc-01-clerk
+coordinate: book-01/ch-02
+pov_character_id: char-elena
+goal: Advance the ledger mystery one irreversible step
+conflict: The town's paper record contradicts itself
+outcome: Elena commits further than she intended
+target_words: 550
+craft_flags: {dialogue_dominant: true, high_emotion: false}
+withheld_fact_ids: [fact-ledger-forged]

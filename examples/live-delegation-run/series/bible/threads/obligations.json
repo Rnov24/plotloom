@@ -1,0 +1,21 @@
+{
+  "id": "obligations-main",
+  "obligations": [
+    {
+      "id": "thr-notebook",
+      "kind": "chekhov_prop",
+      "status": "bound",
+      "setup_at": "book-01/ch-02",
+      "target_payoff_window": "book-01/ch-03",
+      "camouflage_function": "Presented as evidence against the syndicate"
+    },
+    {
+      "id": "thr-compass",
+      "kind": "foreshadow_clue",
+      "status": "accepted",
+      "setup_at": "book-01/ch-01",
+      "target_payoff_window": "book-01/ch-08",
+      "camouflage_function": "Keepsake from her father"
+    }
+  ]
+}

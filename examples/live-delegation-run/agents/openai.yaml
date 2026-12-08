@@ -1,0 +1,6 @@
+name: plotloom
+allow_implicit_invocation: false
+skills_dir: .agents/skills
+mcp:
+  command: plotloom
+  args: [mcp, .]

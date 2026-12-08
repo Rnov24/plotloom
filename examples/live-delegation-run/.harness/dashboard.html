@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plotloom dashboard</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;max-width:60rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}
+td,th{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;font-size:.9rem}
+.ok{color:#137333}.bad{color:#b3261e}</style></head><body>
+<h1>Plotloom dashboard</h1>
+<p>Workspace: examples/three-chapter-run</p>
+<h2>Pipeline</h2>
+<p>Stage: <strong>ideation</strong> of
+ideation → architecture → drafting → continuity → evaluation → developmental → line_editing → export</p>
+<h2>Quality gates</h2>
+<table><tr><th>Gate</th><th>Result</th></tr>
+<tr><td>Lint</td><td class="ok">
+0 errors, 0 warnings</td></tr>
+<tr><td>CED per 10K words</td><td class="ok">
+0.0 (target ≤ 2.5)</td></tr>
+<tr><td>DOME conflicts</td><td class="ok">
+0</td></tr>
+<tr><td>Total words (raw)</td><td>1640</td></tr>
+<tr><td>AI-pattern hits</td><td>0</td></tr></table>
+<h2>Scenes</h2>
+<table><tr><th>Scene</th><th>Words</th><th>Dialogue</th><th>Conflict</th></tr>
+<tr><td>books/book-01/raw/ch-01/sc-01-arrival.md</td><td>495</td><td>0.135</td><td>0.0061</td></tr><tr><td>books/book-01/raw/ch-02/sc-01-clerk.md</td><td>558</td><td>0.566</td><td>0.0</td></tr><tr><td>books/book-01/raw/ch-03/sc-01-notebook.md</td><td>587</td><td>0.015</td><td>0.0</td></tr>
+</table>
+<h2>Pending proposals (human approval)</h2>
+<table><tr><th>Id</th><th>Kind</th><th>Target</th><th>Rationale</th></tr>
+<tr><td colspan="9">none</td></tr></table>
+<h2>Editorial issues</h2>
+<table><tr><th>Id</th><th>Severity</th><th>Category</th><th>Location</th></tr>
+<tr><td>iss-pacing-ch02</td><td>minor</td><td>pacing</td><td>book-01/ch-02</td></tr></table>
+</body></html>

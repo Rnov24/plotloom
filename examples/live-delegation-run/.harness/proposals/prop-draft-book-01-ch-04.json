@@ -1,0 +1,11 @@
+{
+  "id": "prop-draft-book-01-ch-04",
+  "kind": "draft_promotion",
+  "source_path": "books/book-01/drafts/ch-04/sc-01-dawn.md",
+  "target_path": "books/book-01/raw/ch-04/sc-01-dawn.md",
+  "rationale": "Live delegation run: writer round 2 passed SKL-005/006/007; critics ingested (1 major, minors). Human approval required.",
+  "citations": [
+    "books/book-01/drafts/ch-04/sc-01-dawn.md"
+  ],
+  "status": "pending"
+}

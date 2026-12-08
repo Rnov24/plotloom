@@ -1,0 +1,22 @@
+name: literary-pipeline
+max_active_skills: 3
+skills:
+  - story-ideation
+  - character-engineering
+  - worldbuilding
+  - plot-architecture
+  - scene-writing
+  - dialogue-subtext
+  - emotional-storytelling
+  - prose-composition
+  - continuity-management
+  - manuscript-evaluation
+  - developmental-editing
+  - line-editing
+  - genre-positioning-and-tropes
+  - epistemic-syuzhet-scheduler
+  - copyediting-and-proofreading
+  - retention-and-hook-auditor
+  - writers-room-ensemble
+  - series-recap-and-retcon
+write_approval: true

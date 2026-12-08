@@ -250,6 +250,107 @@ churn <= 0.15; full rewrites erase voice and are refused.
 """},
 }
 
+REFERENCES.update({
+    "story-ideation": {"premise-forks.md": """# Premise forks sheet
+A premise fork is protagonist + wound + central conflict + cost of
+failure, in one sentence each. Generate 2-3 causally distinct forks,
+never cosmetic variants. Test each fork: can it generate 30 scenes
+without repeating a beat? Does the wound make the conflict personal?
+Reject placeholder stakes (save the world) unless the cost lands on
+a named relationship. The author picks; the agent never picks silently.
+"""},
+    "character-engineering": {"psych-engine.md": """# Psych engine sheet
+HEXACO gives trait distribution, CAPS gives if-then behavior rules,
+voice register gives surface speech, prohibitions give hard limits.
+Want is external and conscious; need is internal and denied; the lie
+connects them. Every major character needs a false belief seeded in
+the epistemic ledger at story start. Voice anchors are verbatim
+sample lines, never paraphrased summaries.
+"""},
+    "worldbuilding": {"rule-costs.md": """# Rule costs sheet
+Every world rule states what it does, what it costs, and how it
+fails (Sanderson). A rule without a cost is a plot hole waiting.
+Invariants stay under the 1,500-token always-active budget; detail
+lives in bible places and is retrieved just-in-time. Travel time,
+scarcity, and who controls access are constraints, not flavor.
+"""},
+    "scene-writing": {"scene-anatomy.md": """# Scene anatomy sheet
+Hook, orient, connect inside 150 words; time/space anchor in the
+first two sentences. Goal, conflict, outcome: the scene must change
+information, power, or relationship, or it is cut. No exposition
+block over 120 words. End on a turn, decision, or new question.
+Write in one unified pass; revision is a separate regime.
+"""},
+    "prose-composition": {"rhythm.md": """# Rhythm sheet
+Vary sentence length deliberately; three same-length sentences in a
+row read as machine cadence. Paragraph shape is pacing: short for
+impact, long for immersion. Prefer concrete verbs over adverb
+stacks. Read dialogue aloud in your head; if breath runs out, the
+line is too long. Rhythm serves the POV character, not a template.
+"""},
+    "continuity-management": {"ledger-discipline.md": """# Ledger discipline sheet
+Facts are bitemporal: story validity and transaction time are
+separate axes. Retcons inherit the original valid-from; temporal
+transitions start at the scene. Quoted false statements are beliefs,
+never canon contradictions. Every operation cites accepted prose.
+When in doubt, NOOP and ask; a missing fact is cheaper than a wrong one.
+"""},
+    "manuscript-evaluation": {"issue-taxonomy.md": """# Issue taxonomy sheet
+Blocker: causality or continuity breaks. Major: scene does not
+change anything, or motivation is unreadable. Minor: rhythm, echo,
+local clarity. Note: taste. Evidence is a verbatim quote or it is
+not an issue. Cluster shared root causes; suppress minor noise when
+a blocker exists on the same scene. No scores, no probabilities.
+"""},
+    "developmental-editing": {"macro-ops.md": """# Macro operations sheet
+MOVE_SCENE, MERGE_SCENES, DELETE_SCENE, SPLIT_CHAPTER. Each proposal
+names target, rationale, and obligation impact. Developmental work
+happens before STRUCTURAL_FREEZE; after freeze, causal impossibility
+escalates back instead of being patched at line level. No sentence
+polish in this regime.
+"""},
+    "genre-positioning-and-tropes": {"positioning.md": """# Positioning sheet
+BISAC categories and comp titles describe shelf neighbors, not
+sales forecasts. Persona cluster (commercial vs literary) sets
+pacing and prose expectations. Tropes are contracts with the reader:
+name which are honored, subverted, or refused. Bestseller
+probability claims are refused outright.
+"""},
+    "epistemic-syuzhet-scheduler": {"reveal-scheduling.md": """# Reveal scheduling sheet
+Fabula is what happened; syuzhet is the order the reader learns it.
+Schedule reveals so each answer opens a sharper question. A reveal
+before any character could know it is a leak; a reveal after the
+reader stopped caring is waste. Track belief, canon, and reader
+planes separately for every scheduled fact.
+"""},
+    "copyediting-and-proofreading": {"mechanical-checks.md": """# Mechanical checks sheet
+Unbalanced quotes, double spaces, repeated words, inconsistent
+names and numbers, tense slips in narration. Copyediting fixes
+mechanics only; voice rewrites belong to line editing with author
+approval. When a mechanical fix changes meaning, flag, do not fix.
+"""},
+    "retention-and-hook-auditor": {"hooks.md": """# Hooks sheet
+Chapter endings earn the next chapter: a decision, a reversal, a
+question with stakes. Openings re-anchor time, place, and desire
+fast. Retention is measured by open obligations and unresolved
+turns, not by cliffhanger count. A hook the next chapter ignores
+is a broken promise.
+"""},
+    "writers-room-ensemble": {"ensemble.md": """# Ensemble sheet
+The writers room proposes; the single writer writes. Ensemble
+output is options with trade-offs, never prose. Prose-length
+proposals are rejected because they smuggle in a second writer and
+flatten voice. Dissent is recorded, not averaged away.
+"""},
+    "series-recap-and-retcon": {"retcon.md": """# Retcon sheet
+Recap only what the reader has been shown; spoilers in a recap are
+leaks. Before any retcon, compute the dependency blast radius:
+which scenes, beliefs, and obligations cite the fact. Retcons are
+proposals with citations and human approval, and history stays
+bitemporally auditable.
+"""},
+})
+
 EXCLUDES = {
     "story-ideation": "drafting scenes, editing prose, canon changes",
     "character-engineering": "plot structure, scene prose",

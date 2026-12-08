@@ -74,7 +74,7 @@ def critique_scene(root: Path, scene_rel: str, facts_context: str = "",
                 "evidence": item.get("evidence", ""),
                 "stet_lock": False, "status": "open",
             }
-            issue["root_cause_id"] = item.get("root_cause_id") or issue["id"]
+            issue["root_cause_id"] = (item.get("root_cause_id") or issue["id"]).lower()
             errs = _schema_problems("editorial-issue", issue)
             if errs:
                 problems.append(f"{name} critic issue invalid: {errs}")
@@ -89,7 +89,7 @@ def critique_scene(root: Path, scene_rel: str, facts_context: str = "",
             if key in clusters:
                 issue["root_cause_id"] = clusters[key]
             else:
-                clusters[key] = f"RC-{len(clusters) + 1:03d}"
+                clusters[key] = f"rc-{len(clusters) + 1:03d}"
                 issue["root_cause_id"] = clusters[key]
     if any(i["severity"] == "blocker" for i in issues):
         issues = [i for i in issues

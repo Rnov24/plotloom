@@ -1,0 +1,16 @@
+{
+  "id": "premise-main",
+  "logline": "A mapmaker's sister returns to a harbor town to free her brother's impounded boat and finds he kept the smuggling syndicate's secret second set of books.",
+  "genre": "mystery",
+  "protagonist_id": "char-elena",
+  "central_conflict": "Elena must expose the syndicate's forged harbor ledger without destroying the brother who signed it.",
+  "theme": "Loyalty to a person versus loyalty to the truth about them.",
+  "target_words": 80000,
+  "pov": "third-limited",
+  "tense": "past",
+  "ending_type": "bittersweet",
+  "non_goals": [
+    "No omniscient narration",
+    "No bestseller claims"
+  ]
+}

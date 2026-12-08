@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plotloom.local/schemas/obligations.schema.json",
+  "title": "obligations",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "kind": {
+            "enum": [
+              "chekhov_prop",
+              "foreshadow_clue",
+              "promise",
+              "subplot"
+            ]
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "accepted",
+              "bound",
+              "retired"
+            ]
+          },
+          "setup_at": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "target_payoff_window": {
+            "type": "string",
+            "minLength": 1
+          },
+          "camouflage_function": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "obligations"
+  ],
+  "additionalProperties": true
+}

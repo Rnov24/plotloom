@@ -1,0 +1,30 @@
+{
+  "id": "plot-main",
+  "nodes": [
+    {
+      "id": "evt-arrival",
+      "kind": "inciting",
+      "fabula_time": 1,
+      "syuzhet_order": 0,
+      "causal_parents": []
+    },
+    {
+      "id": "evt-clerk",
+      "kind": "revelation",
+      "fabula_time": 2,
+      "syuzhet_order": 1,
+      "causal_parents": [
+        "evt-arrival"
+      ]
+    },
+    {
+      "id": "evt-notebook",
+      "kind": "twist",
+      "fabula_time": 3,
+      "syuzhet_order": 2,
+      "causal_parents": [
+        "evt-clerk"
+      ]
+    }
+  ]
+}

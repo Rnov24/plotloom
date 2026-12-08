@@ -215,6 +215,44 @@ def pretag(root: Path, scene_rel: str) -> dict:
     dialogue = [{"line": m, "words": len(m.split())}
                 for m in re.findall(r'"([^"]*)"|“([^”]*)”', body)
                 for m in [m[0] or m[1]] if m]
+    # Pronoun coreference heuristic: nearest preceding named entity
+    # in the same paragraph. Advisory only, never canon.
+    pronouns = {"he": None, "she": None, "they": None}
+    coref = []
+    for para in body.split("\n\n"):
+        last_name = None
+        for token in re.findall(r"[A-Za-z']+", para):
+            if token in {e["name"] for e in entities}:
+                last_name = token
+            elif token.lower() in pronouns and last_name:
+                coref.append({"pronoun": token.lower(),
+                              "antecedent": last_name})
     return {"scene": scene_rel, "entities": entities,
             "dialogue_lines": len(dialogue),
-            "method": "regex-pretagger (not BookNLP)"}
+            "coreference": coref[:50],
+            "method": "regex-pretagger+coref-heuristic (not BookNLP)"}
+
+
+def calibrate_ai_patterns(root: Path) -> dict:
+    """P90-style calibration of AI-pattern rates on this corpus.
+
+    Computes per-scene marker rate per 1,000 words and the 90th
+    percentile across scenes. Scenes above P90 are flagged for
+    triage (protected vs pathological is a human call). This
+    calibrates against the author's own corpus, not masterworks;
+    labelled accordingly.
+    """
+    scenes = _scenes(Path(root)) or _scenes(Path(root), "drafts")
+    rates = []
+    for s in scenes:
+        hits = len(ai_pattern_hits(s["body"]))
+        rates.append({"scene": s["path"],
+                      "rate_per_1k": round(hits / max(1, s["words"]) * 1000, 3)})
+    ordered = sorted(r["rate_per_1k"] for r in rates)
+    p90 = ordered[min(len(ordered) - 1, int(0.9 * len(ordered)))] \
+        if ordered else 0.0
+    return {"p90_rate_per_1k": p90, "scenes": rates,
+            "flagged": [r["scene"] for r in rates
+                        if r["rate_per_1k"] > p90],
+            "note": "Corpus-calibrated P90 triage; not masterwork-"
+                    "calibrated, English markers only."}

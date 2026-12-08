@@ -105,8 +105,13 @@ def main(argv=None) -> int:
         skl = SKILL_NAME_TO_ID.get(args.skill, args.skill.upper())
         if skl not in VALIDATORS:
             print(f"unknown skill: {args.skill}", file=sys.stderr); return 2
-        kw = {k: v for k, v in (("spec", args.spec), ("before", args.before)) if v}
-        result = VALIDATORS[skl](ws, Path(args.path) if args.path else ws, kw)
+        def _resolve(value):
+            path = Path(value)
+            return path if path.is_absolute() or path.exists() else ws / path
+        kw = {k: _resolve(v) for k, v in
+              (("spec", args.spec), ("before", args.before)) if v}
+        target = _resolve(args.path) if args.path else ws
+        result = VALIDATORS[skl](ws, target, kw)
         _print(result); return 0 if result["ok"] else 1
     if args.cmd in ("consolidate", "critique", "revise"):
         try:

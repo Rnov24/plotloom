@@ -160,7 +160,7 @@ oversight.
 git clone <this-repo> plotloom && cd plotloom
 uv venv .venv
 uv pip install --python .venv/bin/python -e . pytest
-.venv/bin/pytest -q            # 52 tests
+.venv/bin/pytest -q            # 55 tests
 
 # Create a novel workspace
 .venv/bin/plotloom init ~/my-novel --title "My Novel"
@@ -279,7 +279,7 @@ src/plotloom/
   llm.py          OpenAI-compatible gateway (headless fallback)
   mcp_server.py   MCP stdio tools for agent hosts
   cli.py          command-line entry point
-tests/            52 tests, including REV-01..10 alignment checks
+tests/            55 tests, including REV-01..10 alignment checks
 docs/             ARCHITECTURE.md, IMPLEMENTATION_STATUS.md
 prd-source/       the 9 PRD documents this implements
 examples/         demo workspace + 3-chapter end-to-end run
@@ -293,11 +293,16 @@ in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Plotloom implements a Phase 1 vertical slice of its PRD, hardened by
 a research-alignment revision (REV-01..10). The deterministic core,
 delegation loop, and gates are implemented and tested. Not yet
-verified: a live agent session driving the full delegation loop, a
-live model behind the headless fallback, and a 50,000-word
-validation novel. Neural embeddings, a BookNLP daemon, and trained
-reward models are represented by honest local stand-ins (TF-IDF,
-regex pre-tagger) and labelled as such.
+verified: a live model behind the headless fallback and a literary
+50,000-word novel written end to end. A live subagent delegation
+run (writer, revision gate, three parallel critics, staged
+promotion) is recorded in `examples/live-delegation-run/`, and a
+synthetic 50,586-word scale validation passes lint, index, search,
+context, CED, DOME, and export in under a second total
+(`examples/scale_validation.py`). Neural embeddings, a BookNLP
+daemon, and trained reward models are represented by honest local
+stand-ins (TF-IDF + hashing embeddings, regex pre-tagger with
+coreference heuristic) and labelled as such.
 
 The full done-vs-not-done map is in
 [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).

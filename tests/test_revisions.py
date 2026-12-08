@@ -201,3 +201,41 @@ def test_retcon_inherits_story_valid_from():
         "source_chunk_id": "b#c000"}], "book-01/ch-03")
     assert [f["statement"] for f in canon_at(merged2, "book-01/ch-01")] == ["old"]
     assert [f["statement"] for f in canon_at(merged2, "book-01/ch-03")] == ["later"]
+
+
+def test_all_skills_have_reference_sheets():
+    from plotloom.skills import REFERENCES, SKILLS
+    assert len(REFERENCES) == 18
+    assert all(s[1] in REFERENCES for s in SKILLS)
+    for sheets in REFERENCES.values():
+        for text in sheets.values():
+            assert 30 < len(text.split()) <= 750
+
+
+def test_scale_validation_synthetic(ws, tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "scale", Path(__file__).parent.parent
+        / "examples/scale_validation.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    report = module.run(tmp_path / "scale", chapters=4,
+                        scenes_per_chapter=5, words_per_scene=500)
+    assert report["total_words"] >= 10000
+    assert report["lint_ok"] and report["ced_ok"] and report["dome_ok"]
+    assert report["search_hits"] > 0
+
+
+def test_hashing_embedding_and_calibration(ws):
+    from plotloom.audit import calibrate_ai_patterns, pretag
+    from plotloom.retrieval import _hash_embed, hybrid_search
+    vec = _hash_embed("harbor ledger")
+    assert len(vec) == 512
+    hits = hybrid_search(ws, "harbor ledger clerk",
+                         until="book-01/ch-02", limit=3)
+    assert hits and any("hashing-embedding" in h["sources"]
+                        for h in hits)
+    cal = calibrate_ai_patterns(ws)
+    assert "p90_rate_per_1k" in cal
+    tagged = pretag(ws, RAW3)
+    assert "coreference" in tagged
