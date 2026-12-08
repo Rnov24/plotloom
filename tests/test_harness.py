@@ -189,7 +189,8 @@ def test_mcp_round_trip(ws):
     listed = handle(ws, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     names = [t["name"] for t in listed["result"]["tools"]]
     assert names == ["query_bible", "check_staleness", "validate_schema",
-                     "assemble_context", "stage_proposal"]
+                     "assemble_context", "make_packet", "ingest_result",
+                     "stage_proposal"]
     called = handle(ws, {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                          "params": {"name": "query_bible",
                                     "arguments": {"query": "quay",

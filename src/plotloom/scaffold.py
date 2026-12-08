@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from .schemas import SCHEMAS
+from .agents import ROLES, render_agent_md
 from .skills import SKILLS, render_checker, render_skill
 
 AGENTS_MD = """# Plotloom workspace
@@ -34,6 +35,19 @@ Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
   has structure_locked: true. Respect stet locks; churn <= 0.15.
 - Scores are diagnostic. Never claim a bestseller probability.
 
+## Orchestration (agentic-first)
+You are the Chief Author. Delegate, do not do everything yourself:
+- Scene drafting/revision: one scene-writer subagent per scene,
+  packet from `plotloom packet . scene-writer <draft> --spec <spec>`.
+- Critique: plot-critic, continuity-auditor, voice-critic in
+  parallel, isolated, metadata-blinded. They never see each other.
+- After a scene: consolidator subagent proposes fact operations.
+- Subagent definitions live in .claude/agents/ (Hermes: .hermes/).
+- Every subagent result returns through `plotloom ingest`, which
+  runs the deterministic gates. Canon promotion stays human-gated.
+- Direct-API commands (consolidate/critique/revise) are the headless
+  fallback for CI, not the primary path. See .harness/DELEGATION.md.
+
 ## Commands
 - plotloom lint <workspace>
 - plotloom index <workspace>
@@ -56,6 +70,36 @@ echo "4/5 scene queue"
 cat "$WS/.harness/scene_queue.json"
 echo "5/5 recent progress"
 tail -n 30 "$WS/.harness/progress.txt" 2>/dev/null || true
+"""
+
+
+DELEGATION_MD = """# Delegation protocol (agentic-first)
+
+The host agent is the Chief Author. Subagents are isolated workers
+with bounded packets; deterministic CLI gates judge their output;
+the human promotes canon and accepted prose.
+
+Per scene:
+1. plotloom packet . scene-writer books/book-01/drafts/ch-01/sc-01-x.md \
+     --spec books/book-01/planning/ch-01/sc-01-x.yaml
+   Delegate the packet to ONE scene-writer subagent.
+2. Save its JSON result, then:
+   plotloom ingest . scene-writer <draft> result.json
+   (writes the draft, backs up the prior round, increments the
+   revision counter; round > 2 escalates to the human)
+3. Delegate plot-critic, continuity-auditor, voice-critic packets
+   in parallel. Ingest each result separately.
+4. Fix blocker/major issues via a new scene-writer packet carrying
+   problems_to_fix, or escalate at max_revisions = 2.
+5. Delegate consolidator; ingest stages a canon proposal.
+6. Human reviews: plotloom review . list / approve / reject.
+
+Rules: at most 3 skills per subagent turn; critics never see each
+other or author/date metadata; the writer never sees raw canon or
+withheld facts (the packet context pack is POV-filtered); nobody
+writes series/locked/, craft/, books/*/raw/, or series/bible/
+directly. Headless fallback: plotloom consolidate/critique/revise
+call an OpenAI-compatible API directly when no host agent exists.
 """
 
 
@@ -131,6 +175,15 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
         "books/book-01/drafts/.gitkeep": "",
         "books/book-01/raw/.gitkeep": "",
     }
+    for role in ROLES:
+        files[f".claude/agents/{role}.md"] = render_agent_md(role)
+    files[".hermes/agents.yaml"] = (
+        "chief_author: host-agent\nsubagents:\n" + "".join(
+            f"  - name: {role}\n    skills: [{', '.join(s['skills'])}]\n"
+            f"    tools: [{', '.join(s['tools'])}]\n"
+            for role, s in ROLES.items())
+        + "canon_promotion: human_only\nmax_active_skills: 3\n")
+    files[".harness/DELEGATION.md"] = DELEGATION_MD
     for sub in ("characters", "places", "timeline", "rules", "objects", "threads"):
         files[f"series/bible/{sub}/.gitkeep"] = ""
     for name, schema in SCHEMAS.items():

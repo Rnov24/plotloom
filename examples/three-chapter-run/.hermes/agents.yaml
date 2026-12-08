@@ -1,0 +1,25 @@
+chief_author: host-agent
+subagents:
+  - name: scene-writer
+    skills: [scene-writing, dialogue-subtext, emotional-storytelling]
+    tools: [Read, Write]
+  - name: plot-critic
+    skills: [manuscript-evaluation]
+    tools: [Read]
+  - name: continuity-auditor
+    skills: [continuity-management, manuscript-evaluation]
+    tools: [Read]
+  - name: voice-critic
+    skills: [manuscript-evaluation, prose-composition]
+    tools: [Read]
+  - name: consolidator
+    skills: [continuity-management]
+    tools: [Read]
+  - name: developmental-editor
+    skills: [developmental-editing]
+    tools: [Read]
+  - name: line-editor
+    skills: [line-editing]
+    tools: [Read]
+canon_promotion: human_only
+max_active_skills: 3

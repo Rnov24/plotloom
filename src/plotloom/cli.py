@@ -24,6 +24,7 @@ from .pipeline import advance as pipeline_advance
 from .pipeline import status as pipeline_status
 from .retrieval import hybrid_search
 from .trust import verify_skills
+from .agents import ingest_result, make_packet
 from .validators import SKILL_NAME_TO_ID, VALIDATORS
 
 
@@ -65,6 +66,11 @@ def main(argv=None) -> int:
     p.add_argument("--samples", type=int, default=20)
     p = sub.add_parser("pipeline"); p.add_argument("workspace")
     p.add_argument("action", choices=["status", "advance"])
+    p = sub.add_parser("packet"); p.add_argument("workspace")
+    p.add_argument("role"); p.add_argument("scene")
+    p.add_argument("--spec")
+    p = sub.add_parser("ingest"); p.add_argument("workspace")
+    p.add_argument("role"); p.add_argument("scene"); p.add_argument("result")
     p = sub.add_parser("review"); p.add_argument("workspace")
     p.add_argument("action", choices=["list", "approve", "reject"])
     p.add_argument("proposal_id", nargs="?")
@@ -134,6 +140,16 @@ def main(argv=None) -> int:
             print(str(e), file=sys.stderr); return 2
         _print(result)
         return 0 if result.get("ok", True) else 1
+    if args.cmd == "packet":
+        try:
+            _print(make_packet(ws, args.role, args.scene, args.spec))
+        except ValueError as e:
+            print(str(e), file=sys.stderr); return 2
+        return 0
+    if args.cmd == "ingest":
+        result_data = json.loads(Path(args.result).read_text(encoding="utf-8"))
+        result = ingest_result(ws, args.role, args.scene, result_data)
+        _print(result); return 0 if result["ok"] else 1
     if args.cmd == "review":
         if args.action == "list":
             _print(proposals.list_proposals(ws)); return 0

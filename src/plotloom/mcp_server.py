@@ -14,6 +14,7 @@ from pathlib import Path
 from . import proposals
 from .context import assemble
 from .indexer import build_index, search, staleness
+from .agents import ingest_result, make_packet
 from .lint import lint_workspace
 
 TOOLS = [
@@ -31,6 +32,17 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {
          "pov": {"type": "string"}, "at": {"type": "string"},
          "query": {"type": "string"}}, "required": ["pov", "at"]}},
+    {"name": "make_packet", "description": "Build a bounded subagent "
+     "delegation packet (writer/critics/consolidator/editors).",
+     "inputSchema": {"type": "object", "properties": {
+         "role": {"type": "string"}, "scene": {"type": "string"},
+         "spec": {"type": "string"}}, "required": ["role", "scene"]}},
+    {"name": "ingest_result", "description": "Validate and stage a "
+     "subagent result through the deterministic gates.",
+     "inputSchema": {"type": "object", "properties": {
+         "role": {"type": "string"}, "scene": {"type": "string"},
+         "result": {"type": "object"}},
+         "required": ["role", "scene", "result"]}},
     {"name": "stage_proposal", "description": "Stage a canon/draft promotion "
      "proposal for human approval. Never promotes directly.",
      "inputSchema": {"type": "object", "properties": {
@@ -48,6 +60,10 @@ def call_tool(root: Path, name: str, args: dict) -> dict:
         return lint_workspace(root)
     if name == "assemble_context":
         return assemble(root, args["pov"], args["at"], args.get("query", ""))
+    if name == "make_packet":
+        return make_packet(root, args["role"], args["scene"], args.get("spec"))
+    if name == "ingest_result":
+        return ingest_result(root, args["role"], args["scene"], args["result"])
     if name == "stage_proposal":
         return proposals.stage(root, args["proposal"])
     raise ValueError(f"unknown tool: {name}")

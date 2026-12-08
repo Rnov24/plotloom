@@ -21,6 +21,19 @@ Markdown/YAML/JSON; the SQLite index in .index/ is disposable.
   has structure_locked: true. Respect stet locks; churn <= 0.15.
 - Scores are diagnostic. Never claim a bestseller probability.
 
+## Orchestration (agentic-first)
+You are the Chief Author. Delegate, do not do everything yourself:
+- Scene drafting/revision: one scene-writer subagent per scene,
+  packet from `plotloom packet . scene-writer <draft> --spec <spec>`.
+- Critique: plot-critic, continuity-auditor, voice-critic in
+  parallel, isolated, metadata-blinded. They never see each other.
+- After a scene: consolidator subagent proposes fact operations.
+- Subagent definitions live in .claude/agents/ (Hermes: .hermes/).
+- Every subagent result returns through `plotloom ingest`, which
+  runs the deterministic gates. Canon promotion stays human-gated.
+- Direct-API commands (consolidate/critique/revise) are the headless
+  fallback for CI, not the primary path. See .harness/DELEGATION.md.
+
 ## Commands
 - plotloom lint <workspace>
 - plotloom index <workspace>

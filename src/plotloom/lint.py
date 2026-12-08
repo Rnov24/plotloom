@@ -95,7 +95,8 @@ def lint_workspace(root: Path) -> dict:
             if not KEBAB_RE.match(path.name) and not path.name.startswith("."):
                 issues.append({"severity": "error", "file": rel,
                                "message": "filename must be lowercase kebab-case"})
-        if path.suffix == ".md" and ".agents/skills/" not in rel:
+        if path.suffix == ".md" and ".agents/skills/" not in rel \
+                and not rel.startswith((".claude/", ".hermes/", "agents/")):
             try:
                 fm, body = read_markdown(path)
             except Exception as e:  # yaml error etc.
