@@ -1,0 +1,6 @@
+interface:
+  display_name: "Plotloom"
+  short_description: "Write a long novel with delegated subagents and deterministic continuity gates"
+  default_prompt: "Use the plotloom skill to plan and draft my novel scene by scene: "
+policy:
+  allow_implicit_invocation: true

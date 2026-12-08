@@ -1,0 +1,5 @@
+interface:
+  display_name: "epistemic-syuzhet-scheduler"
+  short_description: "Schedule reader reveals against character knowledge for dramatic irony. Use after plot architecture."
+policy:
+  allow_implicit_invocation: true

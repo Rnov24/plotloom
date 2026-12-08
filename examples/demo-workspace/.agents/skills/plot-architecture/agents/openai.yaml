@@ -1,0 +1,5 @@
+interface:
+  display_name: "plot-architecture"
+  short_description: "Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics."
+policy:
+  allow_implicit_invocation: true

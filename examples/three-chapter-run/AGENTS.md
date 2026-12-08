@@ -31,8 +31,8 @@ You are the Chief Author. Delegate, do not do everything yourself:
 - Subagent definitions live in .claude/agents/ (Hermes: .hermes/).
 - Every subagent result returns through `plotloom ingest`, which
   runs the deterministic gates. Canon promotion stays human-gated.
-- Direct-API commands (consolidate/critique/revise) are the headless
-  fallback for CI, not the primary path. See .harness/DELEGATION.md.
+- Skills never call a model API. The host agent is the model.
+  See .harness/DELEGATION.md.
 
 ## Commands
 - plotloom lint <workspace>

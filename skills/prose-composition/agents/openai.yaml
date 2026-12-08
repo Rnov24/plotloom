@@ -1,0 +1,5 @@
+interface:
+  display_name: "prose-composition"
+  short_description: "One polish pass on a fresh scene draft for rhythm and clarity without changing outcomes. Use right after scene-writing, "
+policy:
+  allow_implicit_invocation: true

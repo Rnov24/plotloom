@@ -1,0 +1,5 @@
+interface:
+  display_name: "genre-positioning-and-tropes"
+  short_description: "Position the book against genre contracts and trope expectations. Use after ideation, before drafting."
+policy:
+  allow_implicit_invocation: true

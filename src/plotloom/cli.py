@@ -12,14 +12,9 @@ from .indexer import build_index, search, staleness
 from .lint import lint_workspace
 from .mcp_server import serve
 from .scaffold import init_workspace
-from .consolidator import consolidate_scene
-from .critic import critique_scene
-from .llm import LLMClient, LLMError, LLMNotConfigured
-from .revision import revise_scene
+from .installer import install
 from .audit import ced_audit, dome_check, pretag, telemetry
-from .dashboard import render_dashboard
 from .export import export_all
-from .forecast import forecast_endings
 from .pipeline import advance as pipeline_advance
 from .pipeline import escalate_developmental, pivot_to_architect
 from .pipeline import status as pipeline_status
@@ -55,18 +50,15 @@ def main(argv=None) -> int:
     p.add_argument("skill", help="SKL-001..SKL-012 or skill name")
     p.add_argument("path", nargs="?")
     p.add_argument("--spec"); p.add_argument("--before")
-    for name in ("consolidate", "critique", "revise"):
-        p = sub.add_parser(name); p.add_argument("workspace")
-        p.add_argument("scene", help="workspace-relative scene path")
-        if name == "revise":
-            p.add_argument("--spec")
-    for name in ("audit", "dome", "telemetry", "export", "dashboard", "trust"):
+    p = sub.add_parser("install"); p.add_argument("workspace")
+    p.add_argument("--target", default="all",
+                   choices=["claude", "codex", "agents", "all"])
+    p.add_argument("--title", default="Untitled Novel")
+    for name in ("audit", "dome", "telemetry", "export", "trust"):
         p = sub.add_parser(name); p.add_argument("workspace")
         if name == "trust":
             p.add_argument("--pin", action="store_true")
     p = sub.add_parser("pretag"); p.add_argument("workspace"); p.add_argument("scene")
-    p = sub.add_parser("forecast"); p.add_argument("workspace"); p.add_argument("scene")
-    p.add_argument("--samples", type=int, default=20)
     p = sub.add_parser("pipeline"); p.add_argument("workspace")
     p.add_argument("action", choices=["status", "advance",
         "pivot-to-architect", "escalate-developmental"])
@@ -113,20 +105,11 @@ def main(argv=None) -> int:
         target = _resolve(args.path) if args.path else ws
         result = VALIDATORS[skl](ws, target, kw)
         _print(result); return 0 if result["ok"] else 1
-    if args.cmd in ("consolidate", "critique", "revise"):
-        try:
-            if args.cmd == "consolidate":
-                result = consolidate_scene(ws, args.scene)
-            elif args.cmd == "critique":
-                result = critique_scene(ws, args.scene)
-            else:
-                result = revise_scene(ws, args.scene, args.spec)
-        except (LLMNotConfigured, LLMError) as e:
-            print(str(e), file=sys.stderr); return 2
-        _print(result); return 0 if result["ok"] else 1
-    if args.cmd in ("audit", "dome", "telemetry", "export", "dashboard",
-                    "trust", "pretag", "forecast", "pipeline"):
-        try:
+    if args.cmd == "install":
+        _print(install(ws, args.target, args.title)); return 0
+    if args.cmd in ("audit", "dome", "telemetry", "export",
+                    "trust", "pretag", "pipeline"):
+        if True:
             if args.cmd == "audit":
                 result = ced_audit(ws)
             elif args.cmd == "dome":
@@ -135,22 +118,16 @@ def main(argv=None) -> int:
                 result = telemetry(ws)
             elif args.cmd == "export":
                 result = export_all(ws)
-            elif args.cmd == "dashboard":
-                result = {"ok": True, "dashboard": str(render_dashboard(ws))}
             elif args.cmd == "trust":
                 result = verify_skills(ws, pin=args.pin)
             elif args.cmd == "pretag":
                 result = {"ok": True, **pretag(ws, args.scene)}
-            elif args.cmd == "forecast":
-                result = forecast_endings(ws, args.scene, args.samples)
             else:
                 result = {"status": pipeline_status,
                           "advance": pipeline_advance,
                           "pivot-to-architect": pivot_to_architect,
                           "escalate-developmental":
                               escalate_developmental}[args.action](ws)
-        except (LLMNotConfigured, LLMError) as e:
-            print(str(e), file=sys.stderr); return 2
         _print(result)
         return 0 if result.get("ok", True) else 1
     if args.cmd == "packet":

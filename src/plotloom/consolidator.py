@@ -16,7 +16,6 @@ from . import proposals
 from .epistemic import load_ledger
 from .frontmatter import read_markdown
 from .indexer import coordinate_of, coord_key
-from .llm import LLMClient
 from .validators import validate_continuity
 
 SYSTEM = """You are a narrative continuity extractor. Read the scene and \
@@ -152,54 +151,6 @@ def _apply(ledger, ops, scene_coord):
                 "at": op.get("at", scene_coord),
                 "holder_id": op.get("holder_id")})
     return merged
-
-
-def consolidate_scene(root: Path, scene_rel: str,
-                      client: LLMClient | None = None) -> dict:
-    """Headless fallback: LLM proposes ops, gates validate, HITL stages."""
-    root = Path(root)
-    client = client or LLMClient()
-    scene_path = root / scene_rel
-    _, body = read_markdown(scene_path)
-    ledger = load_ledger(root)
-    scene_coord = "/".join(coordinate_of(scene_rel).split("/")[:2])
-    sliced = slice_ledger_for_scene(root, scene_rel, scene_coord)
-    user = (f"Scene path: {scene_rel}\nScene coordinate: {scene_coord}\n\n"
-            f"Ledger slice (1-hop):\n{json.dumps(sliced, indent=2)}\n\n"
-            f"Scene:\n{body}")
-    out = client.chat_json("consolidator", SYSTEM, user)
-    ops = out.get("operations")
-    if not isinstance(ops, list):
-        return {"ok": False, "problems": ["LLM output has no operations list"]}
-    problems = _validate_ops(ops, ledger, scene_rel, scene_coord)
-    if problems:
-        return {"ok": False, "problems": problems, "operations": ops}
-    merged = _apply(ledger, ops, scene_coord)
-    # Post-fact validation: the merged ledger must pass SKL-009.
-    tmp = root / ".harness/proposals" / "merged-ledger-check.json"
-    tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(merged, indent=2), encoding="utf-8")
-    check = validate_continuity(tmp)
-    tmp.unlink()
-    if not check["ok"]:
-        return {"ok": False, "problems": check["problems"], "operations": ops}
-    effective = [o for o in ops if o["op"] != "NOOP"]
-    if not effective:
-        return {"ok": True, "staged": None, "operations": ops,
-                "message": "no canon changes proposed"}
-    slug = scene_coord.replace("/", "-")
-    merged_rel = f".harness/proposals/ledger-{slug}.json"
-    (root / merged_rel).write_text(json.dumps(merged, indent=2) + "\n",
-                                   encoding="utf-8")
-    staged = proposals.stage(root, {
-        "id": f"prop-ledger-{slug}", "kind": "canon_promotion",
-        "source_path": merged_rel,
-        "target_path": "series/bible/state-ledger.json",
-        "rationale": f"Consolidator extracted {len(effective)} operation(s) "
-                     f"from {scene_rel}; human approval required.",
-        "citations": [scene_rel], "status": "pending"})
-    return {"ok": staged["ok"], "staged": staged.get("proposal"),
-            "operations": ops}
 
 
 def slice_ledger_for_scene(root, scene_rel, coordinate=None,

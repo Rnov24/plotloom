@@ -1,0 +1,5 @@
+interface:
+  display_name: "writers-room-ensemble"
+  short_description: "Simulate character proposals in isolation, then let the single writer draft. Use for complex ensemble scenes."
+policy:
+  allow_implicit_invocation: true

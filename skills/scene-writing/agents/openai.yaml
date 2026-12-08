@@ -1,0 +1,5 @@
+interface:
+  display_name: "scene-writing"
+  short_description: "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene."
+policy:
+  allow_implicit_invocation: true

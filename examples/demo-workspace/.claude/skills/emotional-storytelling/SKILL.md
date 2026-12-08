@@ -1,0 +1,37 @@
+---
+name: emotional-storytelling
+description: "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat. Excludes: plot causality, continuity facts."
+license: MIT
+compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
+metadata:
+  skl: "SKL-007"
+  harness: "plotloom"
+allowed-tools: Read Write Edit Bash(python3:*) Bash(uv:*)
+---
+
+# emotional-storytelling (SKL-007)
+
+## When to use
+high_emotion scene, or flat-climax audit.
+
+Excludes: plot causality, continuity facts.
+
+## Inputs
+- scene spec appraisal vector
+- character psych engine
+
+## Procedure
+1. Name the appraisal (goal relevance, congruence, agency, coping, norm fit).
+2. Ground emotion in specific sensory detail, not emotion labels.
+3. Vary intensity; avoid neutral narration dominating the scene.
+
+## Outputs
+- emotion audit notes / conditional reference sheet
+
+## Gates
+- No plot-structure changes from this skill
+
+## Invariants
+- At most 3 active skills per turn; no recursive skill-to-skill calls.
+- Canon (Tier 1) changes only through .harness/proposals/ with human approval.
+- Tier 0 (AGENTS.md, craft/, series/locked/) and Tier 3b (books/*/raw/) are read-only.

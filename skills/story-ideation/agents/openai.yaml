@@ -1,0 +1,5 @@
+interface:
+  display_name: "story-ideation"
+  short_description: "Turn a rough novel idea into a validated premise contract. Use at project start or when the premise changes."
+policy:
+  allow_implicit_invocation: true

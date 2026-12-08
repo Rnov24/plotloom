@@ -1,0 +1,5 @@
+interface:
+  display_name: "character-engineering"
+  short_description: "Build character sheets with psych engine, voice anchors, and epistemic ledger. Use after premise validation."
+policy:
+  allow_implicit_invocation: true

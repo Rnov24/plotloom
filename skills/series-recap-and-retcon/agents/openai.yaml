@@ -1,0 +1,5 @@
+interface:
+  display_name: "series-recap-and-retcon"
+  short_description: "Spoiler-free recaps and non-destructive retcons across books. Use at book boundaries or on retcon."
+policy:
+  allow_implicit_invocation: true

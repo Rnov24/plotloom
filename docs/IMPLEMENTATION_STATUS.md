@@ -1,29 +1,19 @@
-# Implementation status vs PRD NH-PRD v1.0
+# Implementation status
 
-Current as of 2026-12-08, commit history in git. **55 tests pass**
-(`pytest -q`). Agentic-first packet/ingest is the primary path;
-direct-API commands are the headless fallback.
+Current as of 2026-12-08. **49 tests pass.** Plotloom is now a
+plug-and-play skill pack (see `docs/PRD.md`): entry router skill,
+18 craft skills, 7 subagent roles, `plotloom install --target
+claude|codex|all`, deterministic CLI gates. Removed by decision:
+web dashboard, direct-API LLM commands, ending forecast, and all
+Phase 2-4 platform scope. The host agent is the model.
 
-Completed since the original slice: REV-01..10 research-alignment
-revision, search_replace approval applying variants, retcon
-story_valid_from inheritance, readable README + ARCHITECTURE doc,
-all 18 skill reference sheets, hashing-embedding third retrieval
-signal, coreference heuristic, corpus P90 calibration, synthetic
-50,586-word scale validation (all gates pass, <1s total), and a
-live subagent delegation run (`examples/live-delegation-run/`)
-that found and fixed two real bugs (root-cause id casing, round
-backup filenames).
-
-Still not done, honestly: live-model verification of the headless
-fallback (no endpoint/key configured; CLI refuses unconfigured),
-a literary 50K-word novel written end to end (scale run is
-synthetic), neural embeddings / BookNLP / trained reward models
-(local stand-ins labelled), masterwork-calibrated P90 (corpus
-calibration only), and Phase 2-4 server/studio scope (Temporal,
-Postgres/pgvector/Neo4j, interactive web app, RBAC, LoRA, signed
-marketplace), which needs infrastructure and product decisions.
+Still honestly open: a literary 50K-word novel written end to end
+(scale run is synthetic), neural embeddings and BookNLP (labelled
+local stand-ins), masterwork-calibrated P90 (corpus calibration
+only), PyPI publication, and a live Hermes session.
 
 ---
+
 
 
 Source PRD: Google Drive `0 - PENELITIAN/Novel-harness/`

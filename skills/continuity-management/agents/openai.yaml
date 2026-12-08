@@ -1,0 +1,5 @@
+interface:
+  display_name: "continuity-management"
+  short_description: "Hydrate pre-write context and consolidate post-write canon deltas into proposals. Use before and after every scene."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+interface:
+  display_name: "dialogue-subtext"
+  short_description: "Audit or support dialogue so lines carry subtext and physical beats. Use when craft_flags.dialogue_dominant or in audit "
+policy:
+  allow_implicit_invocation: true

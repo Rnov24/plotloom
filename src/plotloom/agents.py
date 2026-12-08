@@ -8,12 +8,11 @@ deterministic gates on whatever they return.
 
 `make_packet` builds a self-contained delegation packet for a role.
 `ingest_result` validates a subagent's returned JSON through exactly
-the same deterministic gates as the headless API path, then stages
+the deterministic gates, then stages
 proposals / tracker entries / draft revisions. Subagents never write
 canon, never see each other's critiques, and the writer is singular.
 
 The direct-API modules (consolidator/critic/revision/forecast) remain
-as a headless fallback for CI or no-agent environments.
 """
 from __future__ import annotations
 

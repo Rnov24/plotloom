@@ -35,8 +35,8 @@ Index                              indexer.py (SQLite WAL + FTS5),
                                    retrieval.py (BM25 + TF-IDF + RRF)
 ```
 
-The headless API path (`llm.py`, `consolidator.py`, `critic.py`,
-`revision.py`, `forecast.py`) is a fallback for CI and scripts. It
+There is no direct-API path. The host agent is the model; the
+package only owns packets, gates, and artifacts. It
 reuses the same validation functions as the agentic path, so the two
 can never drift apart in what they accept.
 
@@ -69,7 +69,7 @@ without updating the tests and this list in the same commit.
    zero-diff on the scene (`critic.py`).
 7. **Revision loops terminate.** `max_revisions = 2`, then escalate
    to the human. The counter lives in `.harness/scene_queue.json`
-   and is enforced on both the agentic and headless paths.
+   and is enforced on every ingest.
 8. **The index is disposable.** Delete `.index/` and rebuild; files
    are the truth. Nothing important may live only in SQLite.
 9. **No bestseller claims.** Positioning and evaluation code refuse
@@ -135,7 +135,6 @@ repo never ships stale generated files:
 ```sh
 .venv/bin/python examples/run_three_chapters.py
 .venv/bin/plotloom export examples/three-chapter-run
-.venv/bin/plotloom dashboard examples/three-chapter-run
 .venv/bin/plotloom trust examples/three-chapter-run --pin
 rm -rf examples/demo-workspace
 .venv/bin/plotloom init examples/demo-workspace --title "The Harbor Ledger"
@@ -159,7 +158,7 @@ and gate outcomes instead.
 - A regex pre-tagger stands in for a BookNLP daemon.
 - AI-pattern markers are a small advisory English list, not a
   P90-calibrated masterwork model.
-- The dashboard is static HTML, not an interactive studio.
+- No web UI by decision; the skill pack is the product.
 
 Each stand-in sits behind the same interface its real replacement
 will use, so upgrading it does not change callers.

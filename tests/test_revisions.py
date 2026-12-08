@@ -10,9 +10,7 @@ from plotloom.agents import ingest_result, make_packet
 from plotloom.consolidator import _apply, slice_ledger_for_scene
 from plotloom.context import assemble
 from plotloom.editorial import structure_locked
-from plotloom.llm import LLMClient
 from plotloom.pipeline import status as pipeline_status
-from plotloom.revision import revise_scene
 from plotloom.scaffold import init_workspace, template_files
 
 DRAFT1 = "books/book-01/drafts/ch-01/sc-01-arrival.md"
@@ -32,15 +30,6 @@ def ws(tmp_path):
 
 
 def test_dual_part_writer_no_json_wrapper(ws):
-    seen = {}
-
-    def transport(payload):
-        seen.update(payload)
-        return {"choices": [{"message": {"content": "Raw prose here."}}]}
-
-    client = LLMClient(model="m", transport=transport)
-    assert client.chat_text("writer", "s", "u") == "Raw prose here."
-    assert "response_format" not in seen
     packet = make_packet(ws, "scene-writer", DRAFT1, SPEC1)
     assert "part0" in packet["output_contract"]
     result = ingest_result(ws, "scene-writer", DRAFT1,
@@ -138,22 +127,6 @@ def test_multi_book_coordinates(ws):
     assert status["length_regime"] == "single-agent"
     assert status["stall_warning"] is True
 
-
-def test_headless_revise_passes_facts_to_continuity_critic(ws):
-    seen_users = []
-
-    def transport(payload):
-        system = payload["messages"][0]["content"]
-        seen_users.append(payload["messages"][1]["content"])
-        content = json.dumps({"issues": []})
-        return {"choices": [{"message": {"content": content}}]}
-
-    client = LLMClient(model="m", transport=transport)
-    result = revise_scene(ws, DRAFT1, SPEC1, client)
-    assert result["ok"]
-    assert any("Known facts:" in u for u in seen_users)
-    sliced = slice_ledger_for_scene(ws, RAW3, "book-01/ch-03")
-    assert len(json.dumps(sliced)) // 4 <= 1800 + 200
 
 
 def test_decide_applies_search_replace_variant(ws):

@@ -1,0 +1,5 @@
+interface:
+  display_name: "worldbuilding"
+  short_description: "Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity"
+policy:
+  allow_implicit_invocation: true

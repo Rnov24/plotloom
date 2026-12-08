@@ -1,0 +1,5 @@
+interface:
+  display_name: "manuscript-evaluation"
+  short_description: "Evaluate a draft arc with deterministic gates plus isolated, metadata-blinded critics. Use at chapter/arc boundaries."
+policy:
+  allow_implicit_invocation: true

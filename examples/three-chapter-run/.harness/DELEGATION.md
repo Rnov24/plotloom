@@ -22,5 +22,5 @@ Rules: at most 3 skills per subagent turn; critics never see each
 other or author/date metadata; the writer never sees raw canon or
 withheld facts (the packet context pack is POV-filtered); nobody
 writes series/locked/, craft/, books/*/raw/, or series/bible/
-directly. Headless fallback: plotloom consolidate/critique/revise
+directly. There is no direct-API path; the host agent is the model
 call an OpenAI-compatible API directly when no host agent exists.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "line-editing"
+  short_description: "Voice-preserving minimal-diff line edits after STRUCTURAL_FREEZE. Blocked until structure_locked is true."
+policy:
+  allow_implicit_invocation: true

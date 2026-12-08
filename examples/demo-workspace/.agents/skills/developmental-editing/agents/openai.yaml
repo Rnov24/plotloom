@@ -1,0 +1,5 @@
+interface:
+  display_name: "developmental-editing"
+  short_description: "Macro structural revision via AST ops on an isolated branch, ending in STRUCTURAL_FREEZE sign-off."
+policy:
+  allow_implicit_invocation: true

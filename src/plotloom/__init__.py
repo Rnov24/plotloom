@@ -8,4 +8,4 @@ skills, and a local MCP server. See docs/IMPLEMENTATION_STATUS.md
 for the honest FR-by-FR status map.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

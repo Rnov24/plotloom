@@ -1,0 +1,5 @@
+interface:
+  display_name: "retention-and-hook-auditor"
+  short_description: "Audit chapter endings and openings for reader retention hooks. Use at chapter boundaries."
+policy:
+  allow_implicit_invocation: true

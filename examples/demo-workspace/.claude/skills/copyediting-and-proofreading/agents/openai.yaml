@@ -1,0 +1,5 @@
+interface:
+  display_name: "copyediting-and-proofreading"
+  short_description: "Mechanical correctness pass after line editing sign-off. Use last, before export."
+policy:
+  allow_implicit_invocation: true
