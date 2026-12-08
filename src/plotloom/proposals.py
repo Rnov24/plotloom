@@ -22,6 +22,7 @@ def _dir(root: Path) -> Path:
 
 
 def stage(root: Path, proposal: dict) -> dict:
+    """Stage a HITL proposal after schema + citation checks."""
     errors = list(Draft202012Validator(SCHEMAS["revision-proposal"])
                   .iter_errors(proposal))
     if errors:
@@ -40,6 +41,7 @@ def stage(root: Path, proposal: dict) -> dict:
 
 
 def list_proposals(root: Path) -> list[dict]:
+    """All proposal records in the queue (payloads excluded)."""
     out = []
     for path in sorted(_dir(root).glob("prop-*.json")):
         # Only proposal records; staged payloads (e.g. merged ledgers
@@ -52,6 +54,7 @@ def list_proposals(root: Path) -> list[dict]:
 
 def decide(root: Path, proposal_id: str, approve: bool,
            variant_id: str | None = None) -> dict:
+    """Human approve/reject; approval promotes or applies a variant."""
     root = Path(root)
     path = _dir(root) / f"{proposal_id}.json"
     if not path.exists():

@@ -62,6 +62,7 @@ def _tfidf_rank(root: Path, query: str, until, limit):
 
 def hybrid_search(root: Path, query: str, until: str | None = None,
                   limit: int = 10) -> list[dict]:
+    """BM25 + TF-IDF fused by RRF, coordinate-filtered."""
     root = Path(root)
     bm25 = bm25_search(root, query, until, limit * 2)
     dense = _tfidf_rank(root, query, until, limit * 2)

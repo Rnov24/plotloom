@@ -16,6 +16,7 @@ from .indexer import book_of, coord_key, coord_leq, search
 
 
 def static_prefix(root: Path, pov_character_id: str) -> str:
+    """Cache-stable context prefix; mutable character state excluded."""
     root = Path(root)
     parts = []
     agents = root / "AGENTS.md"
@@ -39,6 +40,7 @@ def static_prefix(root: Path, pov_character_id: str) -> str:
 
 def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
              max_tokens: int = 32000, tail_scenes: int = 1) -> dict:
+    """Assemble bounded POV context (prefix, beliefs, dynamic, tail)."""
     root = Path(root)
     prefix = static_prefix(root, pov_character_id)
     ledger = load_ledger(root)

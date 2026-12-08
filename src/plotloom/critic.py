@@ -48,6 +48,7 @@ def blind(body: str) -> str:
 def critique_scene(root: Path, scene_rel: str, facts_context: str = "",
                    client: LLMClient | None = None,
                    critics: tuple = ("plot", "continuity", "voice")) -> dict:
+    """Run isolated blinded critics; zero-diff on the scene."""
     root = Path(root)
     client = client or LLMClient()
     scene_path = root / scene_rel

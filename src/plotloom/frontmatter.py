@@ -21,6 +21,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def read_markdown(path: Path) -> tuple[dict, str]:
+    """Read a Markdown file into (frontmatter dict, body text)."""
     return parse_frontmatter(path.read_text(encoding="utf-8"))
 
 
@@ -28,6 +29,7 @@ WIKI_LINK_RE = re.compile(r"\[\[([a-z0-9][a-z0-9-]*)\]\]")
 
 
 def wiki_links(text: str) -> list[str]:
+    """Extract [[wiki-link]] targets from Markdown text."""
     return WIKI_LINK_RE.findall(text)
 
 

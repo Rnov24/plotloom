@@ -14,6 +14,7 @@ from .pipeline import status as pipeline_status
 
 
 def render_dashboard(root: Path) -> Path:
+    """Render the static single-file HTML status dashboard."""
     root = Path(root)
     lint = lint_workspace(root)
     ced = ced_audit(root)

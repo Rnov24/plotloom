@@ -44,6 +44,7 @@ def _save_queue(root: Path, queue: dict) -> None:
 
 
 def queue_entry(root: Path, coordinate: str) -> dict:
+    """Get or create the revision-queue entry for a coordinate."""
     queue = _load_queue(root)
     for entry in queue["queue"]:
         if entry["coordinate"] == coordinate:
@@ -65,6 +66,7 @@ def _set_entry(root: Path, coordinate: str, **fields) -> None:
 
 def revise_scene(root: Path, scene_rel: str, spec_rel: str | None = None,
                  client: LLMClient | None = None) -> dict:
+    """Headless revision loop; halts at max_revisions=2."""
     root = Path(root)
     client = client or LLMClient()
     if "/drafts/" not in scene_rel:

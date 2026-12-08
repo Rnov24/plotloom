@@ -45,6 +45,7 @@ def book_of(coord_or_path: str) -> str:
 
 def coordinate_of(rel: str) -> str:
     # Labels may be separated by tier dirs: books/book-01/raw/ch-02/sc-01-x.md
+    """Story coordinate (book/ch/sc) encoded in a workspace path."""
     parts = []
     for label in ("book", "ch", "sc"):
         m = re.search(rf"(?:^|/)({label}-\d{{2}})(?:/|-|$)", rel)
@@ -86,6 +87,7 @@ def _chunks(text: str, size_words: int = 320) -> list[str]:
 
 
 def build_index(root: Path) -> dict:
+    """Rebuild the disposable SQLite index from workspace files."""
     root = Path(root)
     index_dir = root / ".index"
     index_dir.mkdir(exist_ok=True)

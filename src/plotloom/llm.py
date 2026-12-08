@@ -47,14 +47,17 @@ class LLMClient:
         self.spent_usd = 0.0
 
     def configured(self) -> bool:
+        """True when an LLM transport or endpoint+key+model exists."""
         return bool(self.transport or (self.base_url and self.api_key and self.model))
 
     def model_for(self, role: str) -> str:
+        """Model id for a role (per-role env override wins)."""
         return os.environ.get(f"PLOTLOOM_LLM_MODEL_{role.upper()}",
                               self.model)
 
     def chat(self, role: str, system: str, user: str,
              json_mode: bool = True) -> str:
+        """One chat completion; json_mode=False for unconstrained prose."""
         if not self.configured():
             raise LLMNotConfigured(
                 "no LLM configured: set PLOTLOOM_LLM_BASE_URL, "
@@ -120,6 +123,7 @@ class LLMClient:
             fh.write(json.dumps(record) + "\n")
 
     def chat_json(self, role: str, system: str, user: str) -> dict:
+        """Chat completion parsed as a JSON object (fences tolerated)."""
         text = self.chat(role, system, user)
         # Tolerate code fences, reject everything else non-JSON.
         cleaned = text.strip()

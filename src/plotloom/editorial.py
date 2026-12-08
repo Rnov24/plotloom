@@ -23,6 +23,7 @@ def churn_ratio(before: str, after: str) -> float:
 
 
 def structure_locked(root: Path, book: str = "book-01") -> bool:
+    """True when STRUCTURAL_FREEZE signoff exists for the book."""
     path = Path(root) / "books" / book / "planning/structural-signoff.json"
     if not path.exists():
         return False
@@ -32,6 +33,7 @@ def structure_locked(root: Path, book: str = "book-01") -> bool:
 def check_line_edit(root: Path, before: str, after: str,
                     stet_spans: list[str] | None = None,
                     book: str = "book-01") -> dict:
+    """GATE-LINE-03: freeze, churn ceiling, and stet-lock checks."""
     problems = []
     if not structure_locked(root, book):
         problems.append("STRUCTURAL_FREEZE not signed off: line editing blocked "

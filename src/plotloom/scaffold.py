@@ -108,6 +108,7 @@ def _json(obj) -> str:
 
 
 def template_files(title: str = "Untitled Novel") -> dict[str, str]:
+    """Every file a fresh workspace starts with, as path->text."""
     files: dict[str, str] = {
         "AGENTS.md": AGENTS_MD,
         "CLAUDE.md": "@AGENTS.md\n",

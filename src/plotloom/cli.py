@@ -30,10 +30,12 @@ from .validators import SKILL_NAME_TO_ID, VALIDATORS
 
 
 def _print(obj) -> None:
+    """Print a result as stable, human-readable JSON."""
     print(json.dumps(obj, indent=2, ensure_ascii=False))
 
 
 def main(argv=None) -> int:
+    """CLI entry point; returns a process exit code."""
     parser = argparse.ArgumentParser(prog="plotloom")
     sub = parser.add_subparsers(dest="cmd", required=True)
 

@@ -20,6 +20,7 @@ NEGATIONS = ("not", "never", "no longer", "n't", "false", "lie", "lied")
 
 
 def _scenes(root: Path, tier="raw"):
+    """Load scenes from a tier, sorted by story coordinate."""
     out = []
     for path in sorted((root / "books").glob(f"book-*/{tier}/ch-*/sc-*.md")):
         rel = str(path.relative_to(root))
@@ -32,6 +33,7 @@ def _scenes(root: Path, tier="raw"):
 
 
 def _content_words(text):
+    """Significant lowercase words (4+ chars) for fact matching."""
     return set(re.findall(r"[a-z]{4,}", text.lower()))
 
 

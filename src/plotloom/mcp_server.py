@@ -61,6 +61,7 @@ TOOLS = [
 
 
 def call_tool(root: Path, name: str, args: dict) -> dict:
+    """Dispatch one MCP tool call by name."""
     if name == "query_bible":
         return {"results": search(root, args["query"], args.get("until"),
                                   int(args.get("limit", 10)))}
@@ -85,6 +86,7 @@ def call_tool(root: Path, name: str, args: dict) -> dict:
 
 
 def handle(root: Path, msg: dict) -> dict | None:
+    """Handle one JSON-RPC message; None means no reply owed."""
     method, msg_id = msg.get("method"), msg.get("id")
     if method == "initialize":
         result = {"protocolVersion": "2024-11-05",
@@ -110,6 +112,7 @@ def handle(root: Path, msg: dict) -> dict | None:
 
 
 def serve(root: Path, stdin=None, stdout=None) -> None:
+    """Serve MCP over stdio until EOF."""
     root = Path(root)
     build_index(root)
     stdin = stdin or sys.stdin

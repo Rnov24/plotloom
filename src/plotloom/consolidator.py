@@ -40,6 +40,7 @@ Canon_True contradictions. UPDATE on a fact needs transition_type
 
 
 def _validate_ops(ops, ledger, scene_rel, scene_coord):
+    """Deterministic checks on consolidator operations before staging."""
     problems = []
     facts = {f["fact_id"]: f for f in ledger.get("facts", [])}
     for i, op in enumerate(ops):
@@ -88,6 +89,7 @@ def _validate_ops(ops, ledger, scene_rel, scene_coord):
 
 
 def _apply(ledger, ops, scene_coord):
+    """Apply validated ops to a copy of the ledger (bitemporal)."""
     merged = deepcopy(ledger)
     merged.setdefault("item_states", [])
     for op in ops:
@@ -154,6 +156,7 @@ def _apply(ledger, ops, scene_coord):
 
 def consolidate_scene(root: Path, scene_rel: str,
                       client: LLMClient | None = None) -> dict:
+    """Headless fallback: LLM proposes ops, gates validate, HITL stages."""
     root = Path(root)
     client = client or LLMClient()
     scene_path = root / scene_rel

@@ -14,6 +14,7 @@ from .indexer import coord_key
 
 
 def load_ledger(root: Path) -> dict:
+    """Load series/bible/state-ledger.json (empty ledger if absent)."""
     path = Path(root) / "series/bible/state-ledger.json"
     if not path.exists():
         return {"facts": [], "beliefs": [], "reveals": [], "item_states": []}
@@ -51,6 +52,7 @@ def belief_slice(ledger: dict, char_id: str, at: str) -> list[dict]:
 
 
 def revealed_at(ledger: dict, at: str) -> list[dict]:
+    """Coordinate where a fact is revealed to the reader, if any."""
     key = coord_key(at)
     return [r for r in ledger.get("reveals", [])
             if coord_key(r["revealed_at"]) <= key]
@@ -65,6 +67,7 @@ def dramatic_irony(ledger: dict, char_id: str, at: str) -> list[dict]:
 
 
 def item_state_at(ledger: dict, item_id: str, at: str) -> dict | None:
+    """Latest recorded state of a key item at a coordinate."""
     key = coord_key(at)
     states = [s for s in ledger.get("item_states", [])
               if s["item_id"] == item_id and coord_key(s["at"]) <= key]

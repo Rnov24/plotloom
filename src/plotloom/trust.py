@@ -26,6 +26,7 @@ _REQUIRED = ("name", "description", "license", "compatibility",
 
 
 def verify_skills(root: Path, pin: bool = False) -> dict:
+    """Trust gate: frontmatter, injection scan, hash pinning."""
     root = Path(root)
     skills_dir = root / ".agents/skills"
     problems, hashes = [], {}

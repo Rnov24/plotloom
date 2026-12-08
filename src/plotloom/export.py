@@ -15,6 +15,7 @@ from .audit import _scenes
 
 
 def compile_book(root: Path, book: str = "book-01") -> dict:
+    """Collect accepted raw scenes in story order for export."""
     root = Path(root)
     scenes = [s for s in _scenes(root) if f"/{book}/" in s["path"]]
     chapters: dict[str, list] = {}
@@ -38,6 +39,7 @@ def _paragraphs(text):
 
 
 def export_markdown(book: dict) -> str:
+    """Write the compiled book as Markdown."""
     parts = [f"# {book['title']}\n"]
     for i, ch in enumerate(book["chapters"], 1):
         parts.append(f"\n## Chapter {i}\n")
@@ -47,6 +49,7 @@ def export_markdown(book: dict) -> str:
 
 
 def export_epub(book: dict, out: Path) -> Path:
+    """Write the compiled book as EPUB (stdlib zip/XML)."""
     items, spine, files = [], [], {}
     for i, ch in enumerate(book["chapters"], 1):
         paras = "".join(f"<p>{html.escape(p)}</p>"
@@ -84,6 +87,7 @@ def export_epub(book: dict, out: Path) -> Path:
 
 
 def export_docx(book: dict, out: Path) -> Path:
+    """Write the compiled book as DOCX (stdlib zip/XML)."""
     def para(text, style=None):
         ppr = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
         return f"<w:p>{ppr}<w:r><w:t xml:space=\"preserve\">{escape(text)}</w:t></w:r></w:p>"
@@ -166,6 +170,7 @@ def export_pdf(book: dict, out: Path) -> Path:
 
 
 def export_all(root: Path, book_id: str = "book-01") -> dict:
+    """Export Markdown, EPUB, DOCX, and PDF for a book."""
     root = Path(root)
     book = compile_book(root, book_id)
     if not book["chapters"]:

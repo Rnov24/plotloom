@@ -326,6 +326,7 @@ if __name__ == "__main__":
 
 
 def render_skill(skill) -> str:
+    """Render one portable SKILL.md from its definition tuple."""
     skl, name, desc, trigger, inputs, procedure, outputs, gates, _script = skill
     lines = [
         "---",
@@ -369,5 +370,6 @@ def render_skill(skill) -> str:
 
 
 def render_checker(skill) -> str:
+    """Render the PEP 723 checker script for a skill."""
     skl, name, *_rest, script = skill
     return _CHECKER.format(name=name, skl=skl, script=script)

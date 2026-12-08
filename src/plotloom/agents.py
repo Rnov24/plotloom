@@ -109,6 +109,7 @@ FORBIDDEN = ["series/locked/**", "craft/**", "books/*/raw/**",
 
 
 def render_agent_md(role: str) -> str:
+    """Render a .claude/agents/<role>.md subagent definition."""
     spec = ROLES[role]
     return f"""---
 name: {role}
@@ -135,6 +136,7 @@ Rules that never bend:
 
 def make_packet(root: Path, role: str, scene_rel: str,
                 spec_rel: str | None = None, problems: list | None = None) -> dict:
+    """Build a bounded, self-contained delegation packet for a role."""
     if role not in ROLES:
         raise ValueError(f"unknown role {role}; choose from {sorted(ROLES)}")
     root = Path(root)
@@ -239,6 +241,7 @@ def ingest_result(root: Path, role: str, scene_rel: str, result: dict) -> dict:
 
 
 def _ingest_consolidator(root, scene_rel, coordinate, result):
+    """Validate consolidator ops; stage canon proposal, never mutate canon."""
     ops = result.get("operations")
     if not isinstance(ops, list):
         return {"ok": False, "problems": ["result has no operations list"]}
@@ -272,6 +275,7 @@ def _ingest_consolidator(root, scene_rel, coordinate, result):
 
 
 def _ingest_critic(root, role, scene_rel, result):
+    """Schema-validate critic issues into the editorial tracker."""
     raw = result.get("issues")
     if not isinstance(raw, list):
         return {"ok": False, "problems": ["result has no issues list"]}
@@ -311,6 +315,7 @@ def _ingest_critic(root, role, scene_rel, result):
 
 
 def _ingest_writer(root, role, scene_rel, coordinate, result):
+    """Write writer prose to a draft (Tier 3a) with round backup."""
     if "/drafts/" not in scene_rel:
         return {"ok": False, "problems": [
             "writer ingest writes drafts only (Tier 3a)"]}
@@ -348,6 +353,7 @@ def _ingest_writer(root, role, scene_rel, coordinate, result):
 
 
 def _stylometric_drift(before: str, after: str) -> dict:
+    """Compare voice markers before/after; flag large drift."""
     import re as _re
     def stats(text):
         words = text.split()

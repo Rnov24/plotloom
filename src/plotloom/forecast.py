@@ -19,6 +19,7 @@ conflict or ends the story."""
 
 def forecast_endings(root: Path, scene_rel: str, samples: int = 20,
                      client: LLMClient | None = None) -> dict:
+    """Sample continuations; report premature-closure rate."""
     client = client or LLMClient()
     _, body = read_markdown(Path(root) / scene_rel)
     tail = body[-3000:]

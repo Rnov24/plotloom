@@ -56,6 +56,7 @@ def _placeholder_problems(data, fields):
 
 # SKL-001 -----------------------------------------------------------------
 def validate_premise(path):
+    """SKL-001 gate: premise contract completeness."""
     data, _ = _load(path)
     problems = _schema_problems("premise-contract", data)
     problems += _placeholder_problems(data, ["logline", "central_conflict"])
@@ -71,6 +72,7 @@ def validate_premise(path):
 
 # SKL-002 -----------------------------------------------------------------
 def validate_character(path):
+    """SKL-002 gate: character sheet completeness."""
     fm, body = _load(path)
     problems = _schema_problems("character", fm)
     psych = fm.get("psych_engine", {}) or {}
@@ -106,6 +108,7 @@ def validate_character(path):
 
 # SKL-003 -----------------------------------------------------------------
 def validate_world(path):
+    """SKL-003 gate: world invariants budget and rule costs."""
     data, text = _load(path)
     problems = _schema_problems("world-invariants", data)
     tokens = estimate_tokens(text)
@@ -128,6 +131,7 @@ def validate_world(path):
 
 # SKL-004 -----------------------------------------------------------------
 def validate_plot(path, obligations_path=None):
+    """SKL-004 gate: plot DAG, obligations, reachability."""
     data, _ = _load(path)
     problems = _schema_problems("plot-graph", data)
     nodes = {n["id"]: n for n in data.get("nodes", []) if "id" in n}
@@ -180,6 +184,7 @@ def _paragraphs(body):
 
 
 def validate_scene(path, spec_path=None, withheld_statements=None):
+    """SKL-005 gate: scene spec compliance and leak check."""
     fm, body = _load(path)
     problems, warnings = [], []
     paras = _paragraphs(body)
@@ -227,6 +232,7 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
 
 # SKL-006 -----------------------------------------------------------------
 def validate_dialogue(path):
+    """SKL-006 gate: dialogue ratio and beat anchoring."""
     _, body = _load(path)
     lines = re.findall(r'"([^"]*)"|“([^”]*)”', body)
     spoken = [a or b for a, b in lines]
@@ -252,6 +258,7 @@ SENSORY = ("smell", "taste", "cold", "warm", "rough", "smooth", "loud",
 
 
 def validate_emotion(path):
+    """SKL-007 gate: emotion labels vs sensory anchors."""
     _, body = _load(path)
     low = body.lower()
     labels = sum(low.count(w) for w in EMOTION_LABELS)
@@ -268,6 +275,7 @@ def validate_emotion(path):
 
 # SKL-008 -----------------------------------------------------------------
 def validate_prose(path):
+    """SKL-008 gate: AI-pattern markers and rhythm."""
     _, body = _load(path)
     problems, warnings = [], []
     hits = ai_pattern_hits(body)
@@ -351,6 +359,7 @@ def validate_evaluation(path):
 
 # SKL-011 -----------------------------------------------------------------
 def validate_developmental(root, book="book-01"):
+    """SKL-011 gate: structural freeze signoff integrity."""
     import hashlib
     root = Path(root)
     signoff = root / "books" / book / "planning/structural-signoff.json"
@@ -374,6 +383,7 @@ def validate_developmental(root, book="book-01"):
 
 # SKL-012 -----------------------------------------------------------------
 def validate_line_edit(root, before_path, after_path, stet_spans=None):
+    """SKL-012 gate: minimal-diff line edit checks."""
     before = Path(before_path).read_text(encoding="utf-8")
     after = Path(after_path).read_text(encoding="utf-8")
     gate = check_line_edit(Path(root), before, after, stet_spans or [])
@@ -410,6 +420,7 @@ SKILL_NAME_TO_ID = {
 
 # SKL-013..018 -------------------------------------------------------------
 def validate_positioning(path):
+    """SKL-013 gate: positioning brief, no bestseller claims."""
     data, _ = _load(path)
     problems = _schema_problems("positioning-brief", data)
     if not data.get("bisac"):
@@ -439,6 +450,7 @@ def validate_syuzhet(path):
 
 
 def validate_copyedit(path):
+    """SKL-015 gate: mechanical copyedit checks."""
     _, body = _load(path)
     problems, warnings = [], []
     for pattern, label in [(r"  +", "double space"), (r"\s,|\s\.", "space before punctuation"),
@@ -453,6 +465,7 @@ def validate_copyedit(path):
 
 
 def validate_hooks(path):
+    """SKL-016 gate: retention and hook signals."""
     _, body = _load(path)
     paras = _paragraphs(body)
     problems, warnings = [], []
@@ -470,6 +483,7 @@ def validate_hooks(path):
 
 
 def validate_ensemble(path):
+    """SKL-017 gate: writers-room proposal shape."""
     data, _ = _load(path)
     problems = []
     proposals_list = data.get("proposals", [])
@@ -485,6 +499,7 @@ def validate_ensemble(path):
 
 
 def validate_retcon(root, entity_id=None):
+    """SKL-018 gate: retcon blast radius via dependencies."""
     from .indexer import staleness
     if not entity_id:
         return _result("SKL-018", ["entity_id required for blast radius"])

@@ -78,6 +78,7 @@ def ai_pattern_hits(text: str) -> list[dict]:
 
 
 def lint_workspace(root: Path) -> dict:
+    """Deterministic workspace lint; returns ok/errors/warnings."""
     root = Path(root)
     issues: list[dict] = []
     known_ids: dict[str, str] = {}

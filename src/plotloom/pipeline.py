@@ -22,6 +22,7 @@ def _state_path(root):
 
 
 def load_state(root: Path) -> dict:
+    """Load pipeline state, or defaults for a fresh workspace."""
     path = _state_path(root)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -84,6 +85,7 @@ def _gate(root: Path, stage: str, state: dict | None = None) -> dict:
 
 
 def status(root: Path) -> dict:
+    """Pipeline stage, gate result, stall and length regime."""
     state = load_state(root)
     gate = _gate(root, state["stage"], state) if state["stage"] != "export" \
         else {"ok": True, "problems": []}
@@ -95,6 +97,7 @@ def status(root: Path) -> dict:
 
 
 def advance(root: Path) -> dict:
+    """Advance one stage if its gate passes; else count a stall."""
     root = Path(root)
     state = load_state(root)
     current = state["stage"]
