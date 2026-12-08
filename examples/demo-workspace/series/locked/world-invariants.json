@@ -1,0 +1,11 @@
+{
+  "id": "world-invariants",
+  "invariants": [
+    {
+      "id": "rule-example",
+      "rule": "Replace with a real invariant.",
+      "cost": "What using it costs.",
+      "failure_mode": "How it fails."
+    }
+  ]
+}

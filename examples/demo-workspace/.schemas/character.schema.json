@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novel-harness.local/schemas/character.schema.json",
+  "title": "character",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "type": {
+      "const": "character"
+    },
+    "status": {
+      "enum": [
+        "locked",
+        "canon",
+        "planned",
+        "draft"
+      ]
+    },
+    "psych_engine": {
+      "type": "object",
+      "properties": {
+        "arc_type": {
+          "enum": [
+            "positive",
+            "negative",
+            "flat",
+            "corruption",
+            "disillusionment"
+          ]
+        },
+        "wound": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lie": {
+          "type": "string",
+          "minLength": 1
+        },
+        "want": {
+          "type": "string",
+          "minLength": 1
+        },
+        "need": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hexaco_dist": {
+          "type": "object"
+        },
+        "caps_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "if": {
+                "type": "string",
+                "minLength": 1
+              },
+              "then": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "if",
+              "then"
+            ]
+          }
+        },
+        "voice_register": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prohibitions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "arc_type",
+        "wound",
+        "lie",
+        "want",
+        "need"
+      ]
+    },
+    "state_deltas": {
+      "type": "array"
+    },
+    "epistemic_ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "status": {
+            "enum": [
+              "knows",
+              "believes_false",
+              "suspects",
+              "unaware"
+            ]
+          },
+          "learned_at": {
+            "type": "string",
+            "pattern": "^book-\\d{2}(/ch-\\d{2}(/sc-\\d{2}(-[a-z0-9-]+)?)?)?$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "fact_id",
+          "status"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "status",
+    "psych_engine"
+  ],
+  "additionalProperties": true
+}

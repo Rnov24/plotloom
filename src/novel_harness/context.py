@@ -1,0 +1,87 @@
+"""Bounded Tier 0 context assembler (ENG-203, FR-027/028).
+
+Static top prefix (byte-identical across scenes, for provider prefix
+caching) + POV belief slice + retrieved chunks (coordinate-filtered,
+chronological) + volatile tail. Hard token cap; the prefix is never
+trimmed, retrieval is trimmed first.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from .epistemic import belief_slice, load_ledger
+from .frontmatter import estimate_tokens, read_markdown
+from .indexer import coord_key, coord_leq, search
+
+
+def static_prefix(root: Path, pov_character_id: str) -> str:
+    root = Path(root)
+    parts = []
+    agents = root / "AGENTS.md"
+    if agents.exists():
+        parts.append(agents.read_text(encoding="utf-8"))
+    invariants = root / "series/locked/world-invariants.json"
+    if invariants.exists():
+        parts.append("## World invariants\n" + invariants.read_text(encoding="utf-8"))
+    char_file = root / "series/bible/characters" / f"{pov_character_id}.md"
+    if char_file.exists():
+        parts.append("## POV character package\n"
+                     + char_file.read_text(encoding="utf-8"))
+    return "\n\n".join(parts)
+
+
+def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
+             max_tokens: int = 32000, tail_scenes: int = 1) -> dict:
+    root = Path(root)
+    prefix = static_prefix(root, pov_character_id)
+    ledger = load_ledger(root)
+    beliefs = belief_slice(ledger, pov_character_id, at)
+    belief_text = "\n".join(
+        f"- [{b['status']}] {b['statement']} ({b['fact_id']})" for b in beliefs)
+
+    chunks = search(root, query, until=at, limit=10) if query else []
+    chunks.sort(key=lambda c: coord_key(c["coordinate"]))  # chronological
+
+    tail = _tail(root, at, tail_scenes)
+
+    sections = [("static_prefix", prefix),
+                ("belief_slice", f"## What {pov_character_id} holds at {at}\n{belief_text}"),
+                ("retrieved", "\n\n".join(f"{c['header']}\n{c['text']}" for c in chunks)),
+                ("tail", tail)]
+    # Trim retrieval first, then tail; never the prefix or belief slice.
+    while sum(estimate_tokens(t) for _, t in sections) > max_tokens:
+        for i, (name, text) in enumerate(sections):
+            if name in ("retrieved", "tail") and text:
+                sections[i] = (name, text[: len(text) // 2])
+                break
+        else:
+            break
+    text = "\n\n".join(t for _, t in sections if t)
+    return {
+        "pov": pov_character_id, "at": at,
+        "prefix_sha256": hashlib.sha256(prefix.encode()).hexdigest(),
+        "estimated_tokens": estimate_tokens(text),
+        "max_tokens": max_tokens,
+        "belief_facts": [b["fact_id"] for b in beliefs],
+        "retrieved_chunks": [c["chunk_id"] for c in chunks],
+        "context": text,
+    }
+
+
+def _tail(root: Path, at: str, n: int) -> str:
+    """Verbatim tail of the most recent accepted/draft scenes <= at."""
+    candidates = []
+    for base in ("books/book-01/raw", "books/book-01/drafts"):
+        for path in sorted((root / base).rglob("sc-*.md")):
+            rel = str(path.relative_to(root))
+            from .indexer import coordinate_of
+            coord = coordinate_of(rel)
+            if coord and coord_leq(coord, at):
+                candidates.append((coord_key(coord), path))
+    candidates.sort(key=lambda x: x[0])
+    parts = []
+    for _, path in candidates[-n:]:
+        _, body = read_markdown(path)
+        parts.append(body[-1600:])  # trailing ~400 words verbatim
+    return "\n\n".join(parts)

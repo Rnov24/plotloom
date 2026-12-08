@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Write(series/locked/**)",
+      "Edit(series/locked/**)",
+      "Write(books/*/raw/**)",
+      "Edit(books/*/raw/**)",
+      "Write(craft/**)",
+      "Edit(craft/**)"
+    ]
+  }
+}

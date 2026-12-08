@@ -1,0 +1,93 @@
+"""Local MCP server over stdio (ENG-301, FR-055).
+
+Minimal JSON-RPC 2.0 implementation of initialize / tools/list /
+tools/call so Hermes, Claude Code, and Codex invoke identical tools:
+query_bible, check_staleness, validate_schema, assemble_context,
+stage_proposal. No canon-mutation tool exists by design.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from . import proposals
+from .context import assemble
+from .indexer import build_index, search, staleness
+from .lint import lint_workspace
+
+TOOLS = [
+    {"name": "query_bible", "description": "BM25 search over the workspace, "
+     "hard-filtered to coordinates <= until (no future chapters).",
+     "inputSchema": {"type": "object", "properties": {
+         "query": {"type": "string"}, "until": {"type": "string"},
+         "limit": {"type": "integer"}}, "required": ["query"]}},
+    {"name": "check_staleness", "description": "Entities depending on an id (BFS).",
+     "inputSchema": {"type": "object", "properties": {
+         "entity_id": {"type": "string"}}, "required": ["entity_id"]}},
+    {"name": "validate_schema", "description": "Run Layer 1 lint over the workspace.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "assemble_context", "description": "Bounded POV context pack.",
+     "inputSchema": {"type": "object", "properties": {
+         "pov": {"type": "string"}, "at": {"type": "string"},
+         "query": {"type": "string"}}, "required": ["pov", "at"]}},
+    {"name": "stage_proposal", "description": "Stage a canon/draft promotion "
+     "proposal for human approval. Never promotes directly.",
+     "inputSchema": {"type": "object", "properties": {
+         "proposal": {"type": "object"}}, "required": ["proposal"]}},
+]
+
+
+def call_tool(root: Path, name: str, args: dict) -> dict:
+    if name == "query_bible":
+        return {"results": search(root, args["query"], args.get("until"),
+                                  int(args.get("limit", 10)))}
+    if name == "check_staleness":
+        return {"dependents": staleness(root, args["entity_id"])}
+    if name == "validate_schema":
+        return lint_workspace(root)
+    if name == "assemble_context":
+        return assemble(root, args["pov"], args["at"], args.get("query", ""))
+    if name == "stage_proposal":
+        return proposals.stage(root, args["proposal"])
+    raise ValueError(f"unknown tool: {name}")
+
+
+def handle(root: Path, msg: dict) -> dict | None:
+    method, msg_id = msg.get("method"), msg.get("id")
+    if method == "initialize":
+        result = {"protocolVersion": "2024-11-05",
+                  "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "novel-harness", "version": "0.1.0"}}
+    elif method == "tools/list":
+        result = {"tools": TOOLS}
+    elif method == "tools/call":
+        params = msg.get("params", {})
+        try:
+            out = call_tool(root, params["name"], params.get("arguments", {}))
+            result = {"content": [{"type": "text",
+                                   "text": json.dumps(out, ensure_ascii=False)}],
+                      "isError": False}
+        except Exception as e:
+            result = {"content": [{"type": "text", "text": str(e)}], "isError": True}
+    elif method and method.startswith("notifications/"):
+        return None
+    else:
+        return {"jsonrpc": "2.0", "id": msg_id,
+                "error": {"code": -32601, "message": f"unknown method {method}"}}
+    return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+
+def serve(root: Path, stdin=None, stdout=None) -> None:
+    root = Path(root)
+    build_index(root)
+    stdin = stdin or sys.stdin
+    stdout = stdout or sys.stdout
+    for line in stdin:
+        line = line.strip()
+        if not line:
+            continue
+        response = handle(root, json.loads(line))
+        if response is not None:
+            stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
+            stdout.flush()

@@ -1,0 +1,227 @@
+"""SKL-001..SKL-012 portable skill definitions (PRD SKL-004).
+
+Each skill renders to .agents/skills/<name>/SKILL.md with the 6-field
+agentskills.io frontmatter, plus a deterministic PEP 723 checker in
+scripts/. Bodies stay well under the 500-line cap.
+"""
+from __future__ import annotations
+
+# id, name, description, trigger, inputs, procedure, outputs, gates, script
+SKILLS = [
+    ("SKL-001", "story-ideation",
+     "Turn a rough novel idea into a validated premise contract. Use at project start or when the premise changes.",
+     "New project, or premise-contract.json missing/invalid.",
+     ["author idea (any form)", "craft/positioning-brief.json if present"],
+     ["Interview for protagonist, wound, and central conflict; do not invent silently.",
+      "Draft 2-3 causally grounded premise forks; let the author pick (HITL Tier 1).",
+      "Write books/book-01/planning/premise-contract.json.",
+      "Run scripts/validate_premise.py; fix until it passes."],
+     ["planning/premise-contract.json"],
+     ["Schema-valid premise contract", "No bestseller-probability claims (R17)"],
+     "validate_premise.py"),
+    ("SKL-002", "character-engineering",
+     "Build character sheets with psych engine, voice anchors, and epistemic ledger. Use after premise validation.",
+     "Premise validated, or plot flags missing motivation.",
+     ["premise-contract.json", "series/bible/characters/ (existing cast)"],
+     ["For each major character: wound, lie, want, need, arc type.",
+      "Add HEXACO distribution, CAPS if-then rules, voice register, prohibitions.",
+      "Seed epistemic_ledger with what they know at story start (and what they falsely believe).",
+      "Write series/bible/characters/char-<slug>.md via a proposal if status is canon.",
+      "Run scripts/validate_character_ledger.py."],
+     ["series/bible/characters/char-*.md"],
+     ["psych_engine complete", "Every canon assertion cites raw/ or locked/"],
+     "validate_character_ledger.py"),
+    ("SKL-003", "worldbuilding",
+     "Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity.",
+     "Post-ideation setup, or a scene needs a new entity.",
+     ["premise-contract.json", "series/locked/world-invariants.json"],
+     ["State each rule with its cost and failure mode (Sanderson).",
+      "Keep world-invariants.json under the 1,500-token always-active budget.",
+      "Places get sensory anchors and travel-time constraints.",
+      "Run scripts/check_world_budget.py."],
+     ["series/locked/world-invariants.json (proposal)", "series/bible/places/loc-*.md"],
+     ["Invariants within token budget", "No rule without a cost"],
+     "check_world_budget.py"),
+    ("SKL-004", "plot-architecture",
+     "Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics.",
+     "SKL-001..003 validated (relaxed for purely introspective works).",
+     ["premise-contract.json", "character sheets", "world invariants"],
+     ["Lay out event nodes with fabula_time, syuzhet_order, causal_parents.",
+      "Check the DAG is acyclic and every node is reachable from an inciting event.",
+      "Register Chekhov obligations; at most 4 active subplots per arc.",
+      "Run scripts/validate_plot_dag.py."],
+     ["planning/plot-graph.json", "planning/beat-sheet.json", "series/bible/threads/obligations.json"],
+     ["Acyclic causal DAG", "Obligations capped and scheduled"],
+     "validate_plot_dag.py"),
+    ("SKL-005", "scene-writing",
+     "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene.",
+     "Scene spec queued in .harness/scene_queue.json.",
+     ["scene-spec YAML", "assembled Tier 0 context (novel-harness context)"],
+     ["Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).",
+      "Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words.",
+      "Never reveal a withheld_fact_id or anything outside Belief[POV].",
+      "Write drafts/ch-XX/sc-YY-<slug>.md; append the scene delta to the scratchpad.",
+      "Run scripts/check_scene_card_compliance.py."],
+     ["books/*/drafts/ch-*/sc-*.md", "scene delta (scratchpad)"],
+     ["Word count within +/-15% of target", "Zero withheld-fact leaks", "Single writer only"],
+     "check_scene_card_compliance.py"),
+    ("SKL-006", "dialogue-subtext",
+     "Audit or support dialogue so lines carry subtext and physical beats. Use when craft_flags.dialogue_dominant or in audit mode.",
+     "dialogue_dominant scene, or standalone dialogue audit.",
+     ["draft scene", "character voice registers"],
+     ["Each exchange must change information, power, or relationship.",
+      "Anchor lines in physical beats; cut on-the-nose exposition.",
+      "Check each speaker against voice_register and prohibitions."],
+     ["dialogue audit notes / conditional reference sheet"],
+     ["No standalone dialogue rewrite detached from beats"],
+     "check_dialogue.py"),
+    ("SKL-007", "emotional-storytelling",
+     "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat.",
+     "high_emotion scene, or flat-climax audit.",
+     ["scene spec appraisal vector", "character psych engine"],
+     ["Name the appraisal (goal relevance, congruence, agency, coping, norm fit).",
+      "Ground emotion in specific sensory detail, not emotion labels.",
+      "Vary intensity; avoid neutral narration dominating the scene."],
+     ["emotion audit notes / conditional reference sheet"],
+     ["No plot-structure changes from this skill"],
+     "check_emotion.py"),
+    ("SKL-008", "prose-composition",
+     "One polish pass on a fresh scene draft for rhythm and clarity without changing outcomes. Use right after scene-writing, round 0 only.",
+     "Completed SKL-005 draft, revision_round == 0.",
+     ["draft scene", "craft/style-sheet.md", "voice profile"],
+     ["Tighten rhythm, cut filler, keep dialect and free indirect discourse intact.",
+      "Do not add characters or change plot outcomes.",
+      "One pass only; further changes go through editorial skills."],
+     ["polished draft scene"],
+     ["Exactly one pass", "Voice preserved"],
+     "check_prose.py"),
+    ("SKL-009", "continuity-management",
+     "Hydrate pre-write context and consolidate post-write canon deltas into proposals. Use before and after every scene.",
+     "Pre-write hydration, post-write consolidation, or retcon event.",
+     ["state-ledger.json", "bible artifacts", "scene delta"],
+     ["Pre-write: assemble Canon/Belief/Syuzhet slice for the POV at T_scene.",
+      "Post-write: extract ADD/UPDATE/DELETE/NOOP fact operations with citations.",
+      "Stage .harness/proposals/ for HITL; never mutate canon directly.",
+      "Focalized lies are not canon bugs; flag only true contradictions."],
+     ["context pack", ".harness/proposals/prop-*.json"],
+     ["Drafting agent has no canon write path", "Every proposal cites raw/ or locked/"],
+     "check_continuity.py"),
+    ("SKL-010", "manuscript-evaluation",
+     "Evaluate a draft arc with deterministic gates plus isolated, metadata-blinded critics. Use at chapter/arc boundaries.",
+     "Chapter or arc draft complete.",
+     ["drafts/ or raw/ prose", "obligations", "state ledger"],
+     ["Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).",
+      "Run isolated critics (plot, continuity, voice) blinded to author/date metadata.",
+      "Emit typed EditorialIssue objects linked by root_cause_id.",
+      "Scores are diagnostic only; never a bestseller probability."],
+     [".harness/editorial_issues.jsonl"],
+     ["Zero-diff: evaluation never edits prose", "max_revisions = 2 circuit breaker"],
+     "check_evaluation.py"),
+    ("SKL-011", "developmental-editing",
+     "Macro structural revision via AST ops on an isolated branch, ending in STRUCTURAL_FREEZE sign-off.",
+     "Editorial roadmap flags P1 macro issues, or line editing escalates.",
+     ["editorial issues", "plot graph", "drafts"],
+     ["Work on branch pass/01-dev; propose MOVE/MERGE/DELETE/SPLIT ops.",
+      "Archive cuts in .harness/cuts_archive.md; honor locked beats.",
+      "Re-sync continuity; blind A/B pre vs post (advisory in literary mode).",
+      "On HITL approval emit structural-signoff.json with scene hashes."],
+     ["revision proposals", "planning/structural-signoff.json"],
+     ["No sentence-level polish here", "Freeze is one-way"],
+     "check_developmental.py"),
+    ("SKL-012", "line-editing",
+     "Voice-preserving minimal-diff line edits after STRUCTURAL_FREEZE. Blocked until structure_locked is true.",
+     "structural-signoff.json exists with structure_locked: true.",
+     ["frozen drafts", "style sheet", "stet locks"],
+     ["Paragraph-scoped SEARCH/REPLACE, 2-3 variants, minimal churn.",
+      "Respect stet_lock spans absolutely; churn ratio must stay <= 0.15.",
+      "Log every decision in decision_log.jsonl (anti-oscillation)."],
+     ["line-edit proposals"],
+     ["Blocked when structure not locked", "Churn <= 0.15", "Zero stet violations"],
+     "check_line_edit.py"),
+]
+
+_CHECKER = '''#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
+"""Deterministic checker for {name} ({skl}).
+
+Usage: {script} <file> [--dry-run]
+Prints JSON to stdout; exit 0 = pass, 1 = fail, 2 = usage error.
+"""
+import json, sys
+from pathlib import Path
+
+
+def main(argv):
+    args = [a for a in argv[1:] if a != "--dry-run"]
+    if not args or args[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0 if args else 2
+    p = Path(args[0])
+    problems = []
+    if not p.exists():
+        problems.append(f"missing file: {{p}}")
+    else:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if not text.strip():
+            problems.append("file is empty")
+        if p.suffix == ".json":
+            try:
+                json.loads(text)
+            except json.JSONDecodeError as e:
+                problems.append(f"invalid JSON: {{e}}")
+    print(json.dumps({{"skill": "{skl}", "file": str(p), "ok": not problems,
+                       "problems": problems}}))
+    return 0 if not problems else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
+'''
+
+
+def render_skill(skill) -> str:
+    skl, name, desc, trigger, inputs, procedure, outputs, gates, _script = skill
+    lines = [
+        "---",
+        f"name: {name}",
+        f"description: {desc}",
+        "license: MIT",
+        "compatibility: agentskills.io portable core; Hermes, Claude Code, Codex",
+        "metadata:",
+        f'  skl: "{skl}"',
+        '  harness: "novel-harness"',
+        "allowed-tools: [Read, Write, Edit, Bash]",
+        "---",
+        "",
+        f"# {name} ({skl})",
+        "",
+        "## When to use",
+        trigger,
+        "",
+        "## Inputs",
+        *[f"- {i}" for i in inputs],
+        "",
+        "## Procedure",
+        *[f"{n}. {step}" for n, step in enumerate(procedure, 1)],
+        "",
+        "## Outputs",
+        *[f"- {o}" for o in outputs],
+        "",
+        "## Gates",
+        *[f"- {g}" for g in gates],
+        "",
+        "## Invariants",
+        "- At most 3 active skills per turn; no recursive skill-to-skill calls.",
+        "- Canon (Tier 1) changes only through .harness/proposals/ with human approval.",
+        "- Tier 0 (AGENTS.md, craft/, series/locked/) and Tier 3b (books/*/raw/) are read-only.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_checker(skill) -> str:
+    skl, name, *_rest, script = skill
+    return _CHECKER.format(name=name, skl=skl, script=script)

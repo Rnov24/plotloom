@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novel-harness.local/schemas/premise-contract.schema.json",
+  "title": "premise-contract",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "logline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protagonist_id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "central_conflict": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_words": {
+      "type": "integer",
+      "minimum": 1000
+    },
+    "pov": {
+      "enum": [
+        "first",
+        "third-limited",
+        "third-omniscient",
+        "multiple"
+      ]
+    },
+    "tense": {
+      "enum": [
+        "past",
+        "present"
+      ]
+    },
+    "ending_type": {
+      "enum": [
+        "happy",
+        "tragic",
+        "bittersweet",
+        "open",
+        "twist"
+      ]
+    },
+    "non_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "logline",
+    "genre",
+    "protagonist_id",
+    "central_conflict",
+    "target_words"
+  ],
+  "additionalProperties": true
+}
