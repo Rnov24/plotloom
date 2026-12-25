@@ -31,8 +31,13 @@ PLAYBOOKS = {
 
 Load story-ideation, character-engineering, worldbuilding, and
 plot-architecture in that order, at most 3 active per turn.
-Each step ends with its checker script. Canon writes go through
-`.harness/proposals/`; the author approves, you never self-approve.
+Each step ends with its checker script. Foundation must include the
+opening contract (baseline or attachment before the inciting node,
+ordinary routine, one relationship in action, and the small stake the
+disruption will break—order, not a fixed word count; or an explicit
+author `opening_waiver`, never agent convenience) before plot
+architecture locks. Canon writes go through `.harness/proposals/`; the
+author approves, you never self-approve.
 """,
     "write": """# write
 
@@ -41,17 +46,24 @@ You are the Chief Author. For each queued scene:
 2. Delegate the packet to one scene-writer subagent. It returns
    unconstrained Markdown prose, never JSON.
 3. `plotloom ingest . scene-writer <draft> <result.md>`
-4. Validate with scene-writing, dialogue-subtext, and
+4. Validate `beat_type` and the opening contract per scene with
+   scene-writing (`--spec <spec>`), plus dialogue-subtext and
    emotional-storytelling checkers as craft_flags demand.
-5. Gate failure means one revision round with the problems named.
+5. Run retention-and-hook-auditor (`check_hooks.py --spec <spec>`) at
+   every chapter boundary, not only when remembered.
+6. Gate failure means one revision round with the problems named.
    Round 2 failure escalates to the author. Do not loop.
 """,
     "critique": """# critique
 
 Delegate plot-critic, continuity-auditor, and voice-critic in
 parallel, isolated, metadata-blinded packets. Ingest each result
-with `plotloom ingest`. Critics report issues with verbatim
-evidence and root_cause_id; they never edit prose and never score.
+with `plotloom ingest`. Critics check missing grounding/attachment
+before conflict as a Major issue (unless covered by an explicit author
+`opening_waiver`, never agent convenience). Critics report issues with
+verbatim evidence—or, for missing grounding only, absence evidence
+naming the position (e.g., no ordinary-life scene before word N)—and
+root_cause_id; they never edit prose and never score.
 """,
     "consolidate": """# consolidate
 

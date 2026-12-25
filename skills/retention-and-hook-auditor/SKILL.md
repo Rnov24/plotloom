@@ -20,15 +20,19 @@ Excludes: canon facts, prose rewrites.
 - chapter prose
 
 ## Procedure
-1. Check the final paragraph opens a question, threat, or promise.
-2. Check the opening re-anchors time, place, and POV quickly.
-3. Run scripts/check_hooks.py.
+1. Check the opening re-anchors time, place, and POV quickly; at book or arc starts, openings ground the reader in ordinary life and relationship before they hook with the major problem (order, not a fixed word count).
+2. Check opening-chapter reveal budget: at most one major revelation per opening chapter until attachment is established.
+3. Check recovery pacing: after a crisis chapter, the next chapter carries an aftermath or attachment beat before new major escalation, unless explicitly waived by the author (never agent convenience).
+4. Check the final paragraph opens a question, threat, or promise (required when craft_flags.serial is true).
+5. Run scripts/check_hooks.py with --spec <spec>.
 
 ## Outputs
 - hook audit notes
 
 ## Gates
-- Diagnostic only; no retention guarantees
+- Opening contract enforced at book/ch-01 starts (baseline/attachment before inciting/escalation/climax, or explicit author opening_waiver)
+- Serial endings require a hook signal when craft_flags.serial is true
+- No retention guarantees beyond structural gates
 
 ## Invariants
 - At most 3 active skills per turn; no recursive skill-to-skill calls.

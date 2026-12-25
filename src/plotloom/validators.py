@@ -22,6 +22,19 @@ from .lint import ai_pattern_hits
 from .schemas import SCHEMAS
 
 PLACEHOLDERS = ("replace me", "replace with", "todo", "tbd", "lorem")
+GROUNDING_BEATS = ("baseline", "attachment")
+CONFLICT_OPENING_BEATS = ("inciting", "escalation", "climax")
+_CH01_SC01_RE = re.compile(r"^book-\d+/ch-01/sc-01(?:-[a-z0-9-]+)?$")
+_CH01_OPENING_RE = re.compile(r"^book-\d+/ch-01(?:/sc-01(?:-[a-z0-9-]+)?)?$")
+
+
+def _has_valid_waiver(data):
+    waiver = (data or {}).get("opening_waiver")
+    return (isinstance(waiver, dict)
+            and isinstance(waiver.get("approved_by"), str)
+            and bool(waiver["approved_by"].strip())
+            and isinstance(waiver.get("reason"), str)
+            and bool(waiver["reason"].strip()))
 
 
 def _result(skill, problems, warnings=None, metrics=None):
@@ -161,7 +174,32 @@ def validate_plot(path, obligations_path=None):
             reached.add(cur)
             stack += children[cur]
     for orphan in sorted(set(nodes) - reached):
-        problems.append(f"{orphan}: unreachable from any inciting root (cycle?)")
+        problems.append(f"{orphan}: unreachable from any root node (cycle?)")
+    ordered = sorted(
+        (n for n in nodes.values() if isinstance(n.get("syuzhet_order"), int)),
+        key=lambda n: n["syuzhet_order"],
+    )
+    if ordered and not _has_valid_waiver(data):
+        first = ordered[0]
+        if first.get("kind") in CONFLICT_OPENING_BEATS:
+            problems.append(
+                f"opening grounding missing: earliest node {first['id']} "
+                f"(syuzhet_order {first['syuzhet_order']}) has kind "
+                f"{first.get('kind')!r}; add a baseline/attachment node before "
+                f"conflict or record an explicit author opening_waiver "
+                f"(never agent convenience)")
+        inciting_nodes = [n for n in ordered if n.get("kind") == "inciting"]
+        if inciting_nodes:
+            first_inciting = inciting_nodes[0]
+            preceding = [n for n in ordered
+                         if n["syuzhet_order"] < first_inciting["syuzhet_order"]]
+            if not any(n.get("kind") in GROUNDING_BEATS for n in preceding):
+                problems.append(
+                    f"opening grounding missing: no baseline/attachment node "
+                    f"precedes first inciting node {first_inciting['id']} "
+                    f"(syuzhet_order {first_inciting['syuzhet_order']}); record "
+                    f"an explicit author opening_waiver to bypass "
+                    f"(never agent convenience)")
     warnings = []
     if obligations_path and Path(obligations_path).exists():
         ob, _ = _load(obligations_path)
@@ -193,6 +231,18 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
     if spec_path:
         spec, _ = _load(spec_path)
         problems += _schema_problems("scene-spec", spec)
+        coord = str(spec.get("coordinate") or "")
+        beat_type = spec.get("beat_type")
+        if (_CH01_SC01_RE.match(coord)
+                and beat_type in CONFLICT_OPENING_BEATS
+                and not _has_valid_waiver(spec)):
+            problems.append(
+                f"opening grounding missing: {coord} has beat_type "
+                f"{beat_type!r} without an author-approved opening_waiver; "
+                f"open with baseline/attachment before major conflict "
+                f"(waiver is the author's explicit choice, never agent convenience)")
+        # Baseline/attachment scenes are exempt from any change-or-cut reading:
+        # their job is reader attachment to ordinary life.
         target = spec.get("target_words")
         if target and not 0.85 * target <= words <= 1.15 * target:
             problems.append(f"scene is {words} words, outside +/-15% of "
@@ -464,22 +514,44 @@ def validate_copyedit(path):
     return _result("SKL-015", problems, warnings, {})
 
 
-def validate_hooks(path):
-    """SKL-016 gate: retention and hook signals."""
+def validate_hooks(path, spec_path=None):
+    """SKL-016 gate: retention, hook signals, and opening contract."""
     _, body = _load(path)
     paras = _paragraphs(body)
     problems, warnings = [], []
+    spec = {}
+    if spec_path:
+        spec, _ = _load(spec_path)
+        problems += _schema_problems("scene-spec", spec)
+        coord = str(spec.get("coordinate") or "")
+        beat_type = spec.get("beat_type")
+        if (_CH01_OPENING_RE.match(coord)
+                and beat_type in CONFLICT_OPENING_BEATS
+                and not _has_valid_waiver(spec)):
+            problems.append(
+                f"opening grounding missing: chapter-1 opening {coord} has "
+                f"beat_type {beat_type!r} without an author-approved "
+                f"opening_waiver (waiver is the author's explicit choice, "
+                f"never agent convenience)")
     if not paras:
-        return _result("SKL-016", ["empty chapter"])
+        problems.append("empty chapter")
+        return _result("SKL-016", problems, warnings)
     ending = paras[-1].lower()
     hook_signals = ("?", "but ", "then ", "tomorrow", "knock", "letter",
                     "name", "door", "already", "never", "until")
+    flags = spec.get("craft_flags", {}) or {}
     if not any(s in ending for s in hook_signals):
-        warnings.append("chapter ending carries no obvious hook signal")
+        if flags.get("serial"):
+            problems.append(
+                "chapter ending carries no obvious hook signal "
+                "(required when craft_flags.serial is true)")
+        else:
+            warnings.append("chapter ending carries no obvious hook signal")
     if len(paras[0].split()) > 150:
         warnings.append("opening paragraph over 150 words")
     return _result("SKL-016", problems, warnings,
-                   {"ending_words": len(paras[-1].split())})
+                   {"ending_words": len(paras[-1].split()),
+                    "serial": bool(flags.get("serial"))})
 
 
 def validate_ensemble(path):
@@ -513,7 +585,7 @@ VALIDATORS.update({
     "SKL-013": lambda ws, p, kw: validate_positioning(p),
     "SKL-014": lambda ws, p, kw: validate_syuzhet(p),
     "SKL-015": lambda ws, p, kw: validate_copyedit(p),
-    "SKL-016": lambda ws, p, kw: validate_hooks(p),
+    "SKL-016": lambda ws, p, kw: validate_hooks(p, kw.get("spec")),
     "SKL-017": lambda ws, p, kw: validate_ensemble(p),
     "SKL-018": lambda ws, p, kw: validate_retcon(ws, kw.get("entity")),
 })

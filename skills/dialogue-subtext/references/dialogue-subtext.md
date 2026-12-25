@@ -6,4 +6,6 @@ converge toward or diverge from each other's register to claim or
 refuse intimacy and rank. Ostensive silence is a move: a withheld
 answer must change the next line. Space dialogue tags; prefer action
 beats. ECP: every exchange changes information, power, or relation,
-or it is cut. Never let dialogue carry exposition both speakers know.
+or it is cut—except low-stakes exchanges that build reader attachment
+or reveal ordinary routine, which are exempt from change-or-cut.
+Never let dialogue carry exposition both speakers know.

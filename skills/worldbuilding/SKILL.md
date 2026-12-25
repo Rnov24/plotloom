@@ -23,7 +23,7 @@ Excludes: character arcs, dialogue.
 ## Procedure
 1. State each rule with its cost and failure mode (Sanderson).
 2. Keep world-invariants.json under the 1,500-token always-active budget.
-3. Places get sensory anchors and travel-time constraints.
+3. Key places get a lived routine as well as sensory anchors and travel-time constraints.
 4. Run scripts/check_world_budget.py.
 
 ## Outputs

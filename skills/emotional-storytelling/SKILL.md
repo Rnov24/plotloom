@@ -23,7 +23,7 @@ Excludes: plot causality, continuity facts.
 ## Procedure
 1. Name the appraisal (goal relevance, congruence, agency, coping, norm fit).
 2. Ground emotion in specific sensory detail, not emotion labels.
-3. Vary intensity; avoid neutral narration dominating the scene.
+3. Vary intensity across the full range, including low intensity; warm or neutral ordinary beats are allowed and required for contrast.
 
 ## Outputs
 - emotion audit notes / conditional reference sheet

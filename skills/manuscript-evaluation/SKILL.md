@@ -23,8 +23,8 @@ Excludes: rewriting prose, canon mutation.
 
 ## Procedure
 1. Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).
-2. Run isolated critics (plot, continuity, voice) blinded to author/date metadata.
-3. Emit typed EditorialIssue objects linked by root_cause_id.
+2. Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author).
+3. Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.
 4. Scores are diagnostic only; never a bestseller probability.
 
 ## Outputs

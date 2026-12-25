@@ -93,10 +93,10 @@ def test_lint_clean_then_catches_breakage(ws):
 def test_lint_plot_cycle(ws):
     (ws / "books/book-01/planning/plot-graph.json").write_text(json.dumps({
         "id": "plot-main", "nodes": [
-            {"id": "evt-a", "fabula_time": 1, "syuzhet_order": 0,
-             "causal_parents": ["evt-b"]},
-            {"id": "evt-b", "fabula_time": 2, "syuzhet_order": 1,
-             "causal_parents": ["evt-a"]}]}))
+            {"id": "evt-a", "kind": "baseline", "fabula_time": 1,
+             "syuzhet_order": 0, "causal_parents": ["evt-b"]},
+            {"id": "evt-b", "kind": "inciting", "fabula_time": 2,
+             "syuzhet_order": 1, "causal_parents": ["evt-a"]}]}))
     result = lint_workspace(ws)
     assert any("cycle" in i["message"] for i in result["issues"])
 

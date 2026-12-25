@@ -28,6 +28,19 @@ _ID = {"type": "string", "pattern": ID_RE}
 _COORD = {"type": "string", "pattern": COORD_RE}
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 
+BEAT_KINDS = (
+    "baseline", "attachment", "inciting", "escalation",
+    "aftermath", "climax", "resolution", "other",
+)
+_BEAT_KIND = {"enum": list(BEAT_KINDS)}
+_OPENING_WAIVER = {
+    "type": "object",
+    "description": "Explicit author choice to waive the opening grounding "
+                   "contract; never the agent's convenience.",
+    "properties": {"approved_by": _STR, "reason": _STR},
+    "required": ["approved_by", "reason"],
+}
+
 SCHEMAS: dict[str, dict] = {
     "base-frontmatter": _s(
         "base-frontmatter",
@@ -101,11 +114,12 @@ SCHEMAS: dict[str, dict] = {
         "plot-graph",
         {
             "id": _ID,
+            "opening_waiver": _OPENING_WAIVER,
             "nodes": {"type": "array", "items": {"type": "object",
-                "properties": {"id": _ID, "kind": _STR, "fabula_time": {"type": "number"},
+                "properties": {"id": _ID, "kind": _BEAT_KIND, "fabula_time": {"type": "number"},
                                "syuzhet_order": {"type": "integer", "minimum": 0},
                                "causal_parents": {"type": "array", "items": _ID}},
-                "required": ["id", "fabula_time", "syuzhet_order"]}},
+                "required": ["id", "kind", "fabula_time", "syuzhet_order"]}},
         },
         ["id", "nodes"],
     ),
@@ -113,15 +127,18 @@ SCHEMAS: dict[str, dict] = {
         "scene-spec",
         {
             "id": _ID, "coordinate": _COORD, "pov_character_id": _ID,
+            "beat_type": _BEAT_KIND,
+            "opening_waiver": _OPENING_WAIVER,
             "goal": _STR, "conflict": _STR, "outcome": _STR,
             "target_words": {"type": "integer", "minimum": 100},
             "craft_flags": {"type": "object", "properties": {
                 "dialogue_dominant": {"type": "boolean"},
-                "high_emotion": {"type": "boolean"}}},
+                "high_emotion": {"type": "boolean"},
+                "serial": {"type": "boolean"}}},
             "withheld_fact_ids": {"type": "array", "items": _ID},
             "exit_state_updates": {"type": "array"},
         },
-        ["id", "coordinate", "pov_character_id", "goal", "conflict", "outcome"],
+        ["id", "coordinate", "pov_character_id", "beat_type", "goal", "conflict", "outcome"],
     ),
     "obligations": _s(
         "obligations",

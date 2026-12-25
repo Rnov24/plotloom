@@ -22,10 +22,11 @@ Excludes: prose drafting, line edits.
 - world invariants
 
 ## Procedure
-1. Lay out event nodes with fabula_time, syuzhet_order, causal_parents.
-2. Check the DAG is acyclic and every node is reachable from an inciting event.
-3. Register Chekhov obligations; at most 4 active subplots per arc.
-4. Run scripts/validate_plot_dag.py.
+1. Lay out event nodes with kind (baseline, attachment, inciting, escalation, aftermath, climax, resolution, other), fabula_time, syuzhet_order, causal_parents.
+2. Opening contract: place a baseline or attachment node before the first inciting node in syuzhet order, showing the protagonist in an ordinary routine, one relationship in action, and the small stake the disruption will break. An inciting, escalation, or climax node may not be first without an author-approved opening_waiver (approved_by, reason) recorded in plot-graph.json—a waiver is the author's explicit choice, never the agent's convenience. The contract is order, not a fixed word count (a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words).
+3. Check the DAG is acyclic and every node is reachable from a root node.
+4. Register Chekhov obligations; at most 4 active subplots per arc.
+5. Run scripts/validate_plot_dag.py.
 
 ## Outputs
 - planning/plot-graph.json
@@ -34,6 +35,7 @@ Excludes: prose drafting, line edits.
 
 ## Gates
 - Acyclic causal DAG
+- Opening contract satisfied (baseline/attachment before inciting, or explicit author opening_waiver)
 - Obligations capped and scheduled
 
 ## Invariants

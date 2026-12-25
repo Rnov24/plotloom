@@ -26,12 +26,15 @@ SKILLS = [
      "Premise validated, or plot flags missing motivation.",
      ["premise-contract.json", "series/bible/characters/ (existing cast)"],
      ["For each major character: wound, lie, want, need, arc type.",
+      "Also define ordinary life, everyday competence, and one relationship shown in action before crisis.",
       "Add HEXACO distribution, CAPS if-then rules, voice register, prohibitions.",
       "Seed epistemic_ledger with what they know at story start (and what they falsely believe).",
       "Write series/bible/characters/char-<slug>.md via a proposal if status is canon.",
       "Run scripts/validate_character_ledger.py."],
      ["series/bible/characters/char-*.md"],
-     ["psych_engine complete", "Every canon assertion cites raw/ or locked/"],
+     ["psych_engine complete",
+      "Major characters have ordinary life, everyday competence, and one pre-crisis relationship in action",
+      "Every canon assertion cites raw/ or locked/"],
      "validate_character_ledger.py"),
     ("SKL-003", "worldbuilding",
      "Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity.",
@@ -39,7 +42,7 @@ SKILLS = [
      ["premise-contract.json", "series/locked/world-invariants.json"],
      ["State each rule with its cost and failure mode (Sanderson).",
       "Keep world-invariants.json under the 1,500-token always-active budget.",
-      "Places get sensory anchors and travel-time constraints.",
+      "Key places get a lived routine as well as sensory anchors and travel-time constraints.",
       "Run scripts/check_world_budget.py."],
      ["series/locked/world-invariants.json (proposal)", "series/bible/places/loc-*.md"],
      ["Invariants within token budget", "No rule without a cost"],
@@ -48,30 +51,34 @@ SKILLS = [
      "Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics.",
      "SKL-001..003 validated (relaxed for purely introspective works).",
      ["premise-contract.json", "character sheets", "world invariants"],
-     ["Lay out event nodes with fabula_time, syuzhet_order, causal_parents.",
-      "Check the DAG is acyclic and every node is reachable from an inciting event.",
+     ["Lay out event nodes with kind (baseline, attachment, inciting, escalation, aftermath, climax, resolution, other), fabula_time, syuzhet_order, causal_parents.",
+      "Opening contract: place a baseline or attachment node before the first inciting node in syuzhet order, showing the protagonist in an ordinary routine, one relationship in action, and the small stake the disruption will break. An inciting, escalation, or climax node may not be first without an author-approved opening_waiver (approved_by, reason) recorded in plot-graph.json—a waiver is the author's explicit choice, never the agent's convenience. The contract is order, not a fixed word count (a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words).",
+      "Check the DAG is acyclic and every node is reachable from a root node.",
       "Register Chekhov obligations; at most 4 active subplots per arc.",
       "Run scripts/validate_plot_dag.py."],
      ["planning/plot-graph.json", "planning/beat-sheet.json", "series/bible/threads/obligations.json"],
-     ["Acyclic causal DAG", "Obligations capped and scheduled"],
+     ["Acyclic causal DAG",
+      "Opening contract satisfied (baseline/attachment before inciting, or explicit author opening_waiver)",
+      "Obligations capped and scheduled"],
      "validate_plot_dag.py"),
     ("SKL-005", "scene-writing",
      "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene.",
      "Scene spec queued in .harness/scene_queue.json.",
      ["scene-spec YAML", "assembled Tier 0 context (plotloom context)"],
      ["Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).",
-      "Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words.",
+      "Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words. Opening exception: the first scene of a book or new arc grounds the reader in ordinary life and relationship before the major problem lands (order, not a fixed word count—a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words). A baseline or attachment scene changes what the reader knows and cares about, which counts as change.",
       "Never reveal a withheld_fact_id or anything outside Belief[POV].",
       "Write drafts/ch-XX/sc-YY-<slug>.md; append the scene delta to the scratchpad.",
-      "Run scripts/check_scene_card_compliance.py."],
+      "Run scripts/check_scene_card_compliance.py with --spec <spec>."],
      ["books/*/drafts/ch-*/sc-*.md", "scene delta (scratchpad)"],
-     ["Word count within +/-15% of target", "Zero withheld-fact leaks", "Single writer only"],
+     ["beat_type compliance (ch-01/sc-01 may not be inciting/escalation/climax without explicit author opening_waiver)",
+      "Word count within +/-15% of target", "Zero withheld-fact leaks", "Single writer only"],
      "check_scene_card_compliance.py"),
     ("SKL-006", "dialogue-subtext",
      "Audit or support dialogue so lines carry subtext and physical beats. Use when craft_flags.dialogue_dominant or in audit mode.",
      "dialogue_dominant scene, or standalone dialogue audit.",
      ["draft scene", "character voice registers"],
-     ["Each exchange must change information, power, or relationship.",
+     ["Each exchange must change information, power, or relationship; low-stakes exchanges that build attachment or reveal routine are exempt from change-or-cut.",
       "Anchor lines in physical beats; cut on-the-nose exposition.",
       "Check each speaker against voice_register and prohibitions."],
      ["dialogue audit notes / conditional reference sheet"],
@@ -83,7 +90,7 @@ SKILLS = [
      ["scene spec appraisal vector", "character psych engine"],
      ["Name the appraisal (goal relevance, congruence, agency, coping, norm fit).",
       "Ground emotion in specific sensory detail, not emotion labels.",
-      "Vary intensity; avoid neutral narration dominating the scene."],
+      "Vary intensity across the full range, including low intensity; warm or neutral ordinary beats are allowed and required for contrast."],
      ["emotion audit notes / conditional reference sheet"],
      ["No plot-structure changes from this skill"],
      "check_emotion.py"),
@@ -113,8 +120,8 @@ SKILLS = [
      "Chapter or arc draft complete.",
      ["drafts/ or raw/ prose", "obligations", "state ledger"],
      ["Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).",
-      "Run isolated critics (plot, continuity, voice) blinded to author/date metadata.",
-      "Emit typed EditorialIssue objects linked by root_cause_id.",
+      "Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author).",
+      "Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.",
       "Scores are diagnostic only; never a bestseller probability."],
      [".harness/editorial_issues.jsonl"],
      ["Zero-diff: evaluation never edits prose", "max_revisions = 2 circuit breaker"],
@@ -178,11 +185,15 @@ SKILLS += [
      "Audit chapter endings and openings for reader retention hooks. Use at chapter boundaries.",
      "Chapter draft complete.",
      ["chapter prose"],
-     ["Check the final paragraph opens a question, threat, or promise.",
-      "Check the opening re-anchors time, place, and POV quickly.",
-      "Run scripts/check_hooks.py."],
+     ["Check the opening re-anchors time, place, and POV quickly; at book or arc starts, openings ground the reader in ordinary life and relationship before they hook with the major problem (order, not a fixed word count).",
+      "Check opening-chapter reveal budget: at most one major revelation per opening chapter until attachment is established.",
+      "Check recovery pacing: after a crisis chapter, the next chapter carries an aftermath or attachment beat before new major escalation, unless explicitly waived by the author (never agent convenience).",
+      "Check the final paragraph opens a question, threat, or promise (required when craft_flags.serial is true).",
+      "Run scripts/check_hooks.py with --spec <spec>."],
      ["hook audit notes"],
-     ["Diagnostic only; no retention guarantees"],
+     ["Opening contract enforced at book/ch-01 starts (baseline/attachment before inciting/escalation/climax, or explicit author opening_waiver)",
+      "Serial endings require a hook signal when craft_flags.serial is true",
+      "No retention guarantees beyond structural gates"],
      "check_hooks.py"),
     ("SKL-017", "writers-room-ensemble",
      "Simulate character proposals in isolation, then let the single writer draft. Use for complex ensemble scenes.",
@@ -217,7 +228,9 @@ converge toward or diverge from each other's register to claim or
 refuse intimacy and rank. Ostensive silence is a move: a withheld
 answer must change the next line. Space dialogue tags; prefer action
 beats. ECP: every exchange changes information, power, or relation,
-or it is cut. Never let dialogue carry exposition both speakers know.
+or it is cut—except low-stakes exchanges that build reader attachment
+or reveal ordinary routine, which are exempt from change-or-cut.
+Never let dialogue carry exposition both speakers know.
 """},
     "emotional-storytelling": {"sensory-emotion.md": """# Sensory emotion sheet
 Objective correlative: one concrete sensory anchor carries the
@@ -225,7 +238,10 @@ feeling; do not name the emotion after showing it. Appraisal 5-tuple:
 goal relevance, congruence, agency, coping potential, norm fit.
 Leerstellen understatement: leave the gap the reader fills; the
 strongest beat is often the unsaid one. Psychic distance: zoom in
-for climax, pull back for aftermath. Anti-cliche: ban stock body
+for climax, pull back for aftermath. Contrast and low intensity:
+warm or neutral ordinary beats are allowed and required so later
+pressure actually lands; vary intensity across the full range rather
+than holding scenes at constant peak. Anti-cliche: ban stock body
 metaphors (heart pounding, breath caught) unless the voice owns them.
 """},
     "plot-architecture": {"traditions.md": """# Plot traditions sheet
@@ -237,6 +253,15 @@ resolution. Save the Cat!: 15 beats, catalyst and break-into-two
 early, dark night before finale. TRIPOD proportions: tension,
 revelation, intimacy, pace, obstacle, decision tracked per act.
 Pick one primary tradition per book; mixing is a proposal, not drift.
+Opening contract (all traditions): label every node with a beat kind
+(baseline, attachment, inciting, escalation, aftermath, climax,
+resolution, other) and place at least one baseline or attachment node
+before the first inciting node in syuzhet order—showing ordinary
+routine, one relationship in action, and the small stake disruption
+will break. Order matters, not word count: slow burn may spend a
+whole first chapter on baseline; thriller may ground in 300 words.
+Skipping grounding requires an explicit author opening_waiver in the
+plot graph, never the agent's convenience.
 """},
     "line-editing": {"ai-pattern-governance.md": """# AI-pattern governance sheet
 P90 masterwork triage: a pattern is protected when masterworks use it
@@ -276,10 +301,18 @@ scarcity, and who controls access are constraints, not flavor.
 """},
     "scene-writing": {"scene-anatomy.md": """# Scene anatomy sheet
 Hook, orient, connect inside 150 words; time/space anchor in the
-first two sentences. Goal, conflict, outcome: the scene must change
-information, power, or relationship, or it is cut. No exposition
-block over 120 words. End on a turn, decision, or new question.
-Write in one unified pass; revision is a separate regime.
+first two sentences. Opening exception: the first scene of a book or
+new arc grounds the reader in ordinary life and relationship before
+the major problem lands. Order matters, not word count: slow burn may
+spend a whole first chapter on baseline; thriller may ground in 300
+words. Goal, conflict, outcome: a scene changes information, power,
+or relationship, or it is cut—except baseline and attachment scenes,
+which change what the reader knows and cares about (that counts as
+change). Declare beat_type in the scene spec; ch-01/sc-01 may not be
+inciting, escalation, or climax without an explicit author
+opening_waiver (never agent convenience). No exposition block over
+120 words. End on a turn, decision, or new question. Write in one
+unified pass; revision is a separate regime.
 """},
     "prose-composition": {"rhythm.md": """# Rhythm sheet
 Vary sentence length deliberately; three same-length sentences in a
@@ -297,10 +330,15 @@ When in doubt, NOOP and ask; a missing fact is cheaper than a wrong one.
 """},
     "manuscript-evaluation": {"issue-taxonomy.md": """# Issue taxonomy sheet
 Blocker: causality or continuity breaks. Major: scene does not
-change anything, or motivation is unreadable. Minor: rhythm, echo,
-local clarity. Note: taste. Evidence is a verbatim quote or it is
-not an issue. Cluster shared root causes; suppress minor noise when
-a blocker exists on the same scene. No scores, no probabilities.
+change anything, motivation is unreadable, or grounding/attachment is
+missing before conflict (unless waived explicitly by the author,
+never agent convenience). Minor: rhythm, echo, local clarity. Note:
+taste. Evidence is a verbatim quote or it is not an issue—with one
+exception: absence evidence naming the position (e.g., no
+ordinary-life scene before word N, or no baseline/attachment node
+before inciting) is valid for missing grounding. Cluster shared root
+causes; suppress minor noise when a blocker exists on the same scene.
+No scores, no probabilities.
 """},
     "developmental-editing": {"macro-ops.md": """# Macro operations sheet
 MOVE_SCENE, MERGE_SCENES, DELETE_SCENE, SPLIT_CHAPTER. Each proposal
@@ -320,8 +358,12 @@ probability claims are refused outright.
 Fabula is what happened; syuzhet is the order the reader learns it.
 Schedule reveals so each answer opens a sharper question. A reveal
 before any character could know it is a leak; a reveal after the
-reader stopped caring is waste. Track belief, canon, and reader
-planes separately for every scheduled fact.
+reader stopped caring is waste. Opening-chapter reveal budget: allow
+at most one major revelation per opening chapter until reader
+attachment is established (order, not a fixed word count—slow burn may
+spend a whole first chapter on baseline; thriller may ground in 300
+words). Track belief, canon, and reader planes separately for every
+scheduled fact.
 """},
     "copyediting-and-proofreading": {"mechanical-checks.md": """# Mechanical checks sheet
 Unbalanced quotes, double spaces, repeated words, inconsistent
@@ -332,9 +374,19 @@ approval. When a mechanical fix changes meaning, flag, do not fix.
     "retention-and-hook-auditor": {"hooks.md": """# Hooks sheet
 Chapter endings earn the next chapter: a decision, a reversal, a
 question with stakes. Openings re-anchor time, place, and desire
-fast. Retention is measured by open obligations and unresolved
-turns, not by cliffhanger count. A hook the next chapter ignores
-is a broken promise.
+fast—and at book or arc starts, ground the reader in ordinary life
+and relationship before hooking with the major problem (order, not a
+fixed word count; slow burn may spend a whole first chapter on
+baseline, thriller may ground in 300 words). Opening-chapter reveal
+budget: at most one major revelation per opening chapter until
+attachment is established. Recovery beat: after a crisis chapter, the
+next chapter carries an aftermath or attachment beat before new major
+escalation, unless explicitly waived by the author (never agent
+convenience). Opening contract is enforced, not diagnostic-only; when
+craft_flags.serial is true, a chapter ending without a hook signal is
+a failing problem, not a warning. Retention is measured by open
+obligations and unresolved turns, not by cliffhanger count. A hook
+the next chapter ignores is a broken promise.
 """},
     "writers-room-ensemble": {"ensemble.md": """# Ensemble sheet
 The writers room proposes; the single writer writes. Ensemble

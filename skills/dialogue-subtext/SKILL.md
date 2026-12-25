@@ -21,7 +21,7 @@ Excludes: standalone dialogue rewrites detached from beats.
 - character voice registers
 
 ## Procedure
-1. Each exchange must change information, power, or relationship.
+1. Each exchange must change information, power, or relationship; low-stakes exchanges that build attachment or reveal routine are exempt from change-or-cut.
 2. Anchor lines in physical beats; cut on-the-nose exposition.
 3. Check each speaker against voice_register and prohibitions.
 

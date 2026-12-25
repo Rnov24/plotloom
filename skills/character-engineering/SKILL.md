@@ -22,16 +22,18 @@ Excludes: plot structure, scene prose.
 
 ## Procedure
 1. For each major character: wound, lie, want, need, arc type.
-2. Add HEXACO distribution, CAPS if-then rules, voice register, prohibitions.
-3. Seed epistemic_ledger with what they know at story start (and what they falsely believe).
-4. Write series/bible/characters/char-<slug>.md via a proposal if status is canon.
-5. Run scripts/validate_character_ledger.py.
+2. Also define ordinary life, everyday competence, and one relationship shown in action before crisis.
+3. Add HEXACO distribution, CAPS if-then rules, voice register, prohibitions.
+4. Seed epistemic_ledger with what they know at story start (and what they falsely believe).
+5. Write series/bible/characters/char-<slug>.md via a proposal if status is canon.
+6. Run scripts/validate_character_ledger.py.
 
 ## Outputs
 - series/bible/characters/char-*.md
 
 ## Gates
 - psych_engine complete
+- Major characters have ordinary life, everyday competence, and one pre-crisis relationship in action
 - Every canon assertion cites raw/ or locked/
 
 ## Invariants

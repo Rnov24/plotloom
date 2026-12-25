@@ -196,12 +196,17 @@ and trusts paper only when she can check its arithmetic herself. She still carri
              "failure_mode": "A mistimed boat grounds in view of the whole quay."},
         ]}, indent=2))
     write(root, "books/book-01/planning/plot-graph.json", json.dumps({
-        "id": "plot-main", "nodes": [
+        "id": "plot-main",
+        "opening_waiver": {
+            "approved_by": "example-author",
+            "reason": "Legacy 3-chapter demo fixture starts in medias res at Elena's arrival",
+        },
+        "nodes": [
             {"id": "evt-arrival", "kind": "inciting", "fabula_time": 1,
              "syuzhet_order": 0, "causal_parents": []},
-            {"id": "evt-clerk", "kind": "revelation", "fabula_time": 2,
+            {"id": "evt-clerk", "kind": "escalation", "fabula_time": 2,
              "syuzhet_order": 1, "causal_parents": ["evt-arrival"]},
-            {"id": "evt-notebook", "kind": "twist", "fabula_time": 3,
+            {"id": "evt-notebook", "kind": "climax", "fabula_time": 3,
              "syuzhet_order": 2, "causal_parents": ["evt-clerk"]},
         ]}, indent=2))
     write(root, "series/bible/threads/obligations.json", json.dumps({
@@ -227,10 +232,18 @@ and trusts paper only when she can check its arithmetic herself. She still carri
                          "at": "book-01/ch-01", "holder_id": "char-elena"}],
     }, indent=2))
     specs = {}
+    beat_types = {"ch-01": "inciting", "ch-02": "escalation", "ch-03": "climax"}
     for ch, scene, pov, target, dialogue, prose in CHAPTERS:
         spec_rel = f"books/book-01/planning/{ch}/{scene}.yaml"
+        waiver = (
+            "opening_waiver:\n"
+            "  approved_by: example-author\n"
+            "  reason: Legacy 3-chapter demo fixture starts in medias res at Elena's arrival\n"
+            if ch == "ch-01" else ""
+        )
         write(root, spec_rel,
               f"id: {scene}\ncoordinate: book-01/{ch}\npov_character_id: {pov}\n"
+              f"beat_type: {beat_types[ch]}\n{waiver}"
               f"goal: Advance the ledger mystery one irreversible step\n"
               f"conflict: The town's paper record contradicts itself\n"
               f"outcome: Elena commits further than she intended\n"
