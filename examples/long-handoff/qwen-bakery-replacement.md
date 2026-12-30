@@ -1,0 +1,1 @@
+Ada had already told Nell to keep the key, and Nell still held it. Ada let her hands rest on the counter, her fingers instinctively tracing the edges of the tray. "Thank you for your trust, Nell," Ada said, her voice soft. Nell nodded, her eyes reflecting gratitude.

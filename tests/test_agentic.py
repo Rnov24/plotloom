@@ -259,3 +259,26 @@ def test_physical_sequence_reaches_writer_and_continuity_auditor(tmp_path):
     assert any("physical step 1" in item for item in validate_scene(current, path)["problems"])
     with pytest.raises(ValueError, match="physical step 1"):
         make_packet(tmp_path, "scene-writer", scene_rel, path.name)
+
+
+def test_length_repair_packet_reports_measured_deficit(tmp_path):
+    scene = tmp_path / DRAFT1
+    scene.parent.mkdir(parents=True)
+    scene.write_text("She set down the tray.")
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"target_words": 180}))
+    packet = make_packet(tmp_path, "scene-writer", DRAFT1, spec.name,
+                         problems={"issues": []})
+    guidance = packet["length_instruction"]
+    assert "5 words" in guidance
+    assert "153–207 words" in guidance
+    assert "at least 148 words" in guidance
+
+
+def test_physical_sequence_rejects_changing_preserved_state():
+    from plotloom.validators import physical_sequence_problems
+
+    sequence = {"entry": {"seal": "intact"}, "steps": [
+        {"action": "Open envelope", "preserves": ["seal"], "sets": {"seal": "broken"}}
+    ], "exit": {}}
+    assert physical_sequence_problems(sequence) == ["physical step 1 changes preserved state 'seal'"]

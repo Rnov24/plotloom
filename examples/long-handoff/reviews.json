@@ -1,0 +1,46 @@
+{
+  "qwen-bakery": {
+    "issues": [
+      {
+        "evidence": "The tray's weight shifted in her hands",
+        "revision_goal": "Place the shift in weight during the crossing. After the tray touches the counter, Ada feels her hands empty. Add a short exchange while Nell works the key so the new words develop their relationship."
+      }
+    ]
+  },
+  "llama-bakery": {
+    "issues": [
+      {
+        "evidence": "As they entered the bakery",
+        "revision_goal": "Show one crossing. Ada carries the tray all the way to the counter while Nell holds the door from outside."
+      },
+      {
+        "evidence": "its contents spilling out",
+        "revision_goal": "The hot tray reaches the counter level, and Nell keeps the key. Cut the extra hesitation and duplicated movement. End with a complete sentence after Ada sets the tray down."
+      }
+    ]
+  },
+  "qwen-archive": {
+    "issues": [
+      {
+        "evidence": "Sami's grip on the envelope loosened, and he let it go",
+        "revision_goal": "Sami releases the envelope exactly once, into Jo's hand before she files it. When the drawer closes, his hands are already empty."
+      },
+      {
+        "evidence": "who had a moment to hesitate",
+        "revision_goal": "Develop the exchange before the handoff. Sami specifies that the envelope must remain sealed. Jo waits for him to decide. Develop Sami's reaction after the drawer closes without touching the letter again."
+      }
+    ]
+  },
+  "llama-archive": {
+    "issues": [
+      {
+        "evidence": "As she opened her hand, awaiting the envelope, Sami's grip on it tightened.",
+        "revision_goal": "Jo's empty hand is already out. The envelope stays flat on the desk until Sami lifts it. Give him one pause, one pickup and one transfer."
+      },
+      {
+        "evidence": "Jo's hand slid into the drawer",
+        "revision_goal": "Show Jo setting the envelope in the drawer and withdrawing her hand before closing it. Keep the seal intact. Cut repeated hesitation, repeated descriptions of the seal and invented familiarity."
+      }
+    ]
+  }
+}

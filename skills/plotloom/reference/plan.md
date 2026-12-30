@@ -48,6 +48,8 @@ context_tokens: 2400
 For a scene where physical order matters, add a short physical_sequence.
 Use consistent names for positions, custody and access. Each step gives
 an on-page action, any conditions it requires and the state it changes.
+Use preserves for state that must hold throughout a move, such as
+a sealed envelope or an object that stays in someone's hands.
 Entry comes from the actual preceding prose, or from the new place and
 time after an intentional cut. Use only information safe for this POV.
 

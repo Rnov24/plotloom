@@ -1,0 +1,20 @@
+[
+  {
+    "name": "qwen-archive",
+    "source": "qwen-archive-retry.md",
+    "anchor": "Sami left the sealed envelope on the desk and turned to Jo. \"I think you should keep it sealed, Jo. Do you want to wait a minute?\" Jo's eyes met Sami's, and he could see the hesitation in her. \"If you need a moment,\" he said softly, his hands fidgeting slightly.",
+    "prompt": "Write 100 to 125 words in two paragraphs, close third person past tense, as the opening of an archive scene. Sami and archivist Jo are at the desk. The sealed envelope stays flat on the desk throughout this opening. Jo is a woman and her empty hand is already out. Sami asks her to keep the seal intact. Jo asks whether he wants another moment. The letter is his only copy. Develop the difficulty of parting with it through their dialogue and what Sami does with his empty hands. End with Jo still waiting and Sami deciding to let go. The next passage already shows him picking up the envelope, so stop before he moves it."
+  },
+  {
+    "name": "qwen-bakery",
+    "source": "qwen-bakery-after.md",
+    "anchor": "As Ada set the tray on the counter, her relief at the door being unlocked was mixed with a twinge of pride in her own steadiness. Nell kept the key, her hand holding it lightly, ready to unlock again if needed. The tray's weight shifting in her hands had forced Ada to acknowledge her own strength, and she felt a moment of gratitude for Nell's help, though she still disliked needing it.",
+    "prompt": "Write a 50 to 65 word final paragraph for a bakery scene, close third person past tense from Ada. The tray is already on the counter. Ada has already told Nell to keep the key, and Nell still has it. Nobody moves the tray or transfers the key again. Let Ada discover what her empty hands can do now. Give her one brief line about the favor to Nell and one specific, ordinary response from Nell. End there."
+  },
+  {
+    "name": "llama-archive",
+    "source": "llama-archive-after.md",
+    "anchor": "Jo's hand slid into the drawer, the envelope settling into its dark recesses. With a soft click, the drawer shut, enveloping the envelope in darkness.",
+    "prompt": "Replace the closing action of a scene in 18 to 26 words. Jo already holds the envelope. Write two sentences in past tense. She sets the sealed envelope in the open drawer, takes her hand out, then shuts the drawer. All three actions must appear in that order. End with the drawer shut. Only the two sentences."
+  }
+]

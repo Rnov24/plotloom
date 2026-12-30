@@ -49,6 +49,18 @@ For each queued scene:
    set of actionable issues. Include quoted strengths the fix should
    preserve. Pass `{"issues": [...], "strengths": [...]}` through
    `packet ... --problems <brief.json>` for focused revision.
+   For an underlength draft, send the packet's measured word deficit
+   and range. Expand the pressure, choice and consequence within the
+   established scene. For a continuity error, quote the first break
+   and follow the same person or object through the revision. Recheck
+   the complete result for both length and continuity. If the first repair
+   repeats the broken beat, use REWRITE with a compact beginning, middle and
+   ending. Give each span a purpose and an approximate share of the target.
+   Restate the exact point past which the object cannot change hands again.
+   If the rest of the draft works, ask for a replacement passage instead.
+   Give the passage's entry and exit states and a word allowance for the
+   span. Replace one exact, unique anchor in a working copy. Reread both
+   seams, then validate the complete scene before ingesting.
    Check that each repair replaces the affected beat instead of adding
    a second version after it. Before structural freeze, if a broken
    opening state or pervasive instruction echo makes the draft unusable,

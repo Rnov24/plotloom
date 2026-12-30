@@ -32,7 +32,9 @@ from .epistemic import load_ledger
 from .frontmatter import read_markdown
 from .indexer import book_of, coordinate_of
 from .revision import _set_entry, queue_entry
-from .validators import _schema_problems, physical_sequence_problems, validate_continuity
+from .validators import (
+    _schema_problems, physical_sequence_problems, scene_word_bounds, validate_continuity,
+)
 
 ROLES = {
     "scene-writer": {
@@ -167,11 +169,20 @@ def make_packet(root: Path, role: str, scene_rel: str,
         packet["ingest_command"] = f"plotloom ingest . {role} {scene_rel} <result.md>"
         packet["drafting_steps"] = [*DRAFTING_STEPS, STORY_END if final else CONTINUATION]
         if sequence:
-            actions = " → ".join(step["action"] for step in sequence["steps"])
+            state = dict(sequence["entry"])
+            actions = []
+            for step in sequence["steps"]:
+                action = step["action"]
+                retained = [f"{key} = {state[key]}" for key in step.get("preserves", [])]
+                if retained:
+                    action += f" Throughout this move, keep {', '.join(retained)}."
+                actions.append(action)
+                state.update(step["sets"])
+            action_order = " → ".join(actions)
             packet["physical_sequence_instruction"] = (
                 f"Private staging notes. Entry already established: "
                 f"{json.dumps(sequence['entry'], ensure_ascii=False)}. "
-                f"Action order: {actions} "
+                f"Action order: {action_order} "
                 f"Check the final state: {json.dumps(sequence['exit'], ensure_ascii=False)}. "
                 "Unchanged details need no extra action. Begin with the first new move. "
                 "Write the scene as continuous prose in the requested voice and tense. "
@@ -235,6 +246,27 @@ def make_packet(root: Path, role: str, scene_rel: str,
         if draft_source.exists() and packet.get("revision_action") != "REWRITE":
             _, body = read_markdown(draft_source)
             packet["current_draft"] = body
+        target = spec.get("target_words")
+        if type(target) is int and target > 0:
+            minimum, maximum = scene_word_bounds(target)
+            existing_words = len(packet.get("current_draft", "").split())
+            if existing_words and existing_words < minimum:
+                packet["length_instruction"] = (
+                    f"The draft has {existing_words} words. Deliver a complete revision "
+                    f"of {minimum}–{maximum} words. Add at least {minimum - existing_words} "
+                    "words within the existing scene. Develop the pressure before the "
+                    "choice, a response to it, and the consequence. Keep the established "
+                    "starting positions, action order, and ending. Count the full revision.")
+            else:
+                packet["length_instruction"] = (
+                    f"Deliver {minimum}–{maximum} words. Develop the pressure, choice "
+                    "and consequence in prose. Count the complete scene before returning it.")
+        if sequence and problems is not None:
+            packet["physical_revision_instruction"] = (
+                "Check each reported continuity error against the staging. Replace the "
+                "first contradictory sentence wherever it occurs, then follow the object "
+                "or person forward. Remove any duplicate move or custody jump created by "
+                "the repair. Return the complete revised scene in prose.")
     elif role in ("plot-critic", "continuity-auditor", "voice-critic"):
         _, body = read_markdown(scene_path)
         critic_key = {"plot-critic": "plot",

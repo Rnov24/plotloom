@@ -143,6 +143,8 @@ SCHEMAS: dict[str, dict] = {
                         "type": "object", "required": ["action", "sets"],
                         "properties": {"action": _STR,
                                        "requires": {"type": "object", "additionalProperties": _STR},
+                                       "preserves": {"type": "array", "uniqueItems": True,
+                                                     "items": _STR},
                                        "sets": {"type": "object", "additionalProperties": _STR}}}},
                     "exit": {"type": "object", "additionalProperties": _STR}}},
             "value_shift": {"type": "object", "required": ["before", "after"],

@@ -230,12 +230,22 @@ def physical_sequence_problems(sequence):
             if state.get(key) != expected:
                 problems.append(f"physical step {index} requires {key} = {expected!r}, "
                                 f"found {state.get(key)!r}")
+        for key in step.get("preserves", []):
+            if key not in state:
+                problems.append(f"physical step {index} preserves unknown state {key!r}")
+            elif key in step["sets"] and step["sets"][key] != state[key]:
+                problems.append(f"physical step {index} changes preserved state {key!r}")
         state.update(step["sets"])
     for key, expected in sequence["exit"].items():
         if state.get(key) != expected:
             problems.append(f"physical exit requires {key} = {expected!r}, "
                             f"found {state.get(key)!r}")
     return problems
+
+
+def scene_word_bounds(target: int) -> tuple[int, int]:
+    """Inclusive whole-word bounds for the scene's ±15% tolerance."""
+    return (85 * target + 99) // 100, (115 * target) // 100
 
 
 def validate_scene(path, spec_path=None, withheld_statements=None):
@@ -277,9 +287,11 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
         # Baseline/attachment scenes are exempt from any change-or-cut reading:
         # their job is reader attachment to ordinary life.
         target = spec.get("target_words")
-        if target and not 0.85 * target <= words <= 1.15 * target:
-            problems.append(f"scene is {words} words, outside +/-15% of "
-                            f"target {target}")
+        if type(target) is int and target > 0:
+            minimum, maximum = scene_word_bounds(target)
+            if not minimum <= words <= maximum:
+                problems.append(f"scene is {words} words, outside +/-15% of "
+                                f"target {target}")
         for fact_id in spec.get("withheld_fact_ids", []):
             if fact_id in body:
                 problems.append(f"withheld fact id leaked into prose: {fact_id}")
