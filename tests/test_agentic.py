@@ -7,6 +7,7 @@ import pytest
 
 from plotloom import proposals
 from plotloom.agents import ROLES, ingest_result, make_packet
+from plotloom.cli import main
 from plotloom.scaffold import init_workspace
 
 DRAFT1 = "books/book-01/drafts/ch-01/sc-01-arrival.md"
@@ -45,12 +46,85 @@ def test_writer_packet_pov_filtered_no_secret(ws):
     assert "series/locked/**" in packet["forbidden_paths"]
 
 
+def test_writer_revision_packet_carries_voice_and_previous_scene(tmp_path, capsys):
+    init_workspace(tmp_path)
+    capsys.readouterr()
+    style = tmp_path / "craft/style-sheet.md"
+    style.write_text("Mara notices workmanship before faces.")
+    profile = tmp_path / "craft/voice-profile.json"
+    profile.write_text(json.dumps({"anchors": ["He had used the good hinge."]}))
+    draft_dir = tmp_path / "books/book-01/drafts/ch-01"
+    draft_dir.mkdir(parents=True)
+    scenes = {
+        "sc-01-door.md": "The key caught on the last tooth.",
+        "sc-01-door-round0.md": "Discarded ending.",
+        "sc-02-hall.md": "Current scene.",
+        "sc-03-kitchen.md": "Later scene.",
+    }
+    for name, prose in scenes.items():
+        (draft_dir / name).write_text(prose)
+    issues = [{"location": "opening", "evidence": "Current scene.",
+               "problem": "Show what Mara does after the key catches."}]
+    issue_file = tmp_path / "revision.json"
+    issue_file.write_text(json.dumps(issues))
+    assert main(["packet", str(tmp_path), "scene-writer",
+                 "books/book-01/drafts/ch-01/sc-02-hall.md",
+                 "--problems", str(issue_file)]) == 0
+    packet = json.loads(capsys.readouterr().out)
+    assert packet["author_craft"] == {
+        "style_sheet": style.read_text(),
+        "voice_anchors": ["He had used the good hinge."],
+    }
+    assert packet["drafting_steps"]
+    assert packet["problems_to_fix"] == issues
+    assert packet["current_draft"].strip() == scenes["sc-02-hall.md"]
+    context = packet["context_pack"]
+    assert scenes["sc-01-door.md"] in context
+    for name in ("sc-01-door-round0.md", "sc-02-hall.md", "sc-03-kitchen.md"):
+        assert scenes[name] not in context
+
+
 def test_critic_packet_blinded_and_isolated(ws):
     packet = make_packet(ws, "plot-critic", RAW3)
     assert "scene_text_blinded" in packet
     assert "continuity" not in packet["mandate"].lower() or True
     # No other critic output, no frontmatter metadata
     assert "status: accepted" not in packet["scene_text_blinded"]
+
+
+def test_editorial_brief_round_trip(ws, tmp_path, capsys):
+    capsys.readouterr()
+    spec = ws / SPEC1
+    with spec.open("a") as stream:
+        stream.write('\ncreative_direction: Elena counts the fees aloud.\n'
+                     'reader_effect:\n  leaving: Wonder who changed the fees.\n')
+    positioning = ws / "craft/positioning-brief.json"
+    positioning.write_text(json.dumps({"reader_promise": "Family loyalty under pressure."}))
+    critic = make_packet(ws, "voice-critic", DRAFT1)
+    quote = critic["scene_text_blinded"].splitlines()[0]
+    assert "strengths" in critic["output_contract"]
+    assert "style_guidance" in critic
+    review = ingest_result(ws, "voice-critic", DRAFT1, {
+        "strengths": [{"evidence": quote, "effect": "Grounds the return in place."}],
+        "reader_response": "The reader is waiting to see why Elena came back.",
+        "issues": [{"severity": "major", "category": "orientation",
+                    "location": "opening", "evidence": quote,
+                    "reader_impact": "The return has no immediate purpose.",
+                    "revision_goal": "Orient the reader to Elena's task."}],
+    })
+    assert review["ok"]
+    assert review["issues"][0]["revision_goal"] == "Orient the reader to Elena's task."
+    assert review["reader_response"].startswith("The reader")
+    brief = tmp_path / "brief.json"
+    brief.write_text(json.dumps({"issues": review["issues"], "strengths": review["strengths"]}))
+    assert main(["packet", str(ws), "scene-writer", DRAFT1,
+                 "--spec", SPEC1, "--problems", str(brief)]) == 0
+    writer = json.loads(capsys.readouterr().out)
+    assert writer["passages_to_preserve"] == review["strengths"]
+    assert writer["problems_to_fix"] == review["issues"]
+    assert writer["scene_spec"]["creative_direction"] == "Elena counts the fees aloud."
+    assert writer["scene_spec"]["reader_effect"]["leaving"] == "Wonder who changed the fees."
+    assert writer["author_craft"]["reader_promise"] == "Family loyalty under pressure."
 
 
 def test_ingest_writer_writes_draft_and_counts_rounds(ws):
@@ -85,3 +159,20 @@ def test_ingest_rejects_uncited_consolidator(ws):
         {"op": "ADD", "kind": "fact", "fact_id": "fact-invented",
          "statement": "Invented", "source_chunk_id": "elsewhere.md#c000"}]})
     assert not bad["ok"]
+
+
+def test_story_end_changes_writer_and_blinded_reviews(ws):
+    spec = ws / SPEC1
+    original = spec.read_text()
+    continuing = make_packet(ws, "scene-writer", DRAFT1, SPEC1)
+    assert "continuing scene" in continuing["drafting_steps"][-1]
+    spec.write_text(original + "\nstory_end: true\nreader_effect:\n  leaving: Secret expectation\n")
+    final = make_packet(ws, "scene-writer", DRAFT1, SPEC1)
+    assert "ends the work" in final["drafting_steps"][-1]
+    assert "continuing scene" not in " ".join(final["drafting_steps"])
+    for role in ("plot-critic", "voice-critic"):
+        packet = make_packet(ws, role, DRAFT1, SPEC1)
+        assert "final scene" in packet["mandate"]
+        assert "Secret expectation" not in json.dumps(packet)
+        assert "scene_spec" not in packet
+        assert "final scene" not in make_packet(ws, role, DRAFT1)["mandate"]

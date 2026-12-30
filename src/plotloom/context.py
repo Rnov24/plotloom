@@ -8,6 +8,7 @@ trimmed, retrieval is trimmed first.
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 
 from .epistemic import belief_slice, item_state_at, load_ledger
@@ -39,7 +40,8 @@ def static_prefix(root: Path, pov_character_id: str) -> str:
 
 
 def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
-             max_tokens: int = 32000, tail_scenes: int = 1) -> dict:
+             max_tokens: int = 32000, tail_scenes: int = 1, *,
+             before_scene: str | None = None) -> dict:
     """Assemble bounded POV context (prefix, beliefs, dynamic, tail)."""
     root = Path(root)
     prefix = static_prefix(root, pov_character_id)
@@ -54,10 +56,15 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
     # epistemic channel.
     chunks = [c for c in chunks
               if not c["path"].endswith("state-ledger.json")
-              and "/planning/" not in c["path"]]
+              and "/planning/" not in c["path"]
+              and (not before_scene or (
+                   coord_key(c["coordinate"]) < coord_key(before_scene)
+                   and not re.search(r"-round\d+\.md$", c["path"])))]
     chunks.sort(key=lambda c: coord_key(c["coordinate"]))  # chronological
 
-    tail = _tail(root, at, tail_scenes)
+    tail = _tail(root, at, tail_scenes, before_scene)
+    if tail and before_scene:
+        tail = "## Previous scene ending (manuscript context)\n" + tail
     book = book_of(at)
     chapter = at.split("/")[1] if "/" in at else ""
     item_lines = []
@@ -114,20 +121,27 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
     }
 
 
-def _tail(root: Path, at: str, n: int) -> str:
+def _tail(root: Path, at: str, n: int, before_scene: str | None = None) -> str:
     """Verbatim tail of the most recent accepted/draft scenes <= at."""
-    candidates = []
+    if n <= 0:
+        return ""
+    candidates = {}
     book = book_of(at)
     for base in (f"books/{book}/raw", f"books/{book}/drafts"):
         for path in sorted((root / base).rglob("sc-*.md")):
+            if before_scene and re.search(r"-round\d+$", path.stem):
+                continue
             rel = str(path.relative_to(root))
             from .indexer import coordinate_of
             coord = coordinate_of(rel)
             if coord and coord_leq(coord, at):
-                candidates.append((coord_key(coord), path))
-    candidates.sort(key=lambda x: x[0])
+                key = coord_key(coord)
+                if before_scene and key >= coord_key(before_scene):
+                    continue
+                # In writer packets prefer accepted prose at the same coordinate.
+                candidates.setdefault((key, "" if before_scene else str(path)), path)
     parts = []
-    for _, path in candidates[-n:]:
+    for _, path in sorted(candidates.items())[-n:]:
         _, body = read_markdown(path)
         parts.append(body[-1600:])  # trailing ~400 words verbatim
     return "\n\n".join(parts)

@@ -1,0 +1,26 @@
+{
+  "model": "Qwen2.5-3B-Instruct",
+  "finish": "stop",
+  "usage": {
+    "completion_tokens": 269,
+    "prompt_tokens": 514,
+    "total_tokens": 783,
+    "prompt_tokens_details": {
+      "cached_tokens": 258
+    }
+  },
+  "seed": 83,
+  "temperature": 0.65,
+  "condition": "new",
+  "words": 211,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You write original novel prose. Apply the craft guidance to the story brief. Begin in the scene. Return only the complete opening, without a title, notes, or Markdown headings."
+    },
+    {
+      "role": "user",
+      "content": "Write the opening of a harbor mystery in close third person, past tense, from Elena's point of view. Aim for 250\u2013300 words of continuous novel prose.\n\nElena and her brother Tomas share the Wren, a working fishing boat. Their plan this morning is to leave on the tide. Tomas pays harbor dues early, even when money is tight. A stamped receipt for this week's dues is aboard. The harbor impounds the Wren for allegedly unpaid dues. End when Elena takes the receipt toward the dues office to challenge the claim. Nobody knows yet why the harbor says the bill is unpaid. Keep the mystery, the ordinary work, and the siblings' relationship in proportion. Use restrained dialogue and concrete details.\n\nBefore locking the plan, walk through the opening and one major turn. Show whose routine the reader comes to care about, which world rule affects their choices, what earlier action makes the turn possible, and what its aftermath changes. Keep a baseline or attachment beat before the inciting node unless the author records an opening waiver.\n\n1. Give the protagonist something to do today. Choose an ordinary\n   action in this character's world that lets the reader see a skill,\n   habit, or blind spot. Give the action a small immediate stake.\n2. Put one relationship to work. Let two people make a request, keep\n   a promise, disagree, or trade a favor. Show what one expects from\n   the other and give the other person a reason to respond in their\n   own way. A short exchange can carry the setup.\n3. Find the point of contact with the disruption. Identify what it\n   interrupts, takes away, or makes newly possible. An outside event\n   can arrive by chance. Its effect should still be legible through\n   a routine, obligation, or place the reader has encountered.\n4. Give the protagonist a first response shaped by what they know.\n   Let them try their usual approach, adjust it, or refuse to use it.\n   Show how their response changes a cost, a relationship, or their\n   options. End the opening act when that change gives the next\n   section a direction. A quiet commitment can do this.\n\nWrite the complete opening now. Let the required final action happen on the page."
+    }
+  ]
+}

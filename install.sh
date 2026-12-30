@@ -1,11 +1,11 @@
 #!/bin/sh
 # Plotloom plug-and-play install into the current project.
-# Usage: ./install.sh [claude|codex|all]
+# Usage: ./install.sh [claude|codex|agents|all]
 set -eu
 TARGET="${1:-all}"
 if ! command -v plotloom >/dev/null 2>&1; then
-  echo "plotloom CLI not found. Install: pip install plotloom" >&2
-  echo "From this repo: pip install -e ." >&2
+  echo "Plotloom CLI missing. From the source checkout, run python -m pip install ." >&2
+  echo "Activate that Python environment before running this script." >&2
   exit 1
 fi
 plotloom install . --target "$TARGET"

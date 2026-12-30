@@ -21,8 +21,8 @@ Excludes: drafting scenes, editing prose, canon changes.
 - craft/positioning-brief.json if present
 
 ## Procedure
-1. Interview for protagonist, wound, and central conflict; do not invent silently.
-2. Draft 2-3 causally grounded premise forks; let the author pick (HITL Tier 1).
+1. Start with the author's premise and identify whose ordinary life is disrupted, what they stand to lose, and what kind of experience the book promises.
+2. When the premise is open, offer 2-3 forks that differ in whose choice drives the story, what makes it costly, or what the ending could resolve. Let the author pick. If the premise is settled, develop it in place.
 3. Write books/book-01/planning/premise-contract.json.
 4. Run scripts/validate_premise.py; fix until it passes.
 

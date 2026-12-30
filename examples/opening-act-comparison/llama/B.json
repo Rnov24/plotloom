@@ -1,0 +1,26 @@
+{
+  "model": "Llama-3.2-3B-Instruct",
+  "finish": "stop",
+  "usage": {
+    "completion_tokens": 339,
+    "prompt_tokens": 297,
+    "total_tokens": 636,
+    "prompt_tokens_details": {
+      "cached_tokens": 276
+    }
+  },
+  "seed": 83,
+  "temperature": 0.65,
+  "condition": "old",
+  "words": 269,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You write original novel prose. Apply the craft guidance to the story brief. Begin in the scene. Return only the complete opening, without a title, notes, or Markdown headings."
+    },
+    {
+      "role": "user",
+      "content": "Write the opening of a harbor mystery in close third person, past tense, from Elena's point of view. Aim for 250\u2013300 words of continuous novel prose.\n\nElena and her brother Tomas share the Wren, a working fishing boat. Their plan this morning is to leave on the tide. Tomas pays harbor dues early, even when money is tight. A stamped receipt for this week's dues is aboard. The harbor impounds the Wren for allegedly unpaid dues. End when Elena takes the receipt toward the dues office to challenge the claim. Nobody knows yet why the harbor says the bill is unpaid. Keep the mystery, the ordinary work, and the siblings' relationship in proportion. Use restrained dialogue and concrete details.\n\nBefore locking the plan, walk through the opening and one major turn. Show whose routine the reader comes to care about, which world rule affects their choices, what earlier action makes the turn possible, and what its aftermath changes. Keep a baseline or attachment beat before the inciting node unless the author records an opening waiver.\n\nWrite the complete opening now. Let the required final action happen on the page."
+    }
+  ]
+}

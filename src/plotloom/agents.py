@@ -25,6 +25,7 @@ import yaml
 from . import proposals
 from .consolidator import _apply, _validate_ops, slice_ledger_for_scene
 from .context import assemble
+from .craft import CONTINUATION, DRAFTING_STEPS, EDITORIAL_REVIEW, ENDING_REVIEW, STORY_END
 from .critic import CRITICS, blind
 from .editorial import MAX_CHURN, MAX_REVISIONS, check_line_edit
 from .epistemic import load_ledger
@@ -134,7 +135,8 @@ Rules that never bend:
 
 
 def make_packet(root: Path, role: str, scene_rel: str,
-                spec_rel: str | None = None, problems: list | None = None) -> dict:
+                spec_rel: str | None = None,
+                problems: list | dict | None = None) -> dict:
     """Build a bounded, self-contained delegation packet for a role."""
     if role not in ROLES:
         raise ValueError(f"unknown role {role}; choose from {sorted(ROLES)}")
@@ -150,11 +152,29 @@ def make_packet(root: Path, role: str, scene_rel: str,
         "output_contract": ROLES[role]["output"],
         "ingest_command": f"plotloom ingest . {role} {scene_rel} <result.json>",
     }
+    spec = {}
+    if spec_rel and role in ("scene-writer", "plot-critic", "voice-critic"):
+        spec = yaml.safe_load((root / spec_rel).read_text(encoding="utf-8")) or {}
+    final = spec.get("story_end") is True
     if role == "scene-writer":
-        spec = {}
+        packet["ingest_command"] = f"plotloom ingest . {role} {scene_rel} <result.md>"
+        packet["drafting_steps"] = [*DRAFTING_STEPS, STORY_END if final else CONTINUATION]
+        guidance = {}
+        style_sheet = root / "craft/style-sheet.md"
+        if style_sheet.is_file():
+            guidance["style_sheet"] = style_sheet.read_text(encoding="utf-8").strip()
+        voice_profile = root / "craft/voice-profile.json"
+        if voice_profile.is_file():
+            profile = json.loads(voice_profile.read_text(encoding="utf-8"))
+            guidance["voice_anchors"] = profile.get("anchors", [])
+        positioning = root / "craft/positioning-brief.json"
+        if positioning.is_file():
+            promise = json.loads(positioning.read_text(encoding="utf-8")).get("reader_promise")
+            if isinstance(promise, str) and promise.strip():
+                guidance["reader_promise"] = promise
+        packet["author_craft"] = guidance
         pov = "char-protagonist"
         if spec_rel:
-            spec = yaml.safe_load((root / spec_rel).read_text(encoding="utf-8")) or {}
             pov = spec.get("pov_character_id", pov)
             packet["scene_spec"] = spec
         flags = spec.get("craft_flags", {}) or {}
@@ -165,14 +185,23 @@ def make_packet(root: Path, role: str, scene_rel: str,
             skills.append("emotional-storytelling")
         packet["skills"] = skills[:3]
         ctx = assemble(root, pov, coordinate,
-                       query=spec.get("goal", ""))
+                       query=spec.get("goal", ""),
+                       before_scene=coordinate_of(scene_rel))
         packet["user_turn_anchor"] = ctx.get("user_turn_anchor", "")
         packet["context_pack"] = ctx["context"]
         packet["context_meta"] = {k: ctx[k] for k in
                                   ("prefix_sha256", "estimated_tokens",
                                    "belief_facts")}
-        if problems:
-            packet["problems_to_fix"] = problems
+        if problems is not None:
+            brief = problems if isinstance(problems, dict) else {"issues": problems}
+            issues = brief.get("issues")
+            strengths = brief.get("strengths", [])
+            if not isinstance(issues, list) or not _valid_strengths(strengths):
+                raise ValueError("Expected an issues array or an object with issues and optional strengths")
+            if issues:
+                packet["problems_to_fix"] = issues
+            if strengths:
+                packet["passages_to_preserve"] = strengths
         if scene_path.exists():
             _, body = read_markdown(scene_path)
             packet["current_draft"] = body
@@ -183,6 +212,28 @@ def make_packet(root: Path, role: str, scene_rel: str,
                       "voice-critic": "voice"}[role]
         packet["mandate"] = CRITICS[critic_key]
         packet["scene_text_blinded"] = blind(body)
+        if role in ("plot-critic", "voice-critic"):
+            packet["mandate"] += " " + EDITORIAL_REVIEW
+            if final:
+                packet["mandate"] += " " + ENDING_REVIEW
+            contract = packet["output_contract"]
+            issue = {**contract["issues"][0], "reader_impact": "<likely effect>",
+                     "revision_goal": "<desired effect>"}
+            packet["output_contract"] = {
+                "issues": [issue],
+                "strengths": [{"evidence": "<verbatim quote>",
+                               "effect": "<what to preserve and why>"}],
+                "reader_response": ("<evidenced final impression>" if final else
+                                    "<evidenced impression of what carries forward>"),
+            }
+        if role == "voice-critic":
+            sheet = root / "craft/style-sheet.md"
+            if sheet.is_file():
+                packet["style_guidance"] = blind(
+                    read_markdown(sheet)[1])
+                packet["mandate"] += (
+                    " Form a first impression from the scene, then use the "
+                    "style guidance to distinguish intended choices from drift.")
         if role == "continuity-auditor":
             sliced = slice_ledger_for_scene(root, scene_rel, coordinate)
             packet["known_facts"] = [
@@ -273,11 +324,23 @@ def _ingest_consolidator(root, scene_rel, coordinate, result):
     return {"ok": staged["ok"], "staged": staged.get("proposal")}
 
 
+def _valid_strengths(strengths):
+    return isinstance(strengths, list) and all(
+        isinstance(item, dict) and all(
+            isinstance(item.get(field), str) and item[field].strip()
+            for field in ("evidence", "effect"))
+        for item in strengths)
+
+
 def _ingest_critic(root, role, scene_rel, result):
     """Schema-validate critic issues into the editorial tracker."""
     raw = result.get("issues")
     if not isinstance(raw, list):
         return {"ok": False, "problems": ["result has no issues list"]}
+    strengths = result.get("strengths", [])
+    response = result.get("reader_response", "")
+    if not _valid_strengths(strengths) or not isinstance(response, str):
+        return {"ok": False, "problems": ["invalid strengths or reader_response"]}
     tracker = root / ".harness/editorial_issues.jsonl"
     existing = 0
     if tracker.exists():
@@ -285,6 +348,9 @@ def _ingest_critic(root, role, scene_rel, result):
                         .splitlines() if l.strip()])
     issues, problems = [], []
     for i, item in enumerate(raw):
+        if not isinstance(item, dict):
+            problems.append("each issue must be an object")
+            continue
         issue = {
             "id": f"iss-{role}-{existing + i + 1:03d}",
             "severity": item.get("severity", "note"),
@@ -293,6 +359,9 @@ def _ingest_critic(root, role, scene_rel, result):
             "evidence": item.get("evidence", ""),
             "stet_lock": False, "status": "open",
         }
+        for field in ("reader_impact", "revision_goal"):
+            if field in item:
+                issue[field] = item[field]
         issue["root_cause_id"] = (item.get("root_cause_id") or issue["id"]).lower()
         errs = _schema_problems("editorial-issue", issue)
         if errs:
@@ -308,7 +377,8 @@ def _ingest_critic(root, role, scene_rel, result):
     with tracker.open("a", encoding="utf-8") as fh:
         for issue in issues:
             fh.write(json.dumps(issue, ensure_ascii=False) + "\n")
-    return {"ok": True, "issues": issues,
+    return {"ok": True, "issues": issues, "strengths": strengths,
+            "reader_response": response,
             "serious": sum(1 for i in issues
                            if i["severity"] in ("blocker", "major"))}
 

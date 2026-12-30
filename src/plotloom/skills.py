@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import json
 
+from .craft import CONTINUATION, DRAFTING_STEPS, STORY_END
+
 # id, name, description, trigger, inputs, procedure, outputs, gates, script
 SKILLS = [
     ("SKL-001", "story-ideation",
      "Turn a rough novel idea into a validated premise contract. Use at project start or when the premise changes.",
      "New project, or premise-contract.json missing/invalid.",
      ["author idea (any form)", "craft/positioning-brief.json if present"],
-     ["Interview for protagonist, wound, and central conflict; do not invent silently.",
-      "Draft 2-3 causally grounded premise forks; let the author pick (HITL Tier 1).",
+     ["Start with the author's premise and identify whose ordinary life is disrupted, what they stand to lose, and what kind of experience the book promises.",
+      "When the premise is open, offer 2-3 forks that differ in whose choice drives the story, what makes it costly, or what the ending could resolve. Let the author pick. If the premise is settled, develop it in place.",
       "Write books/book-01/planning/premise-contract.json.",
       "Run scripts/validate_premise.py; fix until it passes."],
      ["planning/premise-contract.json"],
@@ -26,9 +28,11 @@ SKILLS = [
      "Premise validated, or plot flags missing motivation.",
      ["premise-contract.json", "series/bible/characters/ (existing cast)"],
      ["For each major character: wound, lie, want, need, arc type.",
-      "Also define ordinary life, everyday competence, and one relationship shown in action before crisis.",
-      "Add HEXACO distribution, CAPS if-then rules, voice register, prohibitions.",
-      "Seed epistemic_ledger with what they know at story start (and what they falsely believe).",
+      "Ground the wound in a formative cost or lesson suited to the book. Identify a strategy that serves the character in ordinary life and a relationship where the same strategy costs them something.",
+      "Give important supporting characters an aim of their own and a reason to help, resist, or walk away. Show a recurring relationship through an exchange of work, attention, status, favors, or care before the crisis.",
+      "Develop one private pleasure, ambition, embarrassment, or principle that changes a decision on the page. For recurring relationships, track the last exchange that changed trust and the behavior it makes possible next. Place future changes in planning and use evidence from accepted scenes for established history.",
+      "Add HEXACO distribution, CAPS if-then rules, voice register, and prohibitions. Turn labels into observable choices. Try the same request from a trusted person and a stranger, and distinguish how the character responds and speaks to each.",
+      "Seed the epistemic ledger with what they know, suspect, or falsely believe at story start. Put future turning points in the beat sheet, which is kept out of the writer's POV context.",
       "Write series/bible/characters/char-<slug>.md via a proposal if status is canon.",
       "Run scripts/validate_character_ledger.py."],
      ["series/bible/characters/char-*.md"],
@@ -40,9 +44,11 @@ SKILLS = [
      "Define world invariants, places, rules with costs and failure modes. Use post-premise or just-in-time for a scene entity.",
      "Post-ideation setup, or a scene needs a new entity.",
      ["premise-contract.json", "series/locked/world-invariants.json"],
-     ["State each rule with its cost and failure mode (Sanderson).",
+     ["Define the rules that constrain choices in this story. For each invariant, record the rule, who bears its cost, and what happens when it fails. Establish any exception the plot relies on before it resolves a problem.",
       "Keep world-invariants.json under the 1,500-token always-active budget.",
-      "Key places get a lived routine as well as sensory anchors and travel-time constraints.",
+      "For each key place, show how people get through an ordinary day. Pick a routine, a material constraint such as travel time or scarce labor, and someone who controls access. Give people with different stakes different ways to deal with the same rule.",
+      "Choose the first scene where each important rule changes what someone can do. Reveal it through an attempt, a transaction, or a consequence the POV can witness. Keep history and specialist detail in the relevant bible entry for use when the story calls for it.",
+      "For groups that affect the story, plan what they do this week if the protagonist stays home. Link that action to work, resources, custom, or internal disagreement. Reveal its consequences through what reaches the POV.",
       "Run scripts/check_world_budget.py."],
      ["series/locked/world-invariants.json (proposal)", "series/bible/places/loc-*.md"],
      ["Invariants within token budget", "No rule without a cost"],
@@ -51,10 +57,16 @@ SKILLS = [
      "Build the fabula DAG, syuzhet order, beat sheet, and obligations. Use after ideation, character, and world basics.",
      "SKL-001..003 validated (relaxed for purely introspective works).",
      ["premise-contract.json", "character sheets", "world invariants"],
-     ["Lay out event nodes with kind (baseline, attachment, inciting, escalation, aftermath, climax, resolution, other), fabula_time, syuzhet_order, causal_parents.",
+     ["Use references/opening-act.md to plan the opening through the protagonist's first consequential response. In the beat sheet, identify the ordinary behavior, relationship, and stake the disruption changes.",
+      "Lay out event nodes with kind (baseline, attachment, inciting, escalation, aftermath, climax, resolution, other), fabula_time, syuzhet_order, causal_parents.",
       "Opening contract: place a baseline or attachment node before the first inciting node in syuzhet order, showing the protagonist in an ordinary routine, one relationship in action, and the small stake the disruption will break. An inciting, escalation, or climax node may not be first without an author-approved opening_waiver (approved_by, reason) recorded in plot-graph.json—a waiver is the author's explicit choice, never the agent's convenience. The contract is order, not a fixed word count (a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words).",
       "Check the DAG is acyclic and every node is reachable from a root node.",
-      "Register Chekhov obligations; at most 4 active subplots per arc.",
+      "For a novel, follow each thread across the middle in reading order. Note who acted offstage, where the reader last saw the thread, and how its return alters the main action or our reading of it. At the end of each arc, compare promised and delivered changes. Reserve room for the consequences of the climax before closing the volume.",
+      "For each major turn, use the beat sheet to name the earlier choice or condition that makes it possible, what changes at the turn, and which later choice it affects. Escalate by changing the available options, the cost of a choice, or what the reader understands. Let consequential turns have an aftermath.",
+      "Give each major payoff an earlier setup with a purpose in its own scene. Revisit the setup only if the return changes its meaning, raises its cost, or gives the reader needed evidence. Register formal obligations with setup_at, target_payoff_window, and camouflage_function where relevant. Keep within the existing obligation cap.",
+      "Trace the turning points backward from the ending. If a decisive choice, reveal, or exception needs a missing prerequisite, put it in an earlier scene. Merge or cut beats that repeat the same pressure and result. Preserve quiet beats that deepen attachment, provide recovery, or change what the reader notices.",
+      "Across adjacent beats, check for repeated scene functions and emotional intensity. Vary among discovery, competence, intimacy, negotiation, aftermath, and other functions that serve this book. Track what the reader has grounds to expect and where the promise changes or pays off.",
+      "Group beats that belong in one scene into a scene spec. Use the initial beat_type for a one-shot and mark the final scene of a complete work with story_end: true. Use goal for the POV's immediate aim, conflict for the specific friction, and outcome for the local change that carries forward. Include only the setup or payoff the writer can portray at that point.",
       "Run scripts/validate_plot_dag.py."],
      ["planning/plot-graph.json", "planning/beat-sheet.json", "series/bible/threads/obligations.json"],
      ["Acyclic causal DAG",
@@ -64,9 +76,14 @@ SKILLS = [
     ("SKL-005", "scene-writing",
      "Draft one scene in a single unified pass from its scene spec and bounded POV context. Use per queued scene.",
      "Scene spec queued in .harness/scene_queue.json.",
-     ["scene-spec YAML", "assembled Tier 0 context (plotloom context)"],
+     ["scene-spec YAML", "bounded POV context and preceding scene ending",
+      "author style sheet and approved voice anchors if available",
+      "current draft and evidenced issues for revision"],
      ["Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).",
-      "Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words. Opening exception: the first scene of a book or new arc grounds the reader in ordinary life and relationship before the major problem lands (order, not a fixed word count—a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words). A baseline or attachment scene changes what the reader knows and cares about, which counts as change.",
+      "For a pivotal beat, use references/creative-selection.md to test distinct ways of staging it before drafting. Record the selected local action in creative_direction and the intended response in reader_effect when useful.",
+      "Honor the opening contract. For the first scene of a book or arc, ground the reader in ordinary life and a relationship before the major problem lands, unless the author explicitly waives it. Let the pace suit the book.",
+      *DRAFTING_STEPS,
+      "When story_end is true, follow this ending guidance. " + STORY_END + " " + CONTINUATION,
       "Never reveal a withheld_fact_id or anything outside Belief[POV].",
       "Write drafts/ch-XX/sc-YY-<slug>.md; append the scene delta to the scratchpad.",
       "Run scripts/check_scene_card_compliance.py with --spec <spec>."],
@@ -79,7 +96,7 @@ SKILLS = [
      "dialogue_dominant scene, or standalone dialogue audit.",
      ["draft scene", "character voice registers"],
      ["Each exchange must change information, power, or relationship; low-stakes exchanges that build attachment or reveal routine are exempt from change-or-cut.",
-      "Anchor lines in physical beats; cut on-the-nose exposition.",
+      "Use a gesture when it changes how a line reads or clarifies who acts. Let a quick exchange run without stage directions when voices are clear.",
       "Check each speaker against voice_register and prohibitions."],
      ["dialogue audit notes / conditional reference sheet"],
      ["No standalone dialogue rewrite detached from beats"],
@@ -89,7 +106,7 @@ SKILLS = [
      "high_emotion scene, or flat-climax audit.",
      ["scene spec appraisal vector", "character psych engine"],
      ["Name the appraisal (goal relevance, congruence, agency, coping, norm fit).",
-      "Ground emotion in specific sensory detail, not emotion labels.",
+      "Use the language of this POV. Try direct admission, sensory detail, or avoidance and keep what reveals the most here.",
       "Vary intensity across the full range, including low intensity; warm or neutral ordinary beats are allowed and required for contrast."],
      ["emotion audit notes / conditional reference sheet"],
      ["No plot-structure changes from this skill"],
@@ -98,7 +115,8 @@ SKILLS = [
      "One polish pass on a fresh scene draft for rhythm and clarity without changing outcomes. Use right after scene-writing, round 0 only.",
      "Completed SKL-005 draft, revision_round == 0.",
      ["draft scene", "craft/style-sheet.md", "voice profile"],
-     ["Tighten rhythm, cut filler, keep dialect and free indirect discourse intact.",
+     ["Use references/rhythm.md to read across paragraph breaks. Clarify whose perception or action carries each transition and vary sentence length where pace or emphasis calls for it.",
+      "Cut explanation that repeats an earned effect. Preserve purposeful repetition, dialect, free indirect discourse, and unusual phrases supported by the author's voice anchors.",
       "Do not add characters or change plot outcomes.",
       "One pass only; further changes go through editorial skills."],
      ["polished draft scene"],
@@ -120,7 +138,9 @@ SKILLS = [
      "Chapter or arc draft complete.",
      ["drafts/ or raw/ prose", "obligations", "state ledger"],
      ["Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).",
-      "Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author).",
+      "Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author). At chapter or arc scale, trace major turns to their earliest visible setup, check which choices changed after a turn, and cite any repeated beats or missing aftermath that weaken the effect.",
+      "For a complete work, compare the first and last paragraphs. Trace the main promise through the middle to its payoff or deliberate ambiguity. Cite the point where a thread stalls or a resolution needs earlier support. Never require another hook at story_end.",
+      "For an opening act, read from the first page through the first consequential response using the review questions in plot-architecture/references/opening-act.md. Check reader-visible evidence of the relationship, the disruption's cost, and why the protagonist takes that next step.",
       "Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.",
       "Scores are diagnostic only; never a bestseller probability."],
      [".harness/editorial_issues.jsonl"],
@@ -131,6 +151,7 @@ SKILLS = [
      "Editorial roadmap flags P1 macro issues, or line editing escalates.",
      ["editorial issues", "plot graph", "drafts"],
      ["Work on branch pass/01-dev; propose MOVE/MERGE/DELETE/SPLIT ops.",
+      "Find the earliest repair for an unearned turn. Check for a missing motive, a world constraint the reader has yet to encounter, or a consequence skipped between scenes. Trace any proposed move through what the POV and reader will know at the new position.",
       "Archive cuts in .harness/cuts_archive.md; honor locked beats.",
       "Re-sync continuity; blind A/B pre vs post (advisory in literary mode).",
       "On HITL approval emit structural-signoff.json with scene hashes."],
@@ -157,6 +178,7 @@ SKILLS += [
      ["Name the persona cluster (commercial or literary) honestly.",
       "List BISAC categories and comp titles that actually comp.",
       "State which tropes are honored, subverted, or refused.",
+      "Write reader_promise in the author's terms. Name the experience the opening offers and what later chapters should develop or deliver. Sanity-check it against the premise and the author's intended genre.",
       "Run scripts/check_positioning.py."],
      ["craft/positioning-brief.json"],
      ["No bestseller probability claims", "Comps must be real books"],
@@ -188,11 +210,12 @@ SKILLS += [
      ["Check the opening re-anchors time, place, and POV quickly; at book or arc starts, openings ground the reader in ordinary life and relationship before they hook with the major problem (order, not a fixed word count).",
       "Check opening-chapter reveal budget: at most one major revelation per opening chapter until attachment is established.",
       "Check recovery pacing: after a crisis chapter, the next chapter carries an aftermath or attachment beat before new major escalation, unless explicitly waived by the author (never agent convenience).",
-      "Check the final paragraph opens a question, threat, or promise (required when craft_flags.serial is true).",
+      "When story_end is true, check the central payoff and final impression even for a serial finale. Otherwise follow the continuing chapter guidance below.",
+      "For continuing chapters, read the ending and identify what the reader carries forward, with a quote and its effect. For a serial chapter, confirm that a pending desire, question, consequence, or promise earns the next installment. Quiet turns qualify when the text gives them weight.",
       "Run scripts/check_hooks.py with --spec <spec>."],
      ["hook audit notes"],
      ["Opening contract enforced at book/ch-01 starts (baseline/attachment before inciting/escalation/climax, or explicit author opening_waiver)",
-      "Serial endings require a hook signal when craft_flags.serial is true",
+      "Serial endings receive an editorial review of what carries forward",
       "No retention guarantees beyond structural gates"],
      "check_hooks.py"),
     ("SKL-017", "writers-room-ensemble",
@@ -230,21 +253,109 @@ answer must change the next line. Space dialogue tags; prefer action
 beats. ECP: every exchange changes information, power, or relation,
 or it is cut—except low-stakes exchanges that build reader attachment
 or reveal ordinary routine, which are exempt from change-or-cut.
-Never let dialogue carry exposition both speakers know.
+When speakers repeat a known fact, give them a reason such as
+accusation, reassurance, or testing a shared memory.
 """},
     "emotional-storytelling": {"sensory-emotion.md": """# Sensory emotion sheet
-Objective correlative: one concrete sensory anchor carries the
-feeling; do not name the emotion after showing it. Appraisal 5-tuple:
+Try a concrete detail the character would notice. Keep a direct
+admission when saying it costs something or changes its meaning. Appraisal 5-tuple:
 goal relevance, congruence, agency, coping potential, norm fit.
 Leerstellen understatement: leave the gap the reader fills; the
-strongest beat is often the unsaid one. Psychic distance: zoom in
-for climax, pull back for aftermath. Contrast and low intensity:
+strongest beat is often the unsaid one. Choose distance for effect. A detached crisis can make the later
+return of ordinary feeling startling. Contrast and low intensity:
 warm or neutral ordinary beats are allowed and required so later
 pressure actually lands; vary intensity across the full range rather
 than holding scenes at constant peak. Anti-cliche: ban stock body
 metaphors (heart pounding, breath caught) unless the voice owns them.
 """},
-    "plot-architecture": {"traditions.md": """# Plot traditions sheet
+    "plot-architecture": {
+        "opening-act.md": """# Opening act
+
+From the first page through the protagonist's first consequential
+response, show what the reader can care about, what disrupts it, and
+what the protagonist does next.
+
+## Plan the sequence
+
+1. Choose what the reader meets first. A place, voice, action, or
+   premise can open the story. Pick a world detail that affects what
+   people can do. Let the protagonist's history shape what they notice.
+   Establish the rest across several beats.
+2. Put one relationship to work. Let two people make a request, keep
+   a promise, disagree, or trade a favor. Show what one expects from
+   the other and give the other person a reason to respond in their
+   own way. A short exchange can carry the setup.
+3. Find the point of contact with the disruption. Identify what it
+   interrupts, takes away, or makes newly possible. Show the first
+   sign the POV sees or hears and what that sign stops them doing.
+   If the event happens elsewhere, show how they learn of it.
+4. Give the protagonist a first response shaped by what they know.
+   Put the evidence or conversation that changes their mind before
+   the choice. If they need an object, show how they get it. Play
+   out their next action and give the next section a direction.
+
+Use the beat sheet to connect setup, disruption, response, and
+consequence. In the scene spec, give the writer the immediate task,
+the visible or audible interruption, and the action that ends the
+scene. Include any handoff the action depends on. Use the graph
+for causal dependencies. Keep future explanations in planning.
+
+Let genre, voice, and reader promise set the pace. A fast opening can show
+trust through one competent exchange under routine pressure. A
+slower opening can let expectations build across several scenes,
+each with a purpose of its own. The Plotloom opening contract puts a
+baseline or attachment beat before the inciting beat unless the
+author approves an `opening_waiver`. If the book opens on the
+disruption, record where the reader will gain the grounding they need.
+
+## Worked revision from The Harbor Ledger
+
+The existing opening tells Elena that Tomas's boat was impounded
+almost immediately. The clerk scene and notebook revelation already
+follow a clear chain of evidence. The weak link is what the siblings
+stand to lose before the impoundment becomes a mystery.
+
+One possible revision opens on a routine payment. Tomas insists on
+paying a small bill early even though he could use the money. Elena
+helps him check the total, and they disagree over which expense can
+wait. The exchange gives his habits a cost and shows why she trusts
+his accounts. When the harbor claims he missed his dues, Elena has
+a specific reason to check the numbers herself. Her questioning of
+the clerk then takes her toward evidence that can change her view
+of her brother. This is a proposed setup, separate from existing canon.
+
+## Review the pages in reading order
+
+- Before the disruption, who is the protagonist in this setting,
+  what are they trying to do, and what makes their approach their own?
+- What has one person come to expect from another? Point to the
+  exchange that establishes it. A label in the plan or a backstory
+  paragraph may leave this expectation unclear on the page.
+- Can you point to what first tells the character that the plan
+  has changed? What does it cost them before they learn why?
+- Why does the protagonist make this particular choice now? Which
+  earlier fact, desire, or habit makes it plausible? What option
+  changes as a result?
+- At each scene break, what question, action, or consequence carries
+  through? Look at the last action on one page and the first action
+  on the next. Name any missing step that forces the reader to guess
+  how the character got there.
+
+Check where people and objects are, who knows what, and whether
+the evidence answers the claim.
+
+Cite the earliest weak link and propose the smallest repair that
+serves the author's pace. Try strengthening an existing exchange,
+moving a prerequisite earlier, or showing a missed reaction before
+adding a whole scene. Name a passage worth preserving when it already
+does useful work. Keep deliberate mysteries open while making the
+protagonist's immediate aim and cost readable. If the reviewer only
+has an excerpt, identify which earlier setup remains unverified.
+
+The plot checker verifies labels and ordering. Judge attachment,
+surprise, and momentum from the pages.
+""",
+        "traditions.md": """# Plot traditions sheet
 3-Act: setup, confrontation, resolution. Freytag: exposition,
 rising, climax, falling, denouement. Kishotenketsu: introduction,
 development, twist, reconciliation (no required conflict). 7-Point:
@@ -253,6 +364,24 @@ resolution. Save the Cat!: 15 beats, catalyst and break-into-two
 early, dark night before finale. TRIPOD proportions: tension,
 revelation, intimacy, pace, obstacle, decision tracked per act.
 Pick one primary tradition per book; mixing is a proposal, not drift.
+
+## Setup and payoff example
+
+- Establish: During evening boarding, Iona quietly adds her sister's name
+  to the crew roll so she can ride home. The favor shows who can
+  travel for free and what the sisters do for each other.
+- Develop: During a flood, the harbor office uses the roll to assign
+  emergency shifts. The same favor now has a cost.
+- Pay off: Iona can correct the roll and expose the favor, or let her
+  sister miss the evacuation boat. Her choice changes who will trust
+  her with the roll after the harbor reopens.
+
+In the graph, connect the favor and flood to the shift assignment
+and the resulting choice. In the beat sheet, track what the reader
+understands about the roll at each appearance. In an early scene spec,
+include only the immediate purpose and visible consequences of the
+favor. A payoff can also be a recognition or reversal in a quiet scene.
+
 Opening contract (all traditions): label every node with a beat kind
 (baseline, attachment, inciting, escalation, aftermath, climax,
 resolution, other) and place at least one baseline or attachment node
@@ -277,49 +406,158 @@ churn <= 0.15; full rewrites erase voice and are refused.
 
 REFERENCES.update({
     "story-ideation": {"premise-forks.md": """# Premise forks sheet
-A premise fork is protagonist + wound + central conflict + cost of
-failure, in one sentence each. Generate 2-3 causally distinct forks,
-never cosmetic variants. Test each fork: can it generate 30 scenes
-without repeating a beat? Does the wound make the conflict personal?
-Reject placeholder stakes (save the world) unless the cost lands on
-a named relationship. The author picks; the agent never picks silently.
+Write a sentence that includes the protagonist, the immediate
+disruption, and the choice with a cost. Make each fork change a
+cause, such as who acts or which commitment the character might break.
+Test whether the premise can sustain several distinct pressures at
+the intended length. Name one person, habit, place, or future the
+reader can see the protagonist risk losing. The author chooses
+among forks when the premise is still open.
 """},
     "character-engineering": {"psych-engine.md": """# Psych engine sheet
 HEXACO gives trait distribution, CAPS gives if-then behavior rules,
 voice register gives surface speech, prohibitions give hard limits.
-Want is external and conscious; need is internal and denied; the lie
-connects them. Every major character needs a false belief seeded in
-the epistemic ledger at story start. Voice anchors are verbatim
-sample lines, never paraphrased summaries.
+Use the want for what the character pursues and the need for what
+their usual strategy leaves unmet. The lie can be a once-useful
+assumption that has outlived its circumstances. A flat arc can test
+a conviction through increasing cost.
+
+For example, a ferry clerk who believes a favor is safest when nobody
+owes it aloud records exceptions as routine paperwork. With her
+sister she offers practical help before asking what is wrong. In
+front of a supervisor she answers with exact times and entries.
+Those are choices a writer can dramatize. Voice anchors give short
+sample lines, and the epistemic ledger records what she actually
+knows or believes at the start.
 """},
     "worldbuilding": {"rule-costs.md": """# Rule costs sheet
-Every world rule states what it does, what it costs, and how it
-fails (Sanderson). A rule without a cost is a plot hole waiting.
-Invariants stay under the 1,500-token always-active budget; detail
-lives in bible places and is retrieved just-in-time. Travel time,
-scarcity, and who controls access are constraints, not flavor.
+Separate world rules from local practice and rumor. Put stable
+constraints in the 1,500-token invariant budget and place-specific
+detail in bible entries. Distinguish what a rule says from who can
+enforce it and who can afford to comply.
+
+For example, a crew roll grants free ferry passage. The office can
+also summon anyone on it for emergency work. A clerk saves her sister
+a fare with one entry, and an office that relies on the entry can
+call in a favor the sister never agreed to. Show the roll at work
+before its second use matters, with a different reaction from the
+clerk, her sister, and the office.
 """},
-    "scene-writing": {"scene-anatomy.md": """# Scene anatomy sheet
-Hook, orient, connect inside 150 words; time/space anchor in the
-first two sentences. Opening exception: the first scene of a book or
-new arc grounds the reader in ordinary life and relationship before
-the major problem lands. Order matters, not word count: slow burn may
-spend a whole first chapter on baseline; thriller may ground in 300
-words. Goal, conflict, outcome: a scene changes information, power,
-or relationship, or it is cut—except baseline and attachment scenes,
-which change what the reader knows and cares about (that counts as
-change). Declare beat_type in the scene spec; ch-01/sc-01 may not be
-inciting, escalation, or climax without an explicit author
-opening_waiver (never agent convenience). No exposition block over
-120 words. End on a turn, decision, or new question. Write in one
-unified pass; revision is a separate regime.
+    "scene-writing": {
+        "creative-selection.md": """# Creative selection
+
+Use this before a scene that changes a relationship, reveals an
+important fact, delivers a payoff, or sets the direction of an arc.
+
+1. Name the fixed facts, approved outcome, POV limits, and the
+   experience the author wants the reader to have.
+2. Sketch three distinct ways the beat could happen. Give each one
+   line that names an action and its cost or consequence. Try a direct
+   response, a revealing response, and an understated or surprising
+   response. Skip a recap of the brief.
+3. Set aside choices that depend on an unearned fact, violate a
+   constraint, or sound wrong for the character. Among the remaining
+   choices, ask which draws on established behavior, makes the most
+   of this setting, fits the author's taste, and leaves the richest
+   consequence. A plain answer can be the strongest choice.
+4. Record the selected action in one line. Put any short rationale
+   below that line. Keep the comparison in the beat sheet.
+   Put the selected local staging in the scene spec's
+   `creative_direction`. In `reader_effect`, record what the reader
+   brings in (`entering`), what changes (`leaving`), and what has
+   momentum past the scene (`carry_forward`). Treat these as
+   hypotheses. Keep future reveals and rejected options in planning.
+   Check the selection against the previous scene and known facts
+   before adding it to the packet. If it depends on an invented fact,
+   skips the decision, or stops before making a usable selection,
+   choose a supported option or use the approved beat as written.
+   A usable direction gives the writer an action and the visible
+   cue that motivates it.
+
+## Worked example
+
+Established facts. Iona smooths over arguments with favors. Her sister
+depends on the ferry, and her sister has already refused unsolicited
+help. Crew ride free and can be summoned for emergency shifts. The
+approved outcome is that Iona enters her sister on the crew roll.
+The author wants affection with an edge of intrusion.
+
+- Direct. Iona offers the free ride aloud and enters the name after
+  her sister reluctantly agrees. The choice reads as a negotiation.
+- Revealing. Her sister counts her fare on the counter. Iona pushes
+  the coins back and writes the name before her sister can object.
+  The reader sees how quickly care becomes a decision made for her.
+- Understated. Iona makes the entry off the page. At the gangway her
+  sister notices that nobody asks her to pay. This favors unease and
+  would work if the reader already understood Iona's habit.
+
+Choose the second version for this book's stated intent. The coins
+give the favor a practical reason to happen now. The sister can pocket
+them, leave them lying there, or react in another way supported by the
+spec. Each reaction gives the reader something different to carry
+forward. The later emergency can stay out of the scene.
+
+At chapter review, record one grounded observation about curiosity,
+attachment, suspicion, hope, dread, or fatigue where it matters.
+Compare what the ending seems to promise with what the next opening
+does. If the reader already understands the implication, test cutting
+the explanatory line. Keep direct emotion when the narrator would
+name it or the line adds something the action alone cannot convey.
+
+For Iona, a sister who leaves her coins on the counter can register
+displeasure while still accepting the ride. A line explaining that she
+resents the favor may close an ambiguity the author wants to keep.
+The next scene can develop that tension by showing whether she asks
+for a favor again, even before the roll has any further consequence.
+""",
+        "scene-anatomy.md": """# Scene anatomy sheet
+A reader can enter through a place, a voice, a problem, or a
+relationship. Give the next sentence something to develop. Introduce
+the people and world as they become relevant. A first scene grounds
+ordinary life and a relationship before major conflict unless the
+author approves an opening_waiver. Label the opening beat in beat_type.
+A one-shot can move from grounding through resolution in one scene.
+
+Give the POV a reason to notice the next thing. Place essential
+information before the reader needs it to interpret a choice. Carry
+a changed expectation through the middle. A second attempt should
+reflect what happened on the first. Let pauses and digressions earn
+their place through voice, pleasure, intimacy or a new perspective.
+
+When a scene continues, check the next opening against this ending.
+For story_end, test whether the final paragraph lets the consequence
+register, including when the future stays open.
 """},
-    "prose-composition": {"rhythm.md": """# Rhythm sheet
-Vary sentence length deliberately; three same-length sentences in a
-row read as machine cadence. Paragraph shape is pacing: short for
-impact, long for immersion. Prefer concrete verbs over adverb
-stacks. Read dialogue aloud in your head; if breath runs out, the
-line is too long. Rhythm serves the POV character, not a template.
+    "prose-composition": {"rhythm.md": """# Paragraphs and rhythm
+
+Read one paragraph aloud. Where does attention travel? Listen for
+the stress at sentence ends. A subordinate clause can delay a fact,
+a list can accumulate pressure, and repeated syntax can make a small
+departure audible. Keep the pattern while it is doing that work.
+
+Try moving the break one sentence earlier or later. Which thought
+gets the emphasis? Start a fresh paragraph when the speaker changes
+unless the chosen form establishes another convention. A paragraph
+can hold action, reflection and history together when a single
+perception connects them. Length alone tells little about pace.
+
+Example of a missing link
+
+> The ovens were cold. Nell sent the apprentices home.
+>
+> By noon she had sold every loaf.
+
+If the point is her ingenuity, show the means before the result.
+
+> The ovens were cold. Nell sent the apprentices home for their
+> mothers' largest frying pans.
+>
+> By noon there was a queue down the lane for griddle bread.
+
+If the sale is meant to seem impossible, keep the cut and let the
+next passage register that impossibility. Respect the intended effect.
+At the end of a piece, listen for a sentence that repeats the previous
+one in abstract terms. Try ending a beat earlier.
 """},
     "continuity-management": {"ledger-discipline.md": """# Ledger discipline sheet
 Facts are bitemporal: story validity and transaction time are
@@ -372,7 +610,12 @@ mechanics only; voice rewrites belong to line editing with author
 approval. When a mechanical fix changes meaning, flag, do not fix.
 """},
     "retention-and-hook-auditor": {"hooks.md": """# Hooks sheet
-Chapter endings earn the next chapter: a decision, a reversal, a
+For story_end, including the last installment of a serial, compare
+the main promise with the final consequence. Identify which uncertainty
+the author leaves alive and what the reader can now understand.
+A new hook is optional. The guidance below is for continuing chapters.
+
+Continuing chapter endings earn the next chapter: a decision, a reversal, a
 question with stakes. Openings re-anchor time, place, and desire
 fast—and at book or arc starts, ground the reader in ordinary life
 and relationship before hooking with the major problem (order, not a
@@ -382,11 +625,12 @@ budget: at most one major revelation per opening chapter until
 attachment is established. Recovery beat: after a crisis chapter, the
 next chapter carries an aftermath or attachment beat before new major
 escalation, unless explicitly waived by the author (never agent
-convenience). Opening contract is enforced, not diagnostic-only; when
-craft_flags.serial is true, a chapter ending without a hook signal is
-a failing problem, not a warning. Retention is measured by open
-obligations and unresolved turns, not by cliffhanger count. A hook
-the next chapter ignores is a broken promise.
+convenience). The structural checker enforces the opening contract.
+For serial endings, quote the moment that earns anticipation and name
+the next question, desire, or consequence it creates. A closing door
+may leave nothing pending. A quiet reply may overturn the reader's
+understanding of an entire relationship. Check how the next chapter
+develops that change when the opening is available.
 """},
     "writers-room-ensemble": {"ensemble.md": """# Ensemble sheet
 The writers room proposes; the single writer writes. Ensemble

@@ -151,7 +151,14 @@ def template_files(title: str = "Untitled Novel") -> dict[str, str]:
         ".harness/proposals/.gitkeep": "",
         "craft/voice-profile.json": _json({"id": "voice-author", "anchors": [],
                                            "notes": "Verbatim style anchors; never compress."}),
-        "craft/style-sheet.md": "# Style sheet\n\nDescriptive fiction style and dialect exceptions.\n",
+        "craft/style-sheet.md": (
+            "# Style sheet\n\n"
+            "<!-- Author preferences shared with the writer.\n"
+            "Record concrete choices for narrative distance, cadence, imagery,\n"
+            "humor, emotional directness, and what to leave implicit. Include\n"
+            "dialect exceptions and techniques worth preserving. Put short,\n"
+            "approved samples in voice-profile.json. Keep spoilers in planning.\n"
+            "-->\n"),
         "craft/constraints.yaml": "preclude: []\npromote: []\n",
         "craft/positioning-brief.json": _json({"id": "positioning-main",
                                                "persona_cluster": "commercial"}),

@@ -22,9 +22,10 @@ Excludes: structural moves, fact extraction.
 - voice profile
 
 ## Procedure
-1. Tighten rhythm, cut filler, keep dialect and free indirect discourse intact.
-2. Do not add characters or change plot outcomes.
-3. One pass only; further changes go through editorial skills.
+1. Use references/rhythm.md to read across paragraph breaks. Clarify whose perception or action carries each transition and vary sentence length where pace or emphasis calls for it.
+2. Cut explanation that repeats an earned effect. Preserve purposeful repetition, dialect, free indirect discourse, and unusual phrases supported by the author's voice anchors.
+3. Do not add characters or change plot outcomes.
+4. One pass only; further changes go through editorial skills.
 
 ## Outputs
 - polished draft scene

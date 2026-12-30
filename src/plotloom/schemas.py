@@ -63,7 +63,7 @@ SCHEMAS: dict[str, dict] = {
         {
             "id": _ID, "logline": _STR, "genre": _STR,
             "protagonist_id": _ID, "central_conflict": _STR,
-            "theme": _STR, "target_words": {"type": "integer", "minimum": 1000},
+            "theme": _STR, "target_words": {"type": "integer", "minimum": 1},
             "pov": {"enum": ["first", "third-limited", "third-omniscient", "multiple"]},
             "tense": {"enum": ["past", "present"]},
             "ending_type": {"enum": ["happy", "tragic", "bittersweet", "open", "twist"]},
@@ -130,7 +130,11 @@ SCHEMAS: dict[str, dict] = {
             "beat_type": _BEAT_KIND,
             "opening_waiver": _OPENING_WAIVER,
             "goal": _STR, "conflict": _STR, "outcome": _STR,
-            "target_words": {"type": "integer", "minimum": 100},
+            "target_words": {"type": "integer", "minimum": 1},
+            "story_end": {"type": "boolean"},
+            "creative_direction": _STR,
+            "reader_effect": {"type": "object", "properties": {
+                "entering": _STR, "leaving": _STR, "carry_forward": _STR}},
             "craft_flags": {"type": "object", "properties": {
                 "dialogue_dominant": {"type": "boolean"},
                 "high_emotion": {"type": "boolean"},
@@ -189,6 +193,7 @@ SCHEMAS: dict[str, dict] = {
             "severity": {"enum": ["blocker", "major", "minor", "note"]},
             "category": _STR, "root_cause_id": _ID, "location": _STR,
             "evidence": _STR, "stet_lock": {"type": "boolean"},
+            "reader_impact": _STR, "revision_goal": _STR,
             "status": {"enum": ["open", "accepted", "rejected", "fixed", "stet"]},
         },
         ["id", "severity", "category", "location", "evidence", "status"],

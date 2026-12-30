@@ -24,7 +24,8 @@ Excludes: bestseller probability claims.
 1. Name the persona cluster (commercial or literary) honestly.
 2. List BISAC categories and comp titles that actually comp.
 3. State which tropes are honored, subverted, or refused.
-4. Run scripts/check_positioning.py.
+4. Write reader_promise in the author's terms. Name the experience the opening offers and what later chapters should develop or deliver. Sanity-check it against the premise and the author's intended genre.
+5. Run scripts/check_positioning.py.
 
 ## Outputs
 - craft/positioning-brief.json

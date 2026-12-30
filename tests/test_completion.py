@@ -9,6 +9,7 @@ import pytest
 
 from plotloom import pipeline, validators as v
 from plotloom.audit import ced_audit, dome_check, pretag, telemetry
+from plotloom.cli import main
 from plotloom.export import export_all
 from plotloom.indexer import build_index
 from plotloom.retrieval import hybrid_search
@@ -87,6 +88,37 @@ def test_export_all_formats(ws):
     with zipfile.ZipFile(by_ext[".docx"]) as z:
         assert "word/document.xml" in z.namelist()
     assert by_ext[".pdf"].read_bytes().startswith(b"%PDF-1.4")
+
+
+def test_webnovel_export_packages_only_selected_raw_chapters(tmp_path, capsys):
+    book = tmp_path / "books/book-02"
+    for relative, body in (
+        ("raw/ch-02/sc-01-opening.md", "The café opened."),
+        ("raw/ch-02/sc-02-guest.md", "A guest arrived."),
+        ("raw/ch-10/sc-01-ending.md", "The café closed."),
+        ("drafts/ch-02/sc-03-draft.md", "An unpublished draft."),
+    ):
+        scene = book / relative
+        scene.parent.mkdir(parents=True, exist_ok=True)
+        scene.write_text(f"---\nstatus: draft\n---\n{body}\n", encoding="utf-8")
+    other = tmp_path / "books/book-01/raw/ch-01/sc-01-other.md"
+    other.parent.mkdir(parents=True)
+    other.write_text("Another book.", encoding="utf-8")
+
+    assert main(["export", str(tmp_path), "--book", "book-02",
+                 "--format", "webnovel"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["chapters"] == 2
+    with zipfile.ZipFile(result["files"][0]) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["book"] == "book-02"
+        assert [chapter["source"] for chapter in manifest["chapters"]] == [
+            "ch-02", "ch-10"]
+        assert set(archive.namelist()) == {
+            "manifest.json", "chapters/0001.md", "chapters/0002.md"}
+        assert archive.read("chapters/0001.md").decode("utf-8") == (
+            "The café opened.\n\n* * *\n\nA guest arrived.\n")
+        assert archive.read("chapters/0002.md").decode("utf-8") == "The café closed.\n"
 
 
 def test_trust_gate(ws):

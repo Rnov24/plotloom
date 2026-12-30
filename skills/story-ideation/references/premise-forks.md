@@ -1,7 +1,8 @@
 # Premise forks sheet
-A premise fork is protagonist + wound + central conflict + cost of
-failure, in one sentence each. Generate 2-3 causally distinct forks,
-never cosmetic variants. Test each fork: can it generate 30 scenes
-without repeating a beat? Does the wound make the conflict personal?
-Reject placeholder stakes (save the world) unless the cost lands on
-a named relationship. The author picks; the agent never picks silently.
+Write a sentence that includes the protagonist, the immediate
+disruption, and the choice with a cost. Make each fork change a
+cause, such as who acts or which commitment the character might break.
+Test whether the premise can sustain several distinct pressures at
+the intended length. Name one person, habit, place, or future the
+reader can see the protagonist risk losing. The author chooses
+among forks when the premise is still open.

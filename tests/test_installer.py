@@ -9,7 +9,8 @@ def test_skill_tree_shape():
     assert "plotloom/SKILL.md" in files
     assert "plotloom/agents/openai.yaml" in files
     playbooks = [k for k in files if k.startswith("plotloom/reference/")]
-    assert len(playbooks) == 9
+    assert len(playbooks) == 10
+    assert "plotloom/reference/story.md" in playbooks
     skill_mds = [k for k in files if k.endswith("/SKILL.md")]
     assert len(skill_mds) == 19  # entry router + 18 craft skills
     for rel, text in files.items():

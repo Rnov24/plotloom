@@ -23,9 +23,11 @@ Excludes: rewriting prose, canon mutation.
 
 ## Procedure
 1. Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).
-2. Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author).
-3. Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.
-4. Scores are diagnostic only; never a bestseller probability.
+2. Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author). At chapter or arc scale, trace major turns to their earliest visible setup, check which choices changed after a turn, and cite any repeated beats or missing aftermath that weaken the effect.
+3. For a complete work, compare the first and last paragraphs. Trace the main promise through the middle to its payoff or deliberate ambiguity. Cite the point where a thread stalls or a resolution needs earlier support. Never require another hook at story_end.
+4. For an opening act, read from the first page through the first consequential response using the review questions in plot-architecture/references/opening-act.md. Check reader-visible evidence of the relationship, the disruption's cost, and why the protagonist takes that next step.
+5. Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.
+6. Scores are diagnostic only; never a bestseller probability.
 
 ## Outputs
 - .harness/editorial_issues.jsonl

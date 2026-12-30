@@ -22,7 +22,7 @@ Excludes: plot causality, continuity facts.
 
 ## Procedure
 1. Name the appraisal (goal relevance, congruence, agency, coping, norm fit).
-2. Ground emotion in specific sensory detail, not emotion labels.
+2. Use the language of this POV. Try direct admission, sensory detail, or avoidance and keep what reveals the most here.
 3. Vary intensity across the full range, including low intensity; warm or neutral ordinary beats are allowed and required for contrast.
 
 ## Outputs

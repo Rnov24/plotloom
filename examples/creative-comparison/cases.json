@@ -1,0 +1,26 @@
+{
+  "domestic": {
+    "genre": "literary domestic fiction",
+    "name": "Ruth",
+    "voice": "Close third, past tense. Ruth pays attention to kitchen work and quantities. Let affection and irritation coexist. A plain sentence can carry the hardest feeling. End with a changed action at the table.",
+    "promise": "Discover what estranged siblings remember about each other through the ordinary work of making a meal.",
+    "facts": "Ruth has come to her brother Kit's flat to collect their mother's pressure cooker. Their mother died two winters ago. The siblings stopped meeting for meals before her death. Kit works nights and keeps leftovers in washed margarine tubs. Ruth stopped eating meat years ago. She assumes Kit has forgotten. Kit has made lentils.",
+    "previous": "Kit took the pressure cooker down from the top of the fridge. It was already wrapped in a tea towel; all she had to do was put it in her bag. Ruth unzipped the bag.",
+    "goal": "Ruth means to take the cooker and leave before Kit can invite her to eat.",
+    "conflict": "Kit's food reveals he remembers something Ruth assumed he forgot. Staying costs Ruth the ease of thinking she alone made an effort.",
+    "outcome": "Ruth elects to eat with him. The meal begins with a small disagreement or awkwardness intact. The cooker stays wrapped.",
+    "forbidden": "No reconciliation speech, secret letter, new trauma, or explanation of why the siblings stopped meeting."
+  },
+  "orbital": {
+    "genre": "orbital procedural suspense",
+    "name": "Sef",
+    "voice": "Close third, past tense. Sef thinks in operations and costs. Use plain work language, intelligible physical staging, and dry humor only if it comes naturally. Keep the pressure legible through decisions and measurements.",
+    "promise": "A worker can keep a person alive by finding the costly choice that station procedure pretends does not exist.",
+    "facts": "Sef is an orbital station's lock operator. Ilen, a salvage worker, is in the outer vestibule with one minute of suit air. A contamination alarm prevents the inner door from opening. The flush control clears the alarm after ninety seconds. The bypass permits an immediate opening, but automatically suspends the operator's badge when their shift ends. Neither worker knows what caused the contamination reading.",
+    "previous": "Ilen touched her empty hose coupling to the viewport so Sef could see it. Sef moved the intercom switch to local. He could hear the air she was wasting trying to say his name.",
+    "goal": "Sef needs to get Ilen into the station before her air runs out.",
+    "conflict": "Waiting for the flush costs more time than Ilen has. An immediate bypass will cost Sef access to his job after this shift.",
+    "outcome": "Sef triggers the bypass. The door starts moving. The badge suspension appears. End before Ilen is visibly safe.",
+    "forbidden": "No cause of the alarm, secret override code, new equipment that changes the options, rescue arrival, or abstract speech about heroism."
+  }
+}

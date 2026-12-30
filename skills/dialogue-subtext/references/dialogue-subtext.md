@@ -8,4 +8,5 @@ answer must change the next line. Space dialogue tags; prefer action
 beats. ECP: every exchange changes information, power, or relation,
 or it is cut—except low-stakes exchanges that build reader attachment
 or reveal ordinary routine, which are exempt from change-or-cut.
-Never let dialogue carry exposition both speakers know.
+When speakers repeat a known fact, give them a reason such as
+accusation, reassurance, or testing a shared memory.

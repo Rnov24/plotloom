@@ -1,5 +1,10 @@
 # Hooks sheet
-Chapter endings earn the next chapter: a decision, a reversal, a
+For story_end, including the last installment of a serial, compare
+the main promise with the final consequence. Identify which uncertainty
+the author leaves alive and what the reader can now understand.
+A new hook is optional. The guidance below is for continuing chapters.
+
+Continuing chapter endings earn the next chapter: a decision, a reversal, a
 question with stakes. Openings re-anchor time, place, and desire
 fast—and at book or arc starts, ground the reader in ordinary life
 and relationship before hooking with the major problem (order, not a
@@ -9,8 +14,9 @@ budget: at most one major revelation per opening chapter until
 attachment is established. Recovery beat: after a crisis chapter, the
 next chapter carries an aftermath or attachment beat before new major
 escalation, unless explicitly waived by the author (never agent
-convenience). Opening contract is enforced, not diagnostic-only; when
-craft_flags.serial is true, a chapter ending without a hook signal is
-a failing problem, not a warning. Retention is measured by open
-obligations and unresolved turns, not by cliffhanger count. A hook
-the next chapter ignores is a broken promise.
+convenience). The structural checker enforces the opening contract.
+For serial endings, quote the moment that earns anticipation and name
+the next question, desire, or consequence it creates. A closing door
+may leave nothing pending. A quiet reply may overturn the reader's
+understanding of an entire relationship. Check how the next chapter
+develops that change when the opening is available.

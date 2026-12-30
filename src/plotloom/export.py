@@ -1,4 +1,4 @@
-"""Export pipeline (FR-058): Markdown, EPUB, DOCX, PDF.
+"""Export pipeline (FR-058): reading copies and webnovel chapter packs.
 
 Stdlib only. EPUB/DOCX are zip+XML; PDF is a minimal valid text PDF.
 These are clean reading copies, not print-shop typesetting.
@@ -6,6 +6,7 @@ These are clean reading copies, not print-shop typesetting.
 from __future__ import annotations
 
 import html
+import json
 import re
 import zipfile
 from pathlib import Path
@@ -17,20 +18,20 @@ from .audit import _scenes
 def compile_book(root: Path, book: str = "book-01") -> dict:
     """Collect accepted raw scenes in story order for export."""
     root = Path(root)
-    scenes = [s for s in _scenes(root) if f"/{book}/" in s["path"]]
+    scenes = [s for s in _scenes(root) if Path(s["path"]).parts[1] == book]
     chapters: dict[str, list] = {}
     for s in scenes:
         ch = s["coordinate"].split("/")[1]
         chapters.setdefault(ch, []).append(s)
     title = book.replace("-", " ").title()
     index = root / "books" / book / "index.md"
-    if index.exists():
+    if scenes and index.is_file():
         m = re.search(r"^#\s+(.+)", index.read_text(encoding="utf-8"), re.M)
         if m:
             title = m.group(1).strip()
     return {"title": title, "chapters": [
         {"id": ch, "scenes": [s["body"].strip() for s in chapters[ch]]}
-        for ch in sorted(chapters)],
+        for ch in chapters],
         "words": sum(s["words"] for s in scenes)}
 
 
@@ -132,6 +133,10 @@ def export_pdf(book: dict, out: Path) -> Path:
                         .replace("’", "'").replace("—", "-")
                 while len(text) > 92:
                     cut = text.rfind(" ", 0, 92)
+                    if cut < 1:
+                        lines.append(text[:92])
+                        text = text[92:]
+                        continue
                     lines.append(text[:cut])
                     text = text[cut + 1:]
                 lines += [text, ""]
@@ -167,6 +172,28 @@ def export_pdf(book: dict, out: Path) -> Path:
             f"startxref\n{xref}\n%%EOF\n").encode()
     out.write_bytes(bytes(pdf))
     return out
+
+
+def export_webnovel(root: Path, book_id: str = "book-01") -> dict:
+    """Package the selected book's raw chapters as upload source files."""
+    root = Path(root)
+    book = compile_book(root, book_id)
+    if not book["chapters"]:
+        return {"ok": False, "problems": ["no accepted scenes to export"]}
+    out = root / "books" / book_id / "outputs" / "webnovel.zip"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    chapters = []
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for number, chapter in enumerate(book["chapters"], 1):
+            path = f"chapters/{number:04d}.md"
+            prose = "\n\n* * *\n\n".join(chapter["scenes"]) + "\n"
+            archive.writestr(path, prose)
+            chapters.append({"number": number, "source": chapter["id"], "file": path})
+        archive.writestr("manifest.json", json.dumps(
+            {"title": book["title"], "book": book_id, "chapters": chapters},
+            ensure_ascii=False, indent=2) + "\n")
+    return {"ok": True, "title": book["title"], "words": book["words"],
+            "chapters": len(chapters), "files": [str(out)]}
 
 
 def export_all(root: Path, book_id: str = "book-01") -> dict:

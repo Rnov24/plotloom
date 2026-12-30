@@ -227,6 +227,12 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
     problems, warnings = [], []
     paras = _paragraphs(body)
     words = len(body.split())
+    skill_headings = set(re.findall(
+        r"(?m)^## (When to use|Inputs|Procedure|Outputs|Gates|Invariants)\s*$",
+        body,
+    ))
+    if len(skill_headings) >= 3 and ".harness/scene_queue.json" in body:
+        problems.append("writer result contains Plotloom skill instructions")
     spec = {}
     if spec_path:
         spec, _ = _load(spec_path)
@@ -263,13 +269,9 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
         if content and leaked:
             problems.append(f"withheld fact appears revealed: {statement!r}")
     for i, para in enumerate(paras):
-        if len(para.split()) > 120 and '"' not in para and "“" not in para:
-            problems.append(f"exposition block: paragraph {i + 1} is "
-                            f"{len(para.split())} words (>120, no dialogue)")
-    if paras:
-        first = paras[0]
-        if len(first.split()) > 150:
-            warnings.append("opening paragraph over 150 words (hook/orient budget)")
+        if len(para.split()) > 120:
+            warnings.append(f"paragraph {i + 1} is {len(para.split())} words. "
+                            "Review focus and pacing before deciding whether to split.")
     dialogue_words = sum(len(m.split()) for m in re.findall(r'"[^"]*"|“[^”]*”', body))
     ratio = dialogue_words / words if words else 0
     flags = spec.get("craft_flags", {}) or {}
@@ -288,7 +290,7 @@ def validate_dialogue(path):
     spoken = [a or b for a, b in lines]
     problems, warnings = [], []
     if len(spoken) < 4:
-        problems.append(f"only {len(spoken)} dialogue lines; audit needs exchanges")
+        warnings.append(f"Only {len(spoken)} quoted lines detected. Review the exchange in context.")
     on_the_nose = [s for s in spoken if re.search(
         r"\bas you know\b|\bI feel (?:very )?(?:sad|angry|happy|afraid)\b", s, re.I)]
     for s in on_the_nose:
@@ -315,10 +317,10 @@ def validate_emotion(path):
     sensory = sum(low.count(w) for w in SENSORY)
     problems, warnings = [], []
     if labels > 3 and sensory < labels:
-        problems.append(f"emotion told not shown: {labels} emotion labels vs "
+        warnings.append(f"Review direct emotion in this voice. Found {labels} emotion labels vs "
                         f"{sensory} sensory anchors")
     if sensory == 0:
-        warnings.append("no sensory anchors at all")
+        warnings.append("No matches in the sensory word list")
     return _result("SKL-007", problems, warnings,
                    {"emotion_labels": labels, "sensory_anchors": sensory})
 
@@ -515,7 +517,7 @@ def validate_copyedit(path):
 
 
 def validate_hooks(path, spec_path=None):
-    """SKL-016 gate: retention, hook signals, and opening contract."""
+    """SKL-016 structural gate with a prompt for editorial ending review."""
     _, body = _load(path)
     paras = _paragraphs(body)
     problems, warnings = [], []
@@ -536,19 +538,11 @@ def validate_hooks(path, spec_path=None):
     if not paras:
         problems.append("empty chapter")
         return _result("SKL-016", problems, warnings)
-    ending = paras[-1].lower()
-    hook_signals = ("?", "but ", "then ", "tomorrow", "knock", "letter",
-                    "name", "door", "already", "never", "until")
     flags = spec.get("craft_flags", {}) or {}
-    if not any(s in ending for s in hook_signals):
-        if flags.get("serial"):
-            problems.append(
-                "chapter ending carries no obvious hook signal "
-                "(required when craft_flags.serial is true)")
-        else:
-            warnings.append("chapter ending carries no obvious hook signal")
-    if len(paras[0].split()) > 150:
-        warnings.append("opening paragraph over 150 words")
+    if spec.get("story_end") is True:
+        warnings.append("Review the final impression and the payoff of the central promise")
+    elif flags.get("serial"):
+        warnings.append("Review the serial ending for an evidenced reason to read on")
     return _result("SKL-016", problems, warnings,
                    {"ending_words": len(paras[-1].split()),
                     "serial": bool(flags.get("serial"))})

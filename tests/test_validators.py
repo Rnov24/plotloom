@@ -22,6 +22,16 @@ def test_premise_placeholder_fails(tmp_path):
     assert not v.validate_premise(p)["ok"]
 
 
+def test_scene_rejects_echoed_skill_instructions(tmp_path):
+    echo = write(tmp_path, "echo.md",
+                 "## When to use\n\nScene spec queued in .harness/scene_queue.json.\n"
+                 "\n## Inputs\n\n- scene-spec YAML\n\n## Procedure\n\n1. Hydrate context.\n")
+    assert "writer result contains Plotloom skill instructions" in v.validate_scene(echo)["problems"]
+    scene = write(tmp_path, "scene.md",
+                  "## Procedure\n\nSef rubbed his thumb over the word until the ink came off.\n")
+    assert v.validate_scene(scene)["ok"]
+
+
 def test_character_hexaco_and_want_need(tmp_path):
     p = write(tmp_path, "char-x.md", """\
 ---
@@ -146,7 +156,7 @@ def test_scene_word_count_exposition_and_leak(tmp_path):
         leaked, spec,
         withheld_statements=["The harbor ledger was forged by the syndicate clerk"])
     assert not result["ok"]
-    assert any("withheld" in m or "exposition" in m for m in result["problems"])
+    assert any("withheld" in m for m in result["problems"])
 
 
 def test_scene_topic_words_scattered_is_not_a_leak(tmp_path):
@@ -210,13 +220,13 @@ def test_hooks_opening_and_serial_contract(tmp_path):
                         "---\nid: sc-01-ch\ntype: scene\nstatus: draft\n---\n"
                         "Morning came quietly to the harbor office.\n\n"
                         "Elena finished her tea and wiped the desk clean.\n")
-    # Without serial flag: missing hook is still a warning, not a problem.
+    # The checker handles the structural opening contract.
     base_spec = write(tmp_path, "base.yaml",
                       "id: sc-01-ch\ncoordinate: book-01/ch-01/sc-01\n"
                       "pov_character_id: char-elena\nbeat_type: baseline\n"
                       "goal: g\nconflict: c\noutcome: o\n")
     ok_res = v.validate_hooks(flat_ending, base_spec)
-    assert ok_res["ok"] and ok_res["warnings"]
+    assert ok_res["ok"]
 
     # Chapter-1 opening inciting without waiver is a problem, not a warning.
     inc_spec = write(tmp_path, "inc.yaml",
@@ -227,15 +237,17 @@ def test_hooks_opening_and_serial_contract(tmp_path):
     assert not inc_res["ok"]
     assert any("grounding" in m.lower() for m in inc_res["problems"])
 
-    # Serial mode makes missing ending hook a problem, not a warning.
+    # Serial mode calls for editorial review regardless of ending keywords.
     serial_spec = write(tmp_path, "serial.yaml",
                         "id: sc-01-ch\ncoordinate: book-01/ch-01/sc-01\n"
                         "pov_character_id: char-elena\nbeat_type: baseline\n"
                         "craft_flags:\n  serial: true\n"
                         "goal: g\nconflict: c\noutcome: o\n")
-    ser_res = v.VALIDATORS["SKL-016"](tmp_path, flat_ending, {"spec": serial_spec})
-    assert not ser_res["ok"]
-    assert any("hook signal" in m for m in ser_res["problems"])
+    for ending in ("She closed the door.", "For a year I went down to meet it."):
+        chapter = write(tmp_path, "serial.md", ending)
+        result = v.validate_hooks(chapter, serial_spec)
+        assert result["ok"]
+        assert any("Review the serial ending" in msg for msg in result["warnings"])
 
 
 def test_continuity_knows_before_true_fails(tmp_path):
@@ -275,3 +287,36 @@ def test_three_chapter_end_to_end(tmp_path):
                 if s["step"].startswith("context")}
     assert contexts["context ch-01"]["belief_facts"] == []
     assert contexts["context ch-03"]["belief_facts"] == ["fact-ledger-forged"]
+
+
+def test_flash_story_can_close_a_serial(tmp_path):
+    premise = write(tmp_path, "premise.json", json.dumps({
+        "id": "premise-main", "logline": "A baker rescues the morning trade with borrowed frying pans.",
+        "genre": "comedy", "protagonist_id": "char-nell",
+        "central_conflict": "The ovens are cold.", "target_words": 20}))
+    assert v.validate_premise(premise)["ok"]
+    spec = write(tmp_path, "spec.yaml",
+                 "id: sc-01-bread\ncoordinate: book-01/ch-01/sc-01\n"
+                 "pov_character_id: char-nell\nbeat_type: baseline\n"
+                 "goal: bake\nconflict: no heat\noutcome: sells griddle bread\n"
+                 "target_words: 20\nstory_end: true\ncraft_flags:\n  serial: true\n")
+    scene = write(tmp_path, "bakery.md",
+                  "Nell sent the apprentices home for frying pans. "
+                  "By noon there was a queue down the lane for griddle bread.")
+    assert v.validate_scene(scene, spec)["ok"]
+    result = v.validate_hooks(scene, spec)
+    assert result["ok"]
+    assert any("final impression" in w for w in result["warnings"])
+    assert not any("read on" in w for w in result["warnings"])
+    spec.write_text(spec.read_text().replace("story_end: true", "story_end: 'false'"))
+    assert not v.validate_hooks(scene, spec)["ok"]
+
+
+def test_style_signals_are_advisory(tmp_path):
+    scene = write(tmp_path, "paragraph.md", "She counted to a hundred. " * 33)
+    result = v.validate_scene(scene)
+    assert result["ok"] and result["warnings"]
+    exchange = write(tmp_path, "exchange.md", '"Afraid?"\n\n"Afraid. Afraid. Afraid."')
+    for check in (v.validate_dialogue, v.validate_emotion):
+        result = check(exchange)
+        assert result["ok"] and result["warnings"]

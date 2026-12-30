@@ -22,7 +22,7 @@ Excludes: standalone dialogue rewrites detached from beats.
 
 ## Procedure
 1. Each exchange must change information, power, or relationship; low-stakes exchanges that build attachment or reveal routine are exempt from change-or-cut.
-2. Anchor lines in physical beats; cut on-the-nose exposition.
+2. Use a gesture when it changes how a line reads or clarifies who acts. Let a quick exchange run without stage directions when voices are clear.
 3. Check each speaker against voice_register and prohibitions.
 
 ## Outputs

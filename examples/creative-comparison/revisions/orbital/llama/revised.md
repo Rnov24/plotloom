@@ -1,0 +1,7 @@
+Sef's gaze shifted from the viewport to the control panel, his eyes scanning the display for the bypass button. He knew the options: flush the alarm, which would take ninety seconds and risk Ilen's life, or bypass the safety protocols, which would deny him badge access when his shift ended. The numbers flashed in his mind: sixty seconds of air for Ilen, against ninety seconds of flush time. He calculated the margin, his mind working out the probability of a successful bypass.
+
+Ilen's voice crackled through the intercom, her words barely audible. "Sef... please... help me." Sef's eyes locked onto hers, his expression steady. He knew she was running out of time. He made his decision, his hand reaching for the bypass button. The display flickered, the words "BYPASS" emblazoned in bold letters.
+
+Sef's fingers hovered over the button, his thumb poised to trigger the bypass. "Ilen, I'm going to bypass the alarm. You need to get inside, now." The words were a command, not a suggestion. He needed to act, and fast. Sef's hand closed around the button, his thumb descending onto the surface. The control panel's soft click was the only sound as the bypass activated.
+
+The inner door began to slide open, the metal scraping against the frame with a loud screech. Sef's eyes never left Ilen's, his gaze locked onto the desperate expression. The badge suspension appeared on the control panel, a harsh reminder of the cost of his choice. The door continued to move, its frame disappearing into the darkness of the station's interior.

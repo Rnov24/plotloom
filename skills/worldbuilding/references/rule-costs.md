@@ -1,6 +1,12 @@
 # Rule costs sheet
-Every world rule states what it does, what it costs, and how it
-fails (Sanderson). A rule without a cost is a plot hole waiting.
-Invariants stay under the 1,500-token always-active budget; detail
-lives in bible places and is retrieved just-in-time. Travel time,
-scarcity, and who controls access are constraints, not flavor.
+Separate world rules from local practice and rumor. Put stable
+constraints in the 1,500-token invariant budget and place-specific
+detail in bible entries. Distinguish what a rule says from who can
+enforce it and who can afford to comply.
+
+For example, a crew roll grants free ferry passage. The office can
+also summon anyone on it for emergency work. A clerk saves her sister
+a fare with one entry, and an office that relies on the entry can
+call in a favor the sister never agreed to. Show the roll at work
+before its second use matters, with a different reaction from the
+clerk, her sister, and the office.

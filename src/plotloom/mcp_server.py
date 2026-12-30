@@ -38,7 +38,10 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {
          "role": {"type": "string"}, "scene": {"type": "string"},
          "spec": {"type": "string"},
-         "problems": {"type": "array", "items": {"type": "string"}}},
+         "problems": {"oneOf": [{"type": "array"}, {
+             "type": "object", "properties": {
+                 "issues": {"type": "array"}, "strengths": {"type": "array"}},
+             "required": ["issues"]}]}},
          "required": ["role", "scene"]}},
     {"name": "pretag_scene", "description": "Regex pre-tag entities/"
      "dialogue in a scene (Layer 1 diagnostic, read-only).",

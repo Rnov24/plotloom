@@ -23,9 +23,10 @@ Excludes: sentence polish, line edits.
 
 ## Procedure
 1. Work on branch pass/01-dev; propose MOVE/MERGE/DELETE/SPLIT ops.
-2. Archive cuts in .harness/cuts_archive.md; honor locked beats.
-3. Re-sync continuity; blind A/B pre vs post (advisory in literary mode).
-4. On HITL approval emit structural-signoff.json with scene hashes.
+2. Find the earliest repair for an unearned turn. Check for a missing motive, a world constraint the reader has yet to encounter, or a consequence skipped between scenes. Trace any proposed move through what the POV and reader will know at the new position.
+3. Archive cuts in .harness/cuts_archive.md; honor locked beats.
+4. Re-sync continuity; blind A/B pre vs post (advisory in literary mode).
+5. On HITL approval emit structural-signoff.json with scene hashes.
 
 ## Outputs
 - revision proposals

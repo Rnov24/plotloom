@@ -14,7 +14,7 @@ from .mcp_server import serve
 from .scaffold import init_workspace
 from .installer import install
 from .audit import ced_audit, dome_check, pretag, telemetry
-from .export import export_all
+from .export import export_all, export_webnovel
 from .pipeline import advance as pipeline_advance
 from .pipeline import escalate_developmental, pivot_to_architect
 from .pipeline import status as pipeline_status
@@ -58,6 +58,10 @@ def main(argv=None) -> int:
         p = sub.add_parser(name); p.add_argument("workspace")
         if name == "trust":
             p.add_argument("--pin", action="store_true")
+        if name == "export":
+            p.add_argument("--book", default="book-01", help="book directory ID")
+            p.add_argument("--format", choices=("reading", "webnovel"),
+                           default="reading")
     p = sub.add_parser("pretag"); p.add_argument("workspace"); p.add_argument("scene")
     p = sub.add_parser("pipeline"); p.add_argument("workspace")
     p.add_argument("action", choices=["status", "advance",
@@ -65,6 +69,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("packet"); p.add_argument("workspace")
     p.add_argument("role"); p.add_argument("scene")
     p.add_argument("--spec")
+    p.add_argument("--problems", type=Path, help="JSON issues array or editorial brief object")
     p = sub.add_parser("ingest"); p.add_argument("workspace")
     p.add_argument("role"); p.add_argument("scene"); p.add_argument("result")
     p = sub.add_parser("review"); p.add_argument("workspace")
@@ -117,7 +122,8 @@ def main(argv=None) -> int:
             elif args.cmd == "telemetry":
                 result = telemetry(ws)
             elif args.cmd == "export":
-                result = export_all(ws)
+                export = export_webnovel if args.format == "webnovel" else export_all
+                result = export(ws, args.book)
             elif args.cmd == "trust":
                 result = verify_skills(ws, pin=args.pin)
             elif args.cmd == "pretag":
@@ -132,8 +138,15 @@ def main(argv=None) -> int:
         return 0 if result.get("ok", True) else 1
     if args.cmd == "packet":
         try:
-            _print(make_packet(ws, args.role, args.scene, args.spec))
-        except ValueError as e:
+            problems = None
+            if args.problems is not None:
+                if args.role != "scene-writer":
+                    raise ValueError("--problems is only supported for scene-writer")
+                problems = json.loads(args.problems.read_text(encoding="utf-8"))
+                if not isinstance(problems, (list, dict)):
+                    raise ValueError("--problems must contain a JSON array or editorial brief object")
+            _print(make_packet(ws, args.role, args.scene, args.spec, problems))
+        except (OSError, ValueError) as e:
             print(str(e), file=sys.stderr); return 2
         return 0
     if args.cmd == "ingest":

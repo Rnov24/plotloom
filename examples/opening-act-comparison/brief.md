@@ -1,0 +1,3 @@
+Write the opening of a harbor mystery in close third person, past tense, from Elena's point of view. Aim for 250–300 words of continuous novel prose.
+
+Elena and her brother Tomas share the Wren, a working fishing boat. Their plan this morning is to leave on the tide. Tomas pays harbor dues early, even when money is tight. A stamped receipt for this week's dues is aboard. The harbor impounds the Wren for allegedly unpaid dues. End when Elena takes the receipt toward the dues office to challenge the claim. Nobody knows yet why the harbor says the bill is unpaid. Keep the mystery, the ordinary work, and the siblings' relationship in proportion. Use restrained dialogue and concrete details.

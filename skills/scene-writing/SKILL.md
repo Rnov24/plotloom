@@ -18,14 +18,29 @@ Excludes: canon promotion, structural changes, critique.
 
 ## Inputs
 - scene-spec YAML
-- assembled Tier 0 context (plotloom context)
+- bounded POV context and preceding scene ending
+- author style sheet and approved voice anchors if available
+- current draft and evidenced issues for revision
 
 ## Procedure
 1. Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).
-2. Draft complete prose in one pass: hook/orient/connect under 150 words, time/space anchor in first 2 sentences, no exposition block over 120 words. Opening exception: the first scene of a book or new arc grounds the reader in ordinary life and relationship before the major problem lands (order, not a fixed word count—a slow burn may spend a whole first chapter on baseline; a thriller may ground in 300 words). A baseline or attachment scene changes what the reader knows and cares about, which counts as change.
-3. Never reveal a withheld_fact_id or anything outside Belief[POV].
-4. Write drafts/ch-XX/sc-YY-<slug>.md; append the scene delta to the scratchpad.
-5. Run scripts/check_scene_card_compliance.py with --spec <spec>.
+2. For a pivotal beat, use references/creative-selection.md to test distinct ways of staging it before drafting. Record the selected local action in creative_direction and the intended response in reader_effect when useful.
+3. Honor the opening contract. For the first scene of a book or arc, ground the reader in ordinary life and a relationship before the major problem lands, unless the author explicitly waives it. Let the pace suit the book.
+4. Open a story or arc through voice, place, action, or premise. Let a local custom or physical constraint affect what someone can do. Across the opening beats establish the POV character's place in this world and what they need right now. Let an action or perception show something distinctive about them before the disruption.
+5. When a scene continues directly, locate the people and objects at the previous ending. Open on the next action or perception. Show any move or transfer that matters to the scene.
+6. Read the scene spec, POV context, and author craft guidance before writing. Use the style sheet and sanctioned voice samples to choose narrative distance, diction, and cadence. Extract techniques from samples without reusing their phrases or story facts. If guidance is absent, take cues from the POV and genre.
+7. Find the scene's spine before drafting. Identify what carries over from the previous scene, what the POV character is doing now, and what choice, discovery, or shift in attachment changes the reader's expectations. Arrange beats so each reaction grows out of something the reader can track.
+8. Make the planned choice belong to this character. Draw on their habits, competence, and obligations to other people. When a world rule matters, show what it lets someone do, what it costs, or who can enforce it. Give a setup detail a job in the present scene and keep later payoffs outside the POV.
+9. Use the scene spec's creative_direction as the selected way to stage the scene. Use reader_effect to guide what the reader can infer, hope for, or question at the end. Let action, detail, and omission create that effect. For a consequential scene without a selected direction, consider a direct, a more revealing, and a more restrained staging of the same approved beat. Choose the one best supported by the character, story evidence, and author taste.
+10. Draft in one voice. Pick details the POV would notice because of their work, desire, or immediate problem. Give each speaker a reason for how they answer, evade, or stay silent. Spend time on consequential moments and compress routine movement. Let a changed action, line, or physical consequence land before ending. If a line only names the relationship or emotion the reader just inferred, try the passage without it. Once a character has decided, move to what they do and what it costs. Keep another hesitation only when something changes their options.
+11. Follow a thought, exchange, or perception through the paragraph. Read its last sentence into the next opening. Restore a missing cue when a shift in time, speaker or focus leaves the reader guessing. Keep deliberate cuts.
+12. Reread the draft once before delivery. Check where the reader first knows who is doing what, whether the middle beats follow, and what has changed by the end. Repair the earliest unclear link before polishing sentences. Look for generic images, repeated sentence patterns, stock bodily reactions, and narration that explains an effect the prose has already earned. Fix only what weakens this scene. Preserve purposeful repetition, dialect, ambiguity, and the author's unusual phrasing.
+13. Before returning prose, find the sentence where the approved outcome happens. If it only appears as a plan, intention, or summary, play the action on the page. Check that any object's state at the ending follows the actions shown.
+14. For a revision, use the current draft and address the supplied problems in order of impact. Preserve the passages and effects in passages_to_preserve, along with unaffected beats and successful lines. Keep the scene spec, POV limits, and approved outcomes in force. Return only the prose.
+15. When story_end is true, follow this ending guidance. This scene ends the work. Give the approved outcome and its consequences room to register. Respect deliberate uncertainty. Read the last paragraph without its final sentence and keep that sentence if it earns its effect. Avoid adding a hook for another installment. For a continuing scene, let a consequence, question or changed relationship carry into the next scene. A quiet change can be enough.
+16. Never reveal a withheld_fact_id or anything outside Belief[POV].
+17. Write drafts/ch-XX/sc-YY-<slug>.md; append the scene delta to the scratchpad.
+18. Run scripts/check_scene_card_compliance.py with --spec <spec>.
 
 ## Outputs
 - books/*/drafts/ch-*/sc-*.md
