@@ -165,9 +165,9 @@ def dome_check(root: Path) -> dict:
         ob = json.loads(ob_path.read_text(encoding="utf-8"))
         for o in ob.get("obligations", []):
             window = o.get("target_payoff_window", "")
-            m = re.search(r"book-\d{2}/ch-\d{2}", window)
-            if o.get("status") == "bound" and m and \
-                    coord_key(m.group(0)) < coord_key("/".join(latest.split("/")[:2])):
+            ends = re.findall(r"book-\d{2}/ch-\d{2}", window)
+            if o.get("status") in ("accepted", "bound") and ends and \
+                    coord_key(ends[-1]) < coord_key("/".join(latest.split("/")[:2])):
                 problems.append({"rule": "obligation_overdue", "detail":
                                  f"{o['id']} payoff window {window} has passed"})
     return {"ok": not problems, "problems": problems,
@@ -256,3 +256,29 @@ def calibrate_ai_patterns(root: Path) -> dict:
                         if r["rate_per_1k"] > p90],
             "note": "Corpus-calibrated P90 triage; not masterwork-"
                     "calibrated, English markers only."}
+
+
+def chapter_state(root: Path, coordinate: str) -> dict:
+    """Editor-only reconciliation of accepted evidence and current plans."""
+    if not re.fullmatch(r"book-\d{2}/ch-\d{2}", coordinate):
+        return {"ok": False, "problems": ["Expected book-NN/ch-NN"]}
+    scenes = [s for s in _scenes(root) if s["coordinate"].startswith(coordinate + "/")]
+    if not scenes:
+        return {"ok": False, "problems": ["No accepted scenes in this chapter"]}
+    ledger = load_ledger(root)
+    changes = {}
+    for kind, field in (("facts", "story_valid_from"), ("beliefs", "learned_at"),
+                        ("reveals", "revealed_at"), ("item_states", "at")):
+        changes[kind] = [row for row in ledger.get(kind, [])
+                         if row.get(field, "").startswith(coordinate + "/")
+                         or row.get(field) == coordinate]
+    threads = root / "series/bible/threads/obligations.json"
+    plans = json.loads(threads.read_text(encoding="utf-8")) if threads.exists() else {}
+    return {
+        "ok": True, "coordinate": coordinate,
+        "sources": [s["path"] for s in scenes],
+        "ending": scenes[-1]["body"].strip()[-800:],
+        "ledger_changes": changes,
+        "planning_only": [t for t in plans.get("obligations", [])
+                          if t["status"] in ("accepted", "bound")],
+    }

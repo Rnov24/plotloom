@@ -23,6 +23,35 @@ before it carries a major turn.
 
 At a pivotal turn, use plot-architecture/references/narrative-choices.md
 to compare agency and disclosure order within the author's constraints.
+For a novel, group the beat sheet by arc, event and scene. Give each
+event an initiating choice, resistance and a lasting consequence that
+constrains a later event. Link these to graph node IDs. Compare event
+time with disclosure order. Trace the climax back to the choices
+that made its cost possible. For a one-shot, one event can suffice.
+
+In planning, identify each participant's aim, mistaken assumption,
+unspoken risk, first tactic and what could change it. Send only
+observable behavior and POV knowledge. For example, the scene spec
+can include the following optional fields.
+
+```yaml
+value_shift: {before: refusal, after: conditional access}
+performance:
+  - character: Pell
+    tactic: Speak through the locked door.
+    pressure: Elena starts reading the disputed sum aloud.
+    response: Let her inside before the queue hears more.
+context_query: harbor dues
+context_tokens: 2400
+```
+
+Choose context_query for the prior exchange or object that matters.
+Budget context_tokens for manuscript context after allowing room for
+instructions, the scene spec and output. Check the exact earlier
+passage when custody, wording or chronology matters. Keep obligation
+IDs, payoff windows and secrets in planning. Put only the local
+setup or authorized reveal in creative_direction.
+
 Before locking the plan, use the opening-act reference in
 plot-architecture to walk through the opening and the protagonist's
 first consequential response. Check later turns where present.

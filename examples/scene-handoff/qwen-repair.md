@@ -1,0 +1,1 @@
+The lamp is already out. Elena stands outside the locked dues office with fishermen behind her. Pell, having refused her entry, unlocks the door. Elena steps inside alone, closing the door softly behind her. She begins reading aloud the disputed dues, her voice steady despite Pell's insistence on privacy. The ledger remains closed, a silent barrier between them.

@@ -13,7 +13,7 @@ from .lint import lint_workspace
 from .mcp_server import serve
 from .scaffold import init_workspace
 from .installer import install
-from .audit import ced_audit, dome_check, pretag, telemetry
+from .audit import chapter_state, ced_audit, dome_check, pretag, telemetry
 from .export import export_all, export_webnovel
 from .pipeline import advance as pipeline_advance
 from .pipeline import escalate_developmental, pivot_to_architect
@@ -34,6 +34,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="plotloom")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    p = sub.add_parser("chapter-state", help="Editor-only accepted chapter and planning review")
+    p.add_argument("workspace")
+    p.add_argument("coordinate")
     p = sub.add_parser("init"); p.add_argument("workspace")
     p.add_argument("--title", default="Untitled Novel")
     for name in ("lint", "index", "mcp"):
@@ -80,6 +83,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     ws = Path(args.workspace)
 
+    if args.cmd == "chapter-state":
+        report = chapter_state(ws, args.coordinate)
+        _print(report)
+        return 0 if report["ok"] else 1
     if args.cmd == "init":
         _print(init_workspace(ws, args.title)); return 0
     if args.cmd == "lint":
@@ -91,7 +98,11 @@ def main(argv=None) -> int:
         fn = hybrid_search if args.hybrid else search
         _print(fn(ws, args.query, args.until, args.limit)); return 0
     if args.cmd == "context":
-        result = assemble(ws, args.pov, args.at, args.query, args.max_tokens)
+        try:
+            result = assemble(ws, args.pov, args.at, args.query, args.max_tokens)
+        except ValueError as exc:
+            _print({"ok": False, "problems": [str(exc)]})
+            return 1
         if not args.full:
             result = {k: v for k, v in result.items() if k != "context"}
         _print(result); return 0

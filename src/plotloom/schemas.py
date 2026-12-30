@@ -133,6 +133,15 @@ SCHEMAS: dict[str, dict] = {
             "target_words": {"type": "integer", "minimum": 1},
             "story_end": {"type": "boolean"},
             "creative_direction": _STR,
+            "context_query": _STR,
+            "context_tokens": {"type": "integer", "minimum": 1},
+            "value_shift": {"type": "object", "required": ["before", "after"],
+                            "properties": {"before": _STR, "after": _STR}},
+            "performance": {"type": "array", "items": {
+                "type": "object", "required": ["character", "tactic"],
+                "properties": {"character": _STR, "aim": _STR, "tactic": _STR,
+                               "pressure": _STR, "response": _STR}}},
+
             "reader_effect": {"type": "object", "properties": {
                 "entering": _STR, "leaving": _STR, "carry_forward": _STR}},
             "craft_flags": {"type": "object", "properties": {

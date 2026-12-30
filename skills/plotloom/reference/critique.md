@@ -1,5 +1,13 @@
 # critique
 
+Read the assembled manuscript once without planning notes. At each
+arc boundary record what a first reader could recall, anticipate,
+misunderstand or tire of, with passage references. Then compare with
+the intended effects. Trace a failed payoff to its earliest missing
+cue and check whether the ending delivers the promised experience.
+Label this as simulated reader feedback. For a serial, also reread
+each return after a gap for orientation and carried consequences.
+
 For a full manuscript, use reference/story.md in reading order.
 Review the middle and ending across scenes as Chief Author.
 Use plot-architecture/references/narrative-choices.md to check for

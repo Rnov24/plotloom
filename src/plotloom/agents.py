@@ -185,25 +185,38 @@ def make_packet(root: Path, role: str, scene_rel: str,
             skills.append("emotional-storytelling")
         packet["skills"] = skills[:3]
         ctx = assemble(root, pov, coordinate,
-                       query=spec.get("goal", ""),
+                       query=spec.get("context_query") or spec.get("goal", ""),
+                       max_tokens=spec.get("context_tokens", 32000),
                        before_scene=coordinate_of(scene_rel))
         packet["user_turn_anchor"] = ctx.get("user_turn_anchor", "")
         packet["context_pack"] = ctx["context"]
         packet["context_meta"] = {k: ctx[k] for k in
                                   ("prefix_sha256", "estimated_tokens",
                                    "belief_facts")}
+        draft_source = scene_path
         if problems is not None:
             brief = problems if isinstance(problems, dict) else {"issues": problems}
             issues = brief.get("issues")
             strengths = brief.get("strengths", [])
             if not isinstance(issues, list) or not _valid_strengths(strengths):
                 raise ValueError("Expected an issues array or an object with issues and optional strengths")
+            action = brief.get("action", "PATCH")
+            if action not in ("PATCH", "REWRITE", "ROLLBACK"):
+                raise ValueError("A revision requires PATCH, REWRITE or ROLLBACK")
+            packet["revision_action"] = action
+            if action == "ROLLBACK":
+                source_round = brief.get("source_round")
+                if type(source_round) is not int or not 0 <= source_round <= MAX_REVISIONS:
+                    raise ValueError("ROLLBACK requires a valid source_round")
+                draft_source = scene_path.with_name(f"{scene_path.stem}-round{source_round}.md")
+                if not draft_source.is_file():
+                    raise ValueError("Requested rollback draft is missing")
             if issues:
                 packet["problems_to_fix"] = issues
             if strengths:
                 packet["passages_to_preserve"] = strengths
-        if scene_path.exists():
-            _, body = read_markdown(scene_path)
+        if draft_source.exists() and packet.get("revision_action") != "REWRITE":
+            _, body = read_markdown(draft_source)
             packet["current_draft"] = body
     elif role in ("plot-critic", "continuity-auditor", "voice-critic"):
         _, body = read_markdown(scene_path)

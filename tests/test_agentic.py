@@ -176,3 +176,47 @@ def test_story_end_changes_writer_and_blinded_reviews(ws):
         assert "Secret expectation" not in json.dumps(packet)
         assert "scene_spec" not in packet
         assert "final scene" not in make_packet(ws, role, DRAFT1)["mandate"]
+
+
+def test_planning_secret_and_tight_handoff(tmp_path):
+    from plotloom.context import assemble
+    init_workspace(tmp_path)
+    obligations = tmp_path / "series/bible/threads/obligations.json"
+    obligations.write_text(json.dumps({"id": "threads-main", "obligations": [{
+        "id": "secret-signature", "kind": "promise", "status": "bound",
+        "setup_at": "book-01/ch-04", "target_payoff_window": "book-01/ch-09",
+        "description": "Tomas signed the copy"}]}))
+    packet = make_packet(tmp_path, "scene-writer", DRAFT1)
+    assert "Tomas signed" not in json.dumps(packet)
+    args = dict(root=tmp_path, pov_character_id="char-elena", at="book-01/ch-01",
+                before_scene="book-01/ch-01/sc-02")
+    budget = assemble(**args)["estimated_tokens"] + 160
+    scene = tmp_path / DRAFT1
+    scene.parent.mkdir(parents=True, exist_ok=True)
+    scene.write_text("The harbor bell rang. " * 450 + "Pell turned the lamp out.")
+    result = assemble(**args, max_tokens=budget)
+    assert result["context"].endswith("Pell turned the lamp out.")
+    assert result["estimated_tokens"] <= budget
+
+
+def test_chapter_state_scopes_evidence(ws, capsys):
+    capsys.readouterr()
+    assert main(["chapter-state", str(ws), "book-01/ch-03"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["sources"] == [RAW3]
+    assert "already burning" in report["ending"]
+    assert main(["chapter-state", str(ws), "book-01/ch-99"]) == 1
+
+
+def test_revision_source_selection(tmp_path):
+    init_workspace(tmp_path)
+    draft = tmp_path / DRAFT1
+    draft.parent.mkdir(parents=True, exist_ok=True)
+    draft.write_text("Current.")
+    draft.with_name(f"{draft.stem}-round1.md").write_text("Original.")
+    brief = {"issues": [], "action": "ROLLBACK", "source_round": 1}
+    packet = make_packet(tmp_path, "scene-writer", DRAFT1, problems=brief)
+    assert packet["current_draft"] == "Original."
+    brief["action"] = "REWRITE"
+    assert "current_draft" not in make_packet(tmp_path, "scene-writer", DRAFT1, problems=brief)
+    assert draft.read_text() == "Current."

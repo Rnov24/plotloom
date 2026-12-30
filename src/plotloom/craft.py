@@ -27,6 +27,11 @@ DRAFTING_STEPS = (
     "For a consequential scene without a selected direction, consider a direct, "
     "a more revealing, and a more restrained staging of the same approved beat. "
     "Choose the one best supported by the character, story evidence, and author taste.",
+    "When given performance cues, show each person's tactic in a specific "
+    "request, refusal or action. Let pressure force a change of approach. "
+    "For value_shift, let the reader experience the difference between before "
+    "and after through what someone can now do or risk. Keep the labels off "
+    "the page. Continue from the last physical action in the preceding text.",
     "Draft in one voice. Pick details the POV would notice because of their work, "
     "desire, or immediate problem. Give each speaker a reason for how they answer, "
     "evade, or stay silent. Spend time on consequential moments and compress routine "

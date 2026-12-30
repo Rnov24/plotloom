@@ -31,7 +31,16 @@ For each queued scene:
    effects with a short quote. Note the promise that remains open,
    changes, or pays off. If another chapter follows, use that entry
    to plan its opening. Keep undisclosed payoffs out of writer packets.
-7. On a failed gate or a blocker/major critique, collect the smallest
+7. Record a verdict in the beat sheet after reviewing the evidence.
+   PASS when the turn works and gates pass. PATCH a local defect.
+   ROLLBACK when a revision damages a working passage, using the
+   previous draft as the source for a focused repair. REWRITE when
+   the staging cannot realize the approved turn. Preserve the scene
+   contract and revision count. Escalate changes to the plan.
+   PASS ends revision. For other verdicts set action in the problems
+   brief. ROLLBACK also needs source_round matching the saved draft
+   suffix. REWRITE omits current_draft. Ingest and check the result.
+8. On a failed gate or a blocker/major critique, collect the smallest
    set of actionable issues. Include quoted strengths the fix should
    preserve. Pass `{"issues": [...], "strengths": [...]}` through
    `packet ... --problems <brief.json>` for focused revision.
@@ -39,8 +48,14 @@ For each queued scene:
    a second version after it. Before structural freeze, if a broken
    opening state or pervasive instruction echo makes the draft unusable,
    give the writer the same scene packet with `current_draft` omitted.
-   Keep the brief and any passages to preserve. Ask for a single clean
-   scene using the existing revision allowance.
+   Keep the brief and any passages to preserve. When the writer
+   repeats the previous ending, invents a new conflict or stops at
+   an intention, use a short REWRITE brief. State where everyone
+   already is, the first new action, the pressure that changes the
+   tactic, and the required final positions. Name any unsupported
+   invention to remove. End the brief with the last observable action.
+   Keep POV and voice constraints. Check the resulting passage against
+   each required transition within the existing revision allowance.
    Escalate unresolved problems after the allowed revision rounds.
    If isolated critique is unavailable, run the same editorial
    checks as separate passes using their respective packets.

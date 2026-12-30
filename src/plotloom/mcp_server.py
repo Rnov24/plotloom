@@ -15,7 +15,7 @@ from . import proposals
 from .context import assemble
 from .indexer import build_index, search, staleness
 from .agents import ingest_result, make_packet
-from .audit import ced_audit, pretag
+from .audit import ced_audit, chapter_state, pretag
 from .lint import lint_workspace
 
 TOOLS = [
@@ -40,13 +40,18 @@ TOOLS = [
          "spec": {"type": "string"},
          "problems": {"oneOf": [{"type": "array"}, {
              "type": "object", "properties": {
-                 "issues": {"type": "array"}, "strengths": {"type": "array"}},
+                 "issues": {"type": "array"}, "strengths": {"type": "array"},
+                 "action": {"enum": ["PATCH", "ROLLBACK", "REWRITE"]},
+                 "source_round": {"type": "integer", "minimum": 0}},
              "required": ["issues"]}]}},
          "required": ["role", "scene"]}},
     {"name": "pretag_scene", "description": "Regex pre-tag entities/"
      "dialogue in a scene (Layer 1 diagnostic, read-only).",
      "inputSchema": {"type": "object", "properties": {
          "scene": {"type": "string"}}, "required": ["scene"]}},
+    {"name": "chapter_state", "description": "Editor-only chapter evidence and future plans.",
+     "inputSchema": {"type": "object", "properties": {
+         "coordinate": {"type": "string"}}, "required": ["coordinate"]}},
     {"name": "check_ced", "description": "Continuity Error Density "
      "audit over the terminal window (read-only).",
      "inputSchema": {"type": "object", "properties": {}}},
@@ -79,6 +84,8 @@ def call_tool(root: Path, name: str, args: dict) -> dict:
                            args.get("spec"), problems=args.get("problems"))
     if name == "pretag_scene":
         return pretag(root, args["scene"])
+    if name == "chapter_state":
+        return chapter_state(root, args["coordinate"])
     if name == "check_ced":
         return ced_audit(root)
     if name == "ingest_result":

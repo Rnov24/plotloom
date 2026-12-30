@@ -134,6 +134,35 @@ before it carries a major turn.
 
 At a pivotal turn, use plot-architecture/references/narrative-choices.md
 to compare agency and disclosure order within the author's constraints.
+For a novel, group the beat sheet by arc, event and scene. Give each
+event an initiating choice, resistance and a lasting consequence that
+constrains a later event. Link these to graph node IDs. Compare event
+time with disclosure order. Trace the climax back to the choices
+that made its cost possible. For a one-shot, one event can suffice.
+
+In planning, identify each participant's aim, mistaken assumption,
+unspoken risk, first tactic and what could change it. Send only
+observable behavior and POV knowledge. For example, the scene spec
+can include the following optional fields.
+
+```yaml
+value_shift: {before: refusal, after: conditional access}
+performance:
+  - character: Pell
+    tactic: Speak through the locked door.
+    pressure: Elena starts reading the disputed sum aloud.
+    response: Let her inside before the queue hears more.
+context_query: harbor dues
+context_tokens: 2400
+```
+
+Choose context_query for the prior exchange or object that matters.
+Budget context_tokens for manuscript context after allowing room for
+instructions, the scene spec and output. Check the exact earlier
+passage when custody, wording or chronology matters. Keep obligation
+IDs, payoff windows and secrets in planning. Put only the local
+setup or authorized reveal in creative_direction.
+
 Before locking the plan, use the opening-act reference in
 plot-architecture to walk through the opening and the protagonist's
 first consequential response. Check later turns where present.
@@ -181,7 +210,16 @@ For each queued scene:
    effects with a short quote. Note the promise that remains open,
    changes, or pays off. If another chapter follows, use that entry
    to plan its opening. Keep undisclosed payoffs out of writer packets.
-7. On a failed gate or a blocker/major critique, collect the smallest
+7. Record a verdict in the beat sheet after reviewing the evidence.
+   PASS when the turn works and gates pass. PATCH a local defect.
+   ROLLBACK when a revision damages a working passage, using the
+   previous draft as the source for a focused repair. REWRITE when
+   the staging cannot realize the approved turn. Preserve the scene
+   contract and revision count. Escalate changes to the plan.
+   PASS ends revision. For other verdicts set action in the problems
+   brief. ROLLBACK also needs source_round matching the saved draft
+   suffix. REWRITE omits current_draft. Ingest and check the result.
+8. On a failed gate or a blocker/major critique, collect the smallest
    set of actionable issues. Include quoted strengths the fix should
    preserve. Pass `{"issues": [...], "strengths": [...]}` through
    `packet ... --problems <brief.json>` for focused revision.
@@ -189,8 +227,14 @@ For each queued scene:
    a second version after it. Before structural freeze, if a broken
    opening state or pervasive instruction echo makes the draft unusable,
    give the writer the same scene packet with `current_draft` omitted.
-   Keep the brief and any passages to preserve. Ask for a single clean
-   scene using the existing revision allowance.
+   Keep the brief and any passages to preserve. When the writer
+   repeats the previous ending, invents a new conflict or stops at
+   an intention, use a short REWRITE brief. State where everyone
+   already is, the first new action, the pressure that changes the
+   tactic, and the required final positions. Name any unsupported
+   invention to remove. End the brief with the last observable action.
+   Keep POV and voice constraints. Check the resulting passage against
+   each required transition within the existing revision allowance.
    Escalate unresolved problems after the allowed revision rounds.
    If isolated critique is unavailable, run the same editorial
    checks as separate passes using their respective packets.
@@ -198,6 +242,14 @@ For each queued scene:
    and proposed repair before promotion.
 """,
     "critique": """# critique
+
+Read the assembled manuscript once without planning notes. At each
+arc boundary record what a first reader could recall, anticipate,
+misunderstand or tire of, with passage references. Then compare with
+the intended effects. Trace a failed payoff to its earliest missing
+cue and check whether the ending delivers the promised experience.
+Label this as simulated reader feedback. For a serial, also reread
+each return after a gap for orientation and carried consequences.
 
 For a full manuscript, use reference/story.md in reading order.
 Review the middle and ending across scenes as Chief Author.
@@ -238,6 +290,20 @@ After a scene is promoted to books/*/raw/, delegate the
 consolidator packet. It proposes ADD/UPDATE/DELETE/NOOP fact
 operations citing raw/ or locked/ only. Stage proposals; canon
 changes only on author approval via `plotloom review`.
+
+At chapter close run `plotloom chapter-state . book-01/ch-01` with the
+current coordinate. Keep the report with the editor. Its planning_only
+section includes future promises. Reconcile accepted scenes in order. Replace the
+chapter entry in the planning beat sheet by coordinate on each pass.
+Record completed events, changes to relationships, locations, beliefs
+and object holders, with before, after and source passage for each.
+List newly opened and resolved obligations by ID. Compare with the
+last approved state and pending proposals before staging differences.
+Use accepted for an active promise, bound for a scheduled one, retired
+after evidenced fulfillment, and target_payoff_window for timing.
+Keep future plans separate from established events. Verify the next
+opening against the final action and recheck dependent entries after
+a revision.
 """,
     "review": """# review
 

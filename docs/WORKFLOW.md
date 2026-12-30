@@ -76,3 +76,33 @@ to evaluate how those changes read on different models.
 Use the [opening act guide](../skills/plot-architecture/references/opening-act.md)
 to plan what the disruption interrupts and review whether the first
 major choice follows from what the reader has seen.
+
+## From event to chapter review
+
+Use the [planning playbook](../skills/plotloom/reference/plan.md) for a
+scene spec with a change in dramatic value and character tactics.
+The optional `context_query` chooses the retrieval topic. The
+`context_tokens` estimate covers assembled context only. Budget room
+separately for other prompt fields and the answer. A budget below the
+required character state returns an error. Include enough headroom for
+the last action and verify that the prior scene belongs in this POV.
+
+Keep hidden motives and future requirements in planning. The Chief
+Author supplies only the current setup or payoff through the spec.
+Review the style samples, scene cues and shared chapter scratchpad for
+POV safety before sending them to a writer.
+
+Run `plotloom chapter-state . book-01/ch-01` after accepting a chapter.
+The corresponding MCP tool is `chapter_state`. This read-only report
+includes sources, the final passage, ledger entries dated to that
+chapter and currently active obligations across the series. It can
+contain future information. The editor reconciles it against the
+manuscript using the [consolidation playbook](../skills/plotloom/reference/consolidate.md).
+A later ledger change can supersede an earlier entry. Consult the
+source passages when reconstructing history.
+
+For revisions, add `action` to the issues brief. PATCH uses the current
+draft. REWRITE omits the draft. ROLLBACK reads the saved draft named
+by `source_round` and uses it as a revision starting point. These
+options prepare a packet. Ingesting a reply applies the usual draft
+backup and revision limits. PASS requires no new writer packet.

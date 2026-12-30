@@ -43,6 +43,8 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
              max_tokens: int = 32000, tail_scenes: int = 1, *,
              before_scene: str | None = None) -> dict:
     """Assemble bounded POV context (prefix, beliefs, dynamic, tail)."""
+    if type(max_tokens) is not int or max_tokens < 1:
+        raise ValueError("Context budget must be a positive integer")
     root = Path(root)
     prefix = static_prefix(root, pov_character_id)
     ledger = load_ledger(root)
@@ -55,7 +57,7 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
     # they contain withheld facts verbatim. Belief slice is the only
     # epistemic channel.
     chunks = [c for c in chunks
-              if not c["path"].endswith("state-ledger.json")
+              if not c["path"].endswith(("state-ledger.json", "obligations.json"))
               and "/planning/" not in c["path"]
               and (not before_scene or (
                    coord_key(c["coordinate"]) < coord_key(before_scene)
@@ -68,26 +70,21 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
     book = book_of(at)
     chapter = at.split("/")[1] if "/" in at else ""
     item_lines = []
-    for item in ledger.get("item_ledger", []):
+    # Restrict automatic item context to objects held by this POV.
+    seen_items = set()
+    for item in ledger.get("item_states", []):
+        if item["item_id"] in seen_items:
+            continue
+        seen_items.add(item["item_id"])
         state = item_state_at(ledger, item["item_id"], at)
-        if state:
+        if state and state.get("holder_id") == pov_character_id:
             item_lines.append(f"- {item['item_id']}: {state.get('state')} "
                               f"(holder {state.get('holder_id', '?')})")
-    obligations = []
-    obl_file = root / "series/bible/threads/obligations.json"
-    if obl_file.exists():
-        import json as _json
-        for obl in _json.loads(obl_file.read_text(encoding="utf-8")) \
-                .get("obligations", []):
-            if obl.get("status") in ("open", "bound") and \
-                    coord_leq(obl.get("payoff_window_start", at), at):
-                obligations.append(f"- {obl.get('id')}: "
-                                   f"{obl.get('description', '')}")
+    # Payoff plans stay with the planner. Local cues come from the scene spec.
     scratch = root / f".harness/scratchpad-{book}-{chapter}.md"
     scratch_text = scratch.read_text(encoding="utf-8") if scratch.exists() else ""
     dynamic = "\n\n".join(x for x in [
         ("## Active key items\n" + "\n".join(item_lines)) if item_lines else "",
-        ("## Open obligations\n" + "\n".join(obligations)) if obligations else "",
         ("## Intra-chapter scratchpad\n" + scratch_text) if scratch_text else "",
     ] if x)
     anchor = (f"You are writing as {pov_character_id} at {at}. Stay inside "
@@ -95,27 +92,30 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
               f"never break their voice prohibitions, and let subtext "
               f"carry what they cannot say aloud.")
 
-    sections = [("static_prefix", prefix),
-                ("belief_slice", f"## What {pov_character_id} holds at {at}\n{belief_text}"),
-                ("dynamic", dynamic),
-                ("retrieved", "\n\n".join(f"{c['header']}\n{c['text']}" for c in chunks)),
-                ("tail", tail)]
-    # Trim retrieval first, then tail; never the prefix or belief slice.
-    while sum(estimate_tokens(t) for _, t in sections) > max_tokens:
-        for i, (name, text) in enumerate(sections):
-            if name in ("retrieved", "tail") and text:
-                sections[i] = (name, text[: len(text) // 2])
-                break
-        else:
-            break
-    text = "\n\n".join(t for _, t in sections if t)
+    # Reserve the latest action before allocating space to older references.
+    beliefs_section = f"## What {pov_character_id} holds at {at}\n{belief_text}"
+    fixed = "\n\n".join(filter(None, [prefix, beliefs_section, dynamic]))
+    available = max_tokens * 4 - len(fixed)
+    if available < 0:
+        raise ValueError("Context budget too small for required POV state")
+    if len(tail) + 2 > available:
+        tail = tail[-(available - 2):] if available > 2 else ""
+    available -= len(tail) + 2 if tail else 0
+    selected = []
+    for chunk in reversed(chunks):
+        passage = f"{chunk['header']}\n{chunk['text']}"
+        if len(passage) + 2 <= available:
+            selected.append((chunk["chunk_id"], passage))
+            available -= len(passage) + 2
+    selected.reverse()
+    text = "\n\n".join(filter(None, [fixed, *(p for _, p in selected), tail]))
     return {
         "pov": pov_character_id, "at": at,
         "prefix_sha256": hashlib.sha256(prefix.encode()).hexdigest(),
         "estimated_tokens": estimate_tokens(text),
         "max_tokens": max_tokens,
         "belief_facts": [b["fact_id"] for b in beliefs],
-        "retrieved_chunks": [c["chunk_id"] for c in chunks],
+        "retrieved_chunks": [key for key, _ in selected],
         "user_turn_anchor": anchor,
         "context": text,
     }
