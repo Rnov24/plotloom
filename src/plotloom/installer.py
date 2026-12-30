@@ -156,6 +156,25 @@ context_query: harbor dues
 context_tokens: 2400
 ```
 
+For a scene where physical order matters, add a short physical_sequence.
+Use consistent names for positions, custody and access. Each step gives
+an on-page action, any conditions it requires and the state it changes.
+Entry comes from the actual preceding prose, or from the new place and
+time after an intentional cut. Use only information safe for this POV.
+
+```yaml
+physical_sequence:
+  entry: {door: locked, Elena: outside}
+  steps:
+    - action: Pell unlocks and opens the door.
+      requires: {door: locked}
+      sets: {door: open}
+    - action: Elena steps inside and Pell shuts the door.
+      requires: {door: open, Elena: outside}
+      sets: {door: closed, Elena: inside}
+  exit: {door: closed, Elena: inside}
+```
+
 Choose context_query for the prior exchange or object that matters.
 Budget context_tokens for manuscript context after allowing room for
 instructions, the scene spec and output. Check the exact earlier
@@ -196,6 +215,11 @@ For each queued scene:
    before the turn or includes instructions or planning notes, request
    a complete prose delivery within the existing revision allowance.
    Then run `plotloom ingest . scene-writer <draft> <result.md>`.
+   For a physical_sequence, pass the spec to the continuity auditor with
+   `--spec <spec>`. Verify each required action in the actual prose using
+   quotes in reading order. Check the final location, access and custody.
+   A missing or reversed transition needs repair before promotion.
+   The deterministic check validates the plan. The auditor checks the prose.
 4. Validate `beat_type` and the opening contract per scene with
    scene-writing (`--spec <spec>`), plus dialogue-subtext and
    emotional-storytelling checkers as craft_flags demand.
@@ -256,7 +280,7 @@ Review the middle and ending across scenes as Chief Author.
 Use plot-architecture/references/narrative-choices.md to check for
 repeated resolutions and reveals that leave earlier events unchanged. Check
 each major obligation against actual passages of setup and payoff.
-Pass --spec <spec> to plot and voice critic packets when available.
+Pass --spec <spec> to plot, voice and continuity packets when available.
 Use the final impression for a complete work.
 
 Delegate plot-critic, continuity-auditor, and voice-critic in

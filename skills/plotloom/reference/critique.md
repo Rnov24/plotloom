@@ -13,7 +13,7 @@ Review the middle and ending across scenes as Chief Author.
 Use plot-architecture/references/narrative-choices.md to check for
 repeated resolutions and reveals that leave earlier events unchanged. Check
 each major obligation against actual passages of setup and payoff.
-Pass --spec <spec> to plot and voice critic packets when available.
+Pass --spec <spec> to plot, voice and continuity packets when available.
 Use the final impression for a complete work.
 
 Delegate plot-critic, continuity-auditor, and voice-critic in

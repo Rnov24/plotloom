@@ -64,7 +64,7 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
                    and not re.search(r"-round\d+\.md$", c["path"])))]
     chunks.sort(key=lambda c: coord_key(c["coordinate"]))  # chronological
 
-    tail = _tail(root, at, tail_scenes, before_scene)
+    tail = previous_scene_tail(root, at, tail_scenes, before_scene)
     if tail and before_scene:
         tail = "## Previous scene ending (manuscript context)\n" + tail
     book = book_of(at)
@@ -121,7 +121,7 @@ def assemble(root: Path, pov_character_id: str, at: str, query: str = "",
     }
 
 
-def _tail(root: Path, at: str, n: int, before_scene: str | None = None) -> str:
+def previous_scene_tail(root: Path, at: str, n: int, before_scene: str | None = None) -> str:
     """Verbatim tail of the most recent accepted/draft scenes <= at."""
     if n <= 0:
         return ""

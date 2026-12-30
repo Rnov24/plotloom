@@ -83,6 +83,7 @@ SKILLS = [
      ["Hydrate context; load at most 2 conditional reference sheets (<=1,500 tokens).",
       "For a pivotal beat, use references/creative-selection.md to test distinct ways of staging it before drafting. Record the selected local action in creative_direction and the intended response in reader_effect when useful.",
       "Honor the opening contract. For the first scene of a book or arc, ground the reader in ordinary life and a relationship before the major problem lands, unless the author explicitly waives it. Let the pace suit the book.",
+      "When a physical_sequence is supplied, start from its entry state. Stage its actions in order and finish with its exit state. Verify the change in the prose before handing it over.",
       *DRAFTING_STEPS,
       "When story_end is true, follow this ending guidance. " + STORY_END + " " + CONTINUATION,
       "Never reveal a withheld_fact_id or anything outside Belief[POV].",

@@ -24,7 +24,7 @@ import yaml
 
 from . import proposals
 from .consolidator import _apply, _validate_ops, slice_ledger_for_scene
-from .context import assemble
+from .context import assemble, previous_scene_tail
 from .craft import CONTINUATION, DRAFTING_STEPS, EDITORIAL_REVIEW, ENDING_REVIEW, STORY_END
 from .critic import CRITICS, blind
 from .editorial import MAX_CHURN, MAX_REVISIONS, check_line_edit
@@ -32,7 +32,7 @@ from .epistemic import load_ledger
 from .frontmatter import read_markdown
 from .indexer import book_of, coordinate_of
 from .revision import _set_entry, queue_entry
-from .validators import _schema_problems, validate_continuity
+from .validators import _schema_problems, physical_sequence_problems, validate_continuity
 
 ROLES = {
     "scene-writer": {
@@ -153,12 +153,29 @@ def make_packet(root: Path, role: str, scene_rel: str,
         "ingest_command": f"plotloom ingest . {role} {scene_rel} <result.json>",
     }
     spec = {}
-    if spec_rel and role in ("scene-writer", "plot-critic", "voice-critic"):
+    if spec_rel and role in ("scene-writer", "plot-critic", "voice-critic", "continuity-auditor"):
         spec = yaml.safe_load((root / spec_rel).read_text(encoding="utf-8")) or {}
+    sequence = spec.get("physical_sequence")
+    if "physical_sequence" in spec and role in ("scene-writer", "continuity-auditor"):
+        problems_in_spec = _schema_problems("scene-spec", spec)
+        if not problems_in_spec:
+            problems_in_spec = physical_sequence_problems(sequence)
+        if problems_in_spec:
+            raise ValueError("; ".join(problems_in_spec))
     final = spec.get("story_end") is True
     if role == "scene-writer":
         packet["ingest_command"] = f"plotloom ingest . {role} {scene_rel} <result.md>"
         packet["drafting_steps"] = [*DRAFTING_STEPS, STORY_END if final else CONTINUATION]
+        if sequence:
+            actions = " → ".join(step["action"] for step in sequence["steps"])
+            packet["physical_sequence_instruction"] = (
+                f"Private staging notes. Entry already established: "
+                f"{json.dumps(sequence['entry'], ensure_ascii=False)}. "
+                f"Action order: {actions} "
+                f"Check the final state: {json.dumps(sequence['exit'], ensure_ascii=False)}. "
+                "Unchanged details need no extra action. Begin with the first new move. "
+                "Write the scene as continuous prose in the requested voice and tense. "
+                "Keep headings, lists, and staging notes out of the reply.")
         guidance = {}
         style_sheet = root / "craft/style-sheet.md"
         if style_sheet.is_file():
@@ -248,6 +265,17 @@ def make_packet(root: Path, role: str, scene_rel: str,
                     " Form a first impression from the scene, then use the "
                     "style guidance to distinguish intended choices from drift.")
         if role == "continuity-auditor":
+            previous = previous_scene_tail(root, coordinate, 1, coordinate_of(scene_rel))
+            if previous:
+                packet["previous_scene_ending"] = blind(previous)
+            if sequence:
+                packet["physical_sequence"] = sequence
+            packet["mandate"] += (
+                " Compare the preceding ending with the first new action, allowing "
+                "for an established time or location cut. Follow locations, access and "
+                "object custody in reading order. For a required step missing from "
+                "the draft, quote the nearest action and state which link is missing. "
+                "An intention or offer does not establish a physical change.")
             sliced = slice_ledger_for_scene(root, scene_rel, coordinate)
             packet["known_facts"] = [
                 {"fact_id": f["fact_id"], "statement": f["statement"]}

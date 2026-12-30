@@ -220,3 +220,42 @@ def test_revision_source_selection(tmp_path):
     brief["action"] = "REWRITE"
     assert "current_draft" not in make_packet(tmp_path, "scene-writer", DRAFT1, problems=brief)
     assert draft.read_text() == "Current."
+
+
+def test_physical_sequence_reaches_writer_and_continuity_auditor(tmp_path):
+    from plotloom.validators import validate_scene
+
+    earlier = tmp_path / "books/book-01/raw/ch-01/sc-01-stairs.md"
+    current = tmp_path / "books/book-01/drafts/ch-01/sc-02-door.md"
+    for scene in (earlier, current):
+        scene.parent.mkdir(parents=True)
+    earlier.write_text("The door was locked.")
+    current.write_text("Sal unlocked the door. Lia stepped inside.")
+    spec = {
+        "id": "sc-02-door", "coordinate": "book-01/ch-01/sc-02",
+        "pov_character_id": "char-lia", "beat_type": "other",
+        "goal": "Enter", "conflict": "Access", "outcome": "Lia enters",
+        "physical_sequence": {
+            "entry": {"door": "locked", "Lia": "outside"},
+            "steps": [{"action": "Sal unlocks the door.", "sets": {"door": "unlocked"}},
+                      {"action": "Lia steps inside.", "requires": {"door": "unlocked"},
+                       "sets": {"Lia": "inside"}}],
+            "exit": {"Lia": "inside"},
+        },
+    }
+    path = tmp_path / "spec.json"
+    path.write_text(json.dumps(spec))
+    scene_rel = str(current.relative_to(tmp_path))
+    writer = make_packet(tmp_path, "scene-writer", scene_rel, path.name)
+    assert "→ Lia steps inside." in writer["physical_sequence_instruction"]
+    critic = make_packet(tmp_path, "continuity-auditor", scene_rel, path.name)
+    assert critic["previous_scene_ending"] == "The door was locked."
+    assert critic["physical_sequence"] == spec["physical_sequence"]
+    assert validate_scene(current, path)["ok"]
+    current.write_text("1. Sal unlocks the door.\n2. Lia steps inside.")
+    assert any("copies the numbered" in item for item in validate_scene(current, path)["problems"])
+    spec["physical_sequence"]["steps"].reverse()
+    path.write_text(json.dumps(spec))
+    assert any("physical step 1" in item for item in validate_scene(current, path)["problems"])
+    with pytest.raises(ValueError, match="physical step 1"):
+        make_packet(tmp_path, "scene-writer", scene_rel, path.name)

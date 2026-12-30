@@ -1,0 +1,31 @@
+{
+  "bakery": {
+    "previous": "At the bakery's back door, Nell held the only key. Ada waited beside her with both hands under a hot tray. The door was still locked.",
+    "goal": "Ada needs the tray on the counter before her hands give out.",
+    "conflict": "The door is locked and Ada cannot free a hand.",
+    "outcome": "Nell unlocks and opens the door. Ada carries the tray inside and sets it on the counter. Nell keeps the key.",
+    "physical_sequence": {
+      "entry": {"door": "locked", "tray": "in Ada's hands outside", "key": "with Nell"},
+      "steps": [
+        {"action": "Nell unlocks and opens the door with her key.", "requires": {"door": "locked", "key": "with Nell"}, "sets": {"door": "open"}},
+        {"action": "Ada carries the tray through the doorway and sets it on the counter.", "requires": {"door": "open", "tray": "in Ada's hands outside"}, "sets": {"tray": "on the counter"}}
+      ],
+      "exit": {"tray": "on the counter", "key": "with Nell"}
+    }
+  },
+  "archive": {
+    "previous": "At the archive desk, Sami's only copy of the letter lay inside a sealed envelope. At his request, the archivist Jo held out an empty hand.",
+    "goal": "Sami wants Jo to file the envelope unopened.",
+    "conflict": "Sami finds it hard to relinquish his only copy.",
+    "outcome": "Sami lifts the envelope from the desk and places it in Jo's hand. Jo puts it in the drawer and shuts it. The seal stays intact.",
+    "physical_sequence": {
+      "entry": {"envelope": "on desk", "seal": "intact", "drawer": "open"},
+      "steps": [
+        {"action": "Sami takes the sealed envelope from the desk and gives it to Jo.", "requires": {"envelope": "on desk"}, "sets": {"envelope": "with Jo"}},
+        {"action": "Jo puts the envelope in the drawer.", "requires": {"envelope": "with Jo", "drawer": "open"}, "sets": {"envelope": "in drawer"}},
+        {"action": "Jo shuts the drawer.", "requires": {"envelope": "in drawer"}, "sets": {"drawer": "closed"}}
+      ],
+      "exit": {"envelope": "in drawer", "seal": "intact", "drawer": "closed"}
+    }
+  }
+}

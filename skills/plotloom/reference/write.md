@@ -17,6 +17,11 @@ For each queued scene:
    before the turn or includes instructions or planning notes, request
    a complete prose delivery within the existing revision allowance.
    Then run `plotloom ingest . scene-writer <draft> <result.md>`.
+   For a physical_sequence, pass the spec to the continuity auditor with
+   `--spec <spec>`. Verify each required action in the actual prose using
+   quotes in reading order. Check the final location, access and custody.
+   A missing or reversed transition needs repair before promotion.
+   The deterministic check validates the plan. The auditor checks the prose.
 4. Validate `beat_type` and the opening contract per scene with
    scene-writing (`--spec <spec>`), plus dialogue-subtext and
    emotional-storytelling checkers as craft_flags demand.

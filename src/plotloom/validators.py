@@ -221,6 +221,23 @@ def _paragraphs(body):
             and not p.strip().startswith("#")]
 
 
+def physical_sequence_problems(sequence):
+    """Check the planned state transitions independently of the prose."""
+    state = dict(sequence["entry"])
+    problems = []
+    for index, step in enumerate(sequence["steps"], 1):
+        for key, expected in step.get("requires", {}).items():
+            if state.get(key) != expected:
+                problems.append(f"physical step {index} requires {key} = {expected!r}, "
+                                f"found {state.get(key)!r}")
+        state.update(step["sets"])
+    for key, expected in sequence["exit"].items():
+        if state.get(key) != expected:
+            problems.append(f"physical exit requires {key} = {expected!r}, "
+                            f"found {state.get(key)!r}")
+    return problems
+
+
 def validate_scene(path, spec_path=None, withheld_statements=None):
     """SKL-005 gate: scene spec compliance and leak check."""
     fm, body = _load(path)
@@ -237,6 +254,16 @@ def validate_scene(path, spec_path=None, withheld_statements=None):
     if spec_path:
         spec, _ = _load(spec_path)
         problems += _schema_problems("scene-spec", spec)
+        if not problems and "physical_sequence" in spec:
+            sequence = spec["physical_sequence"]
+            problems.extend(physical_sequence_problems(sequence))
+            numbered = [re.fullmatch(r"\d+[.)]\s+(.+)", line.strip())
+                        for line in body.splitlines() if line.strip()]
+            if numbered and all(numbered):
+                attempts = [match[1].strip().casefold() for match in numbered]
+                actions = [step["action"].strip().casefold() for step in sequence["steps"]]
+                if attempts == actions:
+                    problems.append("writer result copies the numbered physical sequence")
         coord = str(spec.get("coordinate") or "")
         beat_type = spec.get("beat_type")
         if (_CH01_SC01_RE.match(coord)

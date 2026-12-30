@@ -45,6 +45,25 @@ context_query: harbor dues
 context_tokens: 2400
 ```
 
+For a scene where physical order matters, add a short physical_sequence.
+Use consistent names for positions, custody and access. Each step gives
+an on-page action, any conditions it requires and the state it changes.
+Entry comes from the actual preceding prose, or from the new place and
+time after an intentional cut. Use only information safe for this POV.
+
+```yaml
+physical_sequence:
+  entry: {door: locked, Elena: outside}
+  steps:
+    - action: Pell unlocks and opens the door.
+      requires: {door: locked}
+      sets: {door: open}
+    - action: Elena steps inside and Pell shuts the door.
+      requires: {door: open, Elena: outside}
+      sets: {door: closed, Elena: inside}
+  exit: {door: closed, Elena: inside}
+```
+
 Choose context_query for the prior exchange or object that matters.
 Budget context_tokens for manuscript context after allowing room for
 instructions, the scene spec and output. Check the exact earlier

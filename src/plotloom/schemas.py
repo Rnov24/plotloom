@@ -135,6 +135,16 @@ SCHEMAS: dict[str, dict] = {
             "creative_direction": _STR,
             "context_query": _STR,
             "context_tokens": {"type": "integer", "minimum": 1},
+            "physical_sequence": {"type": "object",
+                "required": ["entry", "steps", "exit"],
+                "properties": {
+                    "entry": {"type": "object", "additionalProperties": _STR},
+                    "steps": {"type": "array", "minItems": 1, "items": {
+                        "type": "object", "required": ["action", "sets"],
+                        "properties": {"action": _STR,
+                                       "requires": {"type": "object", "additionalProperties": _STR},
+                                       "sets": {"type": "object", "additionalProperties": _STR}}}},
+                    "exit": {"type": "object", "additionalProperties": _STR}}},
             "value_shift": {"type": "object", "required": ["before", "after"],
                             "properties": {"before": _STR, "after": _STR}},
             "performance": {"type": "array", "items": {
