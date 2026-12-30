@@ -32,6 +32,9 @@ Before drafting a pivotal moment, imagine two ways it could unfold
 within the brief. Prefer the one most specific to these people and
 this world. Check it against the desired tone. A plain admission may
 cost a proud character more than any spectacular gesture.
+Try changing who brings about the turn or when the reader learns why.
+Check what an earlier detail means afterward. Let the reader weigh
+conflicting motives where the narrator would leave them open.
 
 ## Read in order
 

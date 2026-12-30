@@ -35,6 +35,10 @@ DRAFTING_STEPS = (
     "just inferred, try the passage without it. Once a character has decided, "
     "move to what they do and what it costs. Keep another hesitation only "
     "when something changes their options.",
+    "Let the POV name a feeling plainly when the admission matters. Check "
+    "whether gesture, sensation and setting all repeat it. Give other people "
+    "reasons to speak beyond explaining the theme. Leave room for the reader "
+    "to judge competing motives.",
     "Follow a thought, exchange, or perception through the paragraph. Read its "
     "last sentence into the next opening. Restore a missing cue when a shift "
     "in time, speaker or focus leaves the reader guessing. Keep deliberate cuts.",
@@ -83,6 +87,8 @@ EDITORIAL_REVIEW = (
 
 VOICE_REVIEW = (
     "Read across paragraph breaks for missed connections or repeated explanations. "
+    "If a narrator supplies a lesson or several bodily cues convey the same "
+    "feeling, check what each adds. Protect revealing direct admissions. "
     "Check whether diction, rhythm, and the details noticed belong to this POV "
     "and whether speakers have distinct intentions. Flag generic imagery, repeated "
     "cadences, exposition disguised as dialogue, and explanations that repeat what "

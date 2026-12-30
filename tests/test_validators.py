@@ -320,3 +320,15 @@ def test_style_signals_are_advisory(tmp_path):
     for check in (v.validate_dialogue, v.validate_emotion):
         result = check(exchange)
         assert result["ok"] and result["warnings"]
+
+
+def test_emotion_review_allows_plain_admission_and_counts_whole_words(tmp_path):
+    scene = write(tmp_path, "admission.md",
+                  "I was sad, angry, afraid and nervous. The train left the station.")
+    result = v.validate_emotion(scene)
+    assert result["ok"] and not result["warnings"]
+    assert result["metrics"]["sensory_anchors"] == 0
+    assert result["metrics"]["emotion_labels"] == 4
+    repeated = write(tmp_path, "refrain.md", "Cold. Cold. Cold. Cold.")
+    result = v.validate_emotion(repeated)
+    assert result["ok"] and any("cold" in w for w in result["warnings"])

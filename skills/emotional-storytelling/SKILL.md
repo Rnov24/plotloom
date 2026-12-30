@@ -1,6 +1,6 @@
 ---
 name: emotional-storytelling
-description: "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat. Excludes: plot causality, continuity facts."
+description: "Shape emotional beats through voice, action, sensation, or direct admission. Use when craft_flags.high_emotion or a climax reads flat. Excludes: plot causality, continuity facts."
 license: MIT
 compatibility: agentskills.io portable core; Hermes, Claude Code, Codex
 metadata:

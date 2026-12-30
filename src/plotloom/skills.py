@@ -65,6 +65,7 @@ SKILLS = [
       "For each major turn, use the beat sheet to name the earlier choice or condition that makes it possible, what changes at the turn, and which later choice it affects. Escalate by changing the available options, the cost of a choice, or what the reader understands. Let consequential turns have an aftermath.",
       "Give each major payoff an earlier setup with a purpose in its own scene. Revisit the setup only if the return changes its meaning, raises its cost, or gives the reader needed evidence. Register formal obligations with setup_at, target_payoff_window, and camouflage_function where relevant. Keep within the existing obligation cap.",
       "Trace the turning points backward from the ending. If a decisive choice, reveal, or exception needs a missing prerequisite, put it in an earlier scene. Merge or cut beats that repeat the same pressure and result. Preserve quiet beats that deepen attachment, provide recovery, or change what the reader notices.",
+      "Use references/narrative-choices.md for a pivotal turn. Compare who causes it or when the reader understands it. Record the chosen version and its effect in the beat sheet.",
       "Across adjacent beats, check for repeated scene functions and emotional intensity. Vary among discovery, competence, intimacy, negotiation, aftermath, and other functions that serve this book. Track what the reader has grounds to expect and where the promise changes or pays off.",
       "Group beats that belong in one scene into a scene spec. Use the initial beat_type for a one-shot and mark the final scene of a complete work with story_end: true. Use goal for the POV's immediate aim, conflict for the specific friction, and outcome for the local change that carries forward. Include only the setup or payoff the writer can portray at that point.",
       "Run scripts/validate_plot_dag.py."],
@@ -102,7 +103,7 @@ SKILLS = [
      ["No standalone dialogue rewrite detached from beats"],
      "check_dialogue.py"),
     ("SKL-007", "emotional-storytelling",
-     "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads flat.",
+     "Shape emotional beats through voice, action, sensation, or direct admission. Use when craft_flags.high_emotion or a climax reads flat.",
      "high_emotion scene, or flat-climax audit.",
      ["scene spec appraisal vector", "character psych engine"],
      ["Name the appraisal (goal relevance, congruence, agency, coping, norm fit).",
@@ -139,6 +140,7 @@ SKILLS = [
      ["drafts/ or raw/ prose", "obligations", "state ledger"],
      ["Run Layer 1 gates first (schema, wiki-lint, P90 pattern linter).",
       "Run isolated critics (plot, continuity, voice) blinded to author/date metadata; critics must check grounding and attachment before conflict (missing grounding is a Major issue unless waived by the author). At chapter or arc scale, trace major turns to their earliest visible setup, check which choices changed after a turn, and cite any repeated beats or missing aftermath that weaken the effect.",
+      "Use plot-architecture/references/narrative-choices.md to compare turns across the supplied pages. Cite a repeated solution only if it weakens the intended effect.",
       "For a complete work, compare the first and last paragraphs. Trace the main promise through the middle to its payoff or deliberate ambiguity. Cite the point where a thread stalls or a resolution needs earlier support. Never require another hook at story_end.",
       "For an opening act, read from the first page through the first consequential response using the review questions in plot-architecture/references/opening-act.md. Check reader-visible evidence of the relationship, the disruption's cost, and why the protagonist takes that next step.",
       "Emit typed EditorialIssue objects linked by root_cause_id; absence evidence naming the position (e.g., no ordinary-life scene before word N) is valid for missing grounding as the one exception to verbatim-quote evidence.",
@@ -257,18 +259,93 @@ When speakers repeat a known fact, give them a reason such as
 accusation, reassurance, or testing a shared memory.
 """},
     "emotional-storytelling": {"sensory-emotion.md": """# Sensory emotion sheet
-Try a concrete detail the character would notice. Keep a direct
-admission when saying it costs something or changes its meaning. Appraisal 5-tuple:
-goal relevance, congruence, agency, coping potential, norm fit.
-Leerstellen understatement: leave the gap the reader fills; the
-strongest beat is often the unsaid one. Choose distance for effect. A detached crisis can make the later
-return of ordinary feeling startling. Contrast and low intensity:
-warm or neutral ordinary beats are allowed and required so later
-pressure actually lands; vary intensity across the full range rather
-than holding scenes at constant peak. Anti-cliche: ban stock body
-metaphors (heart pounding, breath caught) unless the voice owns them.
+Who can admit the feeling, to whom, and at what cost? Consider the
+goal at stake, who caused the change, what the character can do, and
+which social expectations matter. Choose a form the voice can sustain.
+
+> I was jealous of the baby. I had expected to be jealous of his wife.
+
+The admission makes the surprise legible. A trembling hand could
+suggest several different feelings here.
+
+> She put the baby's photograph face down before she dialed.
+
+This version leaves the motive open. It needs a context in which
+that uncertainty serves the scene.
+
+Read nearby emotional peaks together. If each arrives with a change
+of breathing, a bodily metaphor and weather that echoes the mood,
+try keeping the most revealing cue alone. Keep strong physical detail
+when sensation itself matters. Let the world carry on with its own
+business. A repeated phrase can be a deliberate refrain. Word counts
+alone cannot decide which treatment works.
 """},
     "plot-architecture": {
+        "narrative-choices.md": """# Narrative choices
+
+Use this when planning a turn or reviewing a complete arc that feels
+predictable. Pick the question that matters most to these pages. For
+a miniature, one change of emphasis may be enough.
+
+## Compare alternatives before committing
+
+Hold the premise and author constraints fixed. Sketch the obvious
+version in one line. Change one decision below and name the difference
+a reader would experience. Keep the simpler version if it earns the
+desired effect. In a locked scene, propose larger changes to the author
+and draft only the approved outcome.
+
+- **Agency.** Who else wants something here? Follow their pursuit until
+  it helps, limits, or bypasses the protagonist. What can the protagonist
+  still choose? A person can be right about the facts and unfair in
+  how they use them. Let someone with a stake see the cost differently.
+- **Time.** Separate what happened from when the reader learns it.
+  Compare chronological disclosure with revealing a consequence first.
+  Which earlier gesture changes meaning after the reveal? If a shift
+  earns its place, give the reader a cue to when and where they are.
+  Track event time, presentation order and character knowledge separately.
+- **Threads.** Find a secondary pursuit that would continue if the
+  central conflict ended today. Could its result complicate the main
+  choice or offer a different answer to the same question? Give the
+  thread its own stakes. A single line of action can carry a whole story.
+- **Narrator and world.** Who does the narrator imagine listening?
+  What can these people take for granted, argue about or misremember?
+  Use a shared song, local institution or particular text only when it
+  matters to the exchange and fits the setting. Verify real references.
+  Preserve established distance and voice.
+- **Ending.** Distinguish what happened, what someone thinks it means,
+  and what the reader can judge. Try stopping before the sentence of
+  reconciliation or insight. Restore it if the narrator earns a new
+  perception, a sharper irony or a necessary answer.
+
+## Worked alternative
+
+Suppose an older sister has been paying the younger one's rent in
+secret. The plan calls for the younger sister to discover the payments
+and return the key.
+
+In one version the older sister confesses. The younger returns the key
+and explains that independence matters more than comfort.
+
+In another, the landlord asks which sister should receive the deposit.
+The younger hands back her key and asks him to send the money to her
+sister. Earlier she insisted on getting every receipt in her own name.
+
+The landlord has his own practical reason to speak. The receipts can
+now read as a bid for dignity. The refund might be gratitude, anger
+or both. Choose this version if divided loyalties matter. Choose the
+confession if the real risk is speaking honestly after years of silence.
+
+## Review across scenes
+
+Compare several turns from the manuscript. For each, jot down who
+caused the change, what the reader had reason to expect, and what
+became newly understandable. If the same solution recurs, quote two
+instances and explain whether repetition builds a pattern or gives
+away the next turn. Propose the smallest repair at its earliest cause.
+Keep this comparison in planning. Send the writer only the selected
+local action and reader effect.
+""",
         "opening-act.md": """# Opening act
 
 From the first page through the protagonist's first consequential

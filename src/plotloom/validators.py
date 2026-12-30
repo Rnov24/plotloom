@@ -310,19 +310,17 @@ SENSORY = ("smell", "taste", "cold", "warm", "rough", "smooth", "loud",
 
 
 def validate_emotion(path):
-    """SKL-007 gate: emotion labels vs sensory anchors."""
+    """Report repeated vocabulary without prescribing a sensory quota."""
     _, body = _load(path)
-    low = body.lower()
-    labels = sum(low.count(w) for w in EMOTION_LABELS)
-    sensory = sum(low.count(w) for w in SENSORY)
-    problems, warnings = [], []
-    if labels > 3 and sensory < labels:
-        warnings.append(f"Review direct emotion in this voice. Found {labels} emotion labels vs "
-                        f"{sensory} sensory anchors")
-    if sensory == 0:
-        warnings.append("No matches in the sensory word list")
-    return _result("SKL-007", problems, warnings,
-                   {"emotion_labels": labels, "sensory_anchors": sensory})
+    counts = _word_counts(body)
+    warnings = [
+        f"Review repetition of {word!r} ({counts[word]} uses). Keep intentional refrains."
+        for word in (*EMOTION_LABELS, *SENSORY) if counts.get(word, 0) >= 4
+    ]
+    return _result("SKL-007", [], warnings, {
+        "emotion_labels": sum(counts.get(word, 0) for word in EMOTION_LABELS),
+        "sensory_anchors": sum(counts.get(word, 0) for word in SENSORY),
+    })
 
 
 # SKL-008 -----------------------------------------------------------------

@@ -26,6 +26,9 @@ CRITICS = {
             "At a major turn, check whether the choice follows from the character's "
             "motives and available options in the supplied text. Treat an absent "
             "setup outside the supplied excerpt as unknown. "
+            "Ask who actually causes the turn and how a reveal changes the "
+            "reader's view of earlier evidence. Check whether a final insight "
+            "leaves a promised practical consequence missing. "
             "Identify the earliest broken link with evidence from the scene. "
             "A quiet change in understanding can be the scene's outcome.",
     "continuity": "You are a continuity critic. Check contradictions with "

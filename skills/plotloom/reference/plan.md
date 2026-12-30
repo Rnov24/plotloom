@@ -21,6 +21,8 @@ Choose a detail of the opening world that gives the reader a sense
 of the story ahead. Show a place, custom, or rule affecting someone
 before it carries a major turn.
 
+At a pivotal turn, use plot-architecture/references/narrative-choices.md
+to compare agency and disclosure order within the author's constraints.
 Before locking the plan, use the opening-act reference in
 plot-architecture to walk through the opening and the protagonist's
 first consequential response. Check later turns where present.

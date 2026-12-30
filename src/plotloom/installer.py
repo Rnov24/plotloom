@@ -54,6 +54,9 @@ Before drafting a pivotal moment, imagine two ways it could unfold
 within the brief. Prefer the one most specific to these people and
 this world. Check it against the desired tone. A plain admission may
 cost a proud character more than any spectacular gesture.
+Try changing who brings about the turn or when the reader learns why.
+Check what an earlier detail means afterward. Let the reader weigh
+conflicting motives where the narrator would leave them open.
 
 ## Read in order
 
@@ -129,6 +132,8 @@ Choose a detail of the opening world that gives the reader a sense
 of the story ahead. Show a place, custom, or rule affecting someone
 before it carries a major turn.
 
+At a pivotal turn, use plot-architecture/references/narrative-choices.md
+to compare agency and disclosure order within the author's constraints.
 Before locking the plan, use the opening-act reference in
 plot-architecture to walk through the opening and the protagonist's
 first consequential response. Check later turns where present.
@@ -195,7 +200,9 @@ For each queued scene:
     "critique": """# critique
 
 For a full manuscript, use reference/story.md in reading order.
-Review the middle and ending across scenes as Chief Author. Check
+Review the middle and ending across scenes as Chief Author.
+Use plot-architecture/references/narrative-choices.md to check for
+repeated resolutions and reveals that leave earlier events unchanged. Check
 each major obligation against actual passages of setup and payoff.
 Pass --spec <spec> to plot and voice critic packets when available.
 Use the final impression for a complete work.

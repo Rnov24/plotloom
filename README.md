@@ -57,6 +57,7 @@ python examples/run_three_chapters.py ../plotloom-demo
 - Set the book’s voice and run the scene, critique, and approval loop. [Managed workflow](docs/WORKFLOW.md)
 - Prepare print and digital editions or export a webnovel chapter ZIP. [Production playbook](skills/plotloom/reference/export.md)
 - See how the skill files, context filters, validators, and CLI fit together. [Architecture](docs/ARCHITECTURE.md)
+- Explore the research behind the questions on agency, disclosure, and emotional expression. [StoryScope analysis](docs/storyscope.md)
 - Review published sample drafts and the evaluation method. [Creative evaluation](docs/creative-evaluation.md)
 
 ## Scope

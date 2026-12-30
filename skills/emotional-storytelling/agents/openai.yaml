@@ -1,5 +1,5 @@
 interface:
   display_name: "emotional-storytelling"
-  short_description: "Shape emotional beats with sensory grounding and appraisal vectors. Use when craft_flags.high_emotion or a climax reads "
+  short_description: "Shape emotional beats through voice, action, sensation, or direct admission. Use when craft_flags.high_emotion or a clim"
 policy:
   allow_implicit_invocation: true

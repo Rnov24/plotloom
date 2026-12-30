@@ -1,11 +1,21 @@
 # Sensory emotion sheet
-Try a concrete detail the character would notice. Keep a direct
-admission when saying it costs something or changes its meaning. Appraisal 5-tuple:
-goal relevance, congruence, agency, coping potential, norm fit.
-Leerstellen understatement: leave the gap the reader fills; the
-strongest beat is often the unsaid one. Choose distance for effect. A detached crisis can make the later
-return of ordinary feeling startling. Contrast and low intensity:
-warm or neutral ordinary beats are allowed and required so later
-pressure actually lands; vary intensity across the full range rather
-than holding scenes at constant peak. Anti-cliche: ban stock body
-metaphors (heart pounding, breath caught) unless the voice owns them.
+Who can admit the feeling, to whom, and at what cost? Consider the
+goal at stake, who caused the change, what the character can do, and
+which social expectations matter. Choose a form the voice can sustain.
+
+> I was jealous of the baby. I had expected to be jealous of his wife.
+
+The admission makes the surprise legible. A trembling hand could
+suggest several different feelings here.
+
+> She put the baby's photograph face down before she dialed.
+
+This version leaves the motive open. It needs a context in which
+that uncertainty serves the scene.
+
+Read nearby emotional peaks together. If each arrives with a change
+of breathing, a bodily metaphor and weather that echoes the mood,
+try keeping the most revealing cue alone. Keep strong physical detail
+when sensation itself matters. Let the world carry on with its own
+business. A repeated phrase can be a deliberate refrain. Word counts
+alone cannot decide which treatment works.
